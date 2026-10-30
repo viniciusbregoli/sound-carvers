@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import '@fontsource/anton/400.css';
 @import '@fontsource-variable/inter';
+@import '@fontsource/special-elite/400.css';
+@import './poster.css';
+@import './motion.css';
 
 /*
  * Design tokens. Near-black and amber come from the band's shield logo (#1b1815, #efa943).
@@ -8,6 +11,7 @@
  */
 @theme {
   --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --font-type: 'Special Elite', 'Courier New', ui-monospace, monospace;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --color-ink: oklch(0.13 0.006 60);
@@ -20,25 +24,15 @@
   --color-amber-hot: oklch(0.85 0.13 78);
   --color-amber-deep: oklch(0.62 0.13 62);
   --color-ember: oklch(0.6 0.19 35);
+  --color-paper: oklch(0.93 0.025 85);
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
-  --animate-spotlight: spotlight 2.2s var(--ease-out-quint) 0.2s both;
 
   @keyframes marquee {
     to {
       transform: translateX(calc(-50% - var(--marquee-gap, 2rem) / 2));
-    }
-  }
-  @keyframes spotlight {
-    from {
-      opacity: 0;
-      transform: translate(-72%, -62%) scale(0.5);
-    }
-    to {
-      opacity: 1;
-      transform: translate(-50%, -40%) scale(1);
     }
   }
 }
@@ -121,6 +115,7 @@
     justify-content: center;
     gap: 0.5rem;
     min-height: 3rem;
+    white-space: nowrap;
     padding: 0 1.25rem;
     font-weight: 650;
     font-size: 0.9375rem;
@@ -189,6 +184,15 @@
   .marquee:hover .marquee-track {
     animation-play-state: paused;
   }
+  /* KineticMarquee drives the transform itself once its script runs. */
+  [data-js] .marquee-track {
+    animation: none;
+  }
+  /* Inside the kinetic wrapper the tracks sit at their natural width, packed edge to edge. */
+  .marquee [data-track] .marquee-track {
+    min-width: auto;
+    justify-content: flex-start;
+  }
   @media (prefers-reduced-motion: reduce) {
     .marquee {
       mask-image: none;
@@ -197,9 +201,11 @@
     .marquee-track[aria-hidden='true'] {
       display: none;
     }
-    .marquee-track {
+    .marquee-track,
+    .marquee [data-track] {
       animation: none;
       flex-wrap: wrap;
+      flex: 1 1 auto;
     }
   }
 }
