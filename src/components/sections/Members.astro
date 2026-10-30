@@ -1,0 +1,59 @@
+---
+// Amber duotone portraits (treatment from 21st.dev kedhareswer/duotone-team-roster) in a simple grid.
+// Until photos exist, each card shows the member's initial in the same duotone.
+import SectionHeading from '@/components/SectionHeading.astro';
+
+interface Props {
+  members: { id: string; name: string; role: string; bio: string; photo?: string; placeholder: boolean }[];
+}
+const { members } = Astro.props;
+const anyPlaceholder = members.some((m) => m.placeholder);
+---
+
+<section id="banda" class="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32" aria-labelledby="banda-title">
+  <SectionHeading
+    id="banda-title"
+    index="05"
+    label="A banda"
+    title="Quatro amigos, muito volume"
+    lead="A SoundCarvers nasceu em Curitiba da vontade de tocar as músicas que marcaram a gente, do jeito que o público gosta de ouvir: alto e junto."
+  >
+    {anyPlaceholder && <p class="mt-4"><span class="placeholder-badge">fotos e bios em breve</span></p>}
+  </SectionHeading>
+
+  <ul class="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+    {
+      members.map((m) => (
+        <li>
+          <figure class="group">
+            <div class="relative aspect-[4/5] overflow-hidden rounded-lg border border-smoke/70 bg-amber-deep">
+              {m.photo ? (
+                <>
+                  <img
+                    src={`/media/members/${m.photo}`}
+                    alt={m.name}
+                    loading="lazy"
+                    decoding="async"
+                    class="size-full object-cover grayscale contrast-125 transition-[filter] duration-500 group-hover:grayscale-0"
+                  />
+                  <div class="pointer-events-none absolute inset-0 bg-amber mix-blend-multiply transition-opacity duration-500 group-hover:opacity-0" />
+                </>
+              ) : (
+                <div class="absolute inset-0 bg-[radial-gradient(90%_70%_at_30%_20%,var(--color-amber-hot),var(--color-amber-deep)_60%,var(--color-coal))]">
+                  <span class="display absolute -right-2 -bottom-6 text-[10rem] leading-none text-ink/80 sm:text-[12rem]" aria-hidden="true">
+                    {m.name[0]}
+                  </span>
+                </div>
+              )}
+            </div>
+            <figcaption class="mt-4">
+              <p class="display text-2xl sm:text-3xl">{m.name}</p>
+              <p class="mt-1 text-sm text-amber">{m.role}</p>
+              {m.bio && <p class="mt-2 text-sm leading-relaxed text-dust">{m.bio}</p>}
+            </figcaption>
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+</section>

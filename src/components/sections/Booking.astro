@@ -1,0 +1,61 @@
+---
+import { Mail } from 'lucide-static';
+import { siWhatsapp } from 'simple-icons';
+import SectionHeading from '@/components/SectionHeading.astro';
+import BookingForm from '@/components/BookingForm';
+import { icon, brandIcon } from '@/lib/utils';
+import { site, whatsappUrl, defaultWhatsappText, mailtoUrl } from '@/site';
+
+const reasons = [
+  'Repertório que o público conhece e canta junto',
+  'Formato acústico ou banda completa',
+  'Pedidos de música combinados antes do show',
+  'Pontualidade e montagem sem dor de cabeça',
+];
+---
+
+<section id="contrate" class="relative overflow-hidden border-t border-smoke/60" aria-labelledby="contrate-title">
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60%] bg-[radial-gradient(60%_80%_at_20%_0%,color-mix(in_oklch,var(--color-amber)_14%,transparent),transparent)]"></div>
+  <div class="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+    <div>
+      <SectionHeading
+        id="contrate-title"
+        index="06"
+        label="Contrate"
+        title="Leve a SoundCarvers pro seu palco"
+        lead="Conta um pouco do seu evento e a gente responde com disponibilidade e orçamento."
+      />
+      <ul class="mt-8 space-y-3">
+        {
+          reasons.map((r) => (
+            <li class="flex items-start gap-3">
+              <span class="mt-2 size-1.5 flex-none rounded-full bg-amber" aria-hidden="true" />
+              <span class="text-bone/90">{r}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-10 space-y-3 border-t border-smoke/60 pt-8 text-sm">
+        <p class="text-dust">Prefere falar direto?</p>
+        <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener" class="flex items-center gap-3 font-semibold hover:text-amber">
+          <Fragment set:html={brandIcon(siWhatsapp.path, 'size-5 text-amber')} />
+          {site.whatsapp.display}
+        </a>
+        <a href={mailtoUrl('Orçamento de show')} class="flex items-center gap-3 font-semibold hover:text-amber">
+          <Fragment set:html={icon(Mail, 'size-5 text-amber')} />
+          {site.email}
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <BookingForm client:visible />
+      <noscript>
+        <p class="mt-4 text-sm text-dust">
+          O formulário precisa de JavaScript. Fale com a gente pelo <a class="text-amber underline" href={whatsappUrl(defaultWhatsappText)}>WhatsApp</a> ou
+          pelo <a class="text-amber underline" href={mailtoUrl('Orçamento de show')}>email</a>.
+        </p>
+      </noscript>
+    </div>
+  </div>
+</section>

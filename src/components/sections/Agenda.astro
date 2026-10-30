@@ -1,0 +1,57 @@
+---
+import { ArrowRight, MapPin } from 'lucide-static';
+import SectionHeading from '@/components/SectionHeading.astro';
+import Ticket from '@/components/Ticket.astro';
+import ShowRow from '@/components/ShowRow.astro';
+import { icon } from '@/lib/utils';
+import type { Show } from '@/lib/shows';
+
+interface Props {
+  upcoming: Show[];
+}
+const { upcoming } = Astro.props;
+const featured = upcoming.find((s) => !s.private);
+const list = upcoming.slice(0, 4);
+---
+
+<section id="agenda" class="relative overflow-hidden border-y border-smoke/60 bg-coal" aria-labelledby="agenda-title">
+  <div class="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <SectionHeading
+        id="agenda-title"
+        index="04"
+        label="Agenda"
+        title="Onde tem SoundCarvers"
+        lead="Shows abertos para vir ver a gente, e os eventos fechados que já estão na agenda."
+      />
+      <a href="/agenda" class="btn btn-ghost self-start md:self-auto">
+        Agenda completa
+        <Fragment set:html={icon(ArrowRight)} />
+      </a>
+    </div>
+
+    {
+      upcoming.length === 0 ? (
+        <div class="mt-12 rounded-lg border border-dashed border-smoke p-10 text-center">
+          <p class="display text-3xl">Nenhum show aberto marcado agora</p>
+          <p class="mt-3 text-dust">Quer a próxima data no seu bar ou evento?</p>
+          <a href="#contrate" class="btn btn-primary mt-6">Fale com a gente</a>
+        </div>
+      ) : (
+        <div class="mt-12 grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+          {featured && <Ticket show={featured} />}
+          <ol class="divide-y divide-smoke/60 border-y border-smoke/60">
+            {list.map((s) => (
+              <ShowRow show={s} />
+            ))}
+          </ol>
+        </div>
+      )
+    }
+
+    <p class="mt-10 flex items-center gap-2 text-sm text-dust">
+      <Fragment set:html={icon(MapPin, 'size-4 text-amber')} />
+      Tocamos em Curitiba, região metropolitana e interior do Paraná.
+    </p>
+  </div>
+</section>

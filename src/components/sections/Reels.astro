@@ -1,0 +1,145 @@
+---
+// Vertical reel cards (re-implemented from 21st.dev ruixen.ui/hover-play-card, set to 9:16):
+// muted preview on hover with a fine pointer, tap/click toggles playback with sound.
+// Video only downloads on first interaction (preload="none"). Reels without a file yet show "em breve".
+import { Play, Volume2, VolumeX } from 'lucide-static';
+import { siInstagram } from 'simple-icons';
+import SectionHeading from '@/components/SectionHeading.astro';
+import { icon, brandIcon } from '@/lib/utils';
+import { site } from '@/site';
+
+interface Props {
+  reels: { id: string; song: string; artist: string; video?: string; poster?: string; instagram?: string; cover?: string }[];
+}
+const { reels } = Astro.props;
+---
+
+<section id="videos" class="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32" aria-labelledby="videos-title">
+  <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+    <SectionHeading
+      id="videos-title"
+      index="01"
+      label="Vídeos"
+      title="Veja a gente tocando"
+      lead="Os covers que mais rodaram no nosso Instagram. Toque no vídeo para ouvir."
+    />
+    <a href={site.instagram.url} target="_blank" rel="noopener" class="btn btn-ghost self-start md:self-auto">
+      <Fragment set:html={brandIcon(siInstagram.path, 'size-4')} />
+      @{site.instagram.handle}
+    </a>
+  </div>
+
+  <ul class="-mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0">
+    {
+      reels.map((r) => (
+        <li class="w-[72vw] max-w-80 flex-none snap-center sm:w-auto sm:max-w-none">
+          <figure
+            data-reel={r.video ? '' : undefined}
+            class="group relative aspect-[9/16] overflow-hidden rounded-lg border border-smoke/70 bg-coal"
+          >
+            {r.video ? (
+              <>
+                <video
+                  class="absolute inset-0 size-full object-cover"
+                  src={r.video}
+                  poster={r.poster}
+                  preload="none"
+                  muted
+                  loop
+                  playsinline
+                />
+                <button
+                  type="button"
+                  data-reel-toggle
+                  class="absolute inset-0 grid place-items-center"
+                  aria-label={`Tocar ${r.song} com som`}
+                >
+                  <span
+                    data-reel-play
+                    class="grid size-16 place-items-center rounded-full bg-ink/60 text-bone backdrop-blur transition-opacity group-data-[playing]:opacity-0"
+                    set:html={icon(Play, 'size-7 translate-x-0.5')}
+                  />
+                </button>
+                <span
+                  data-reel-sound
+                  class="pointer-events-none absolute top-3 right-3 hidden size-9 place-items-center rounded-full bg-ink/60 group-data-[playing]:grid"
+                >
+                  <span class="hidden group-data-[sound]:contents" set:html={icon(Volume2, 'size-4')} />
+                  <span class="contents group-data-[sound]:hidden" set:html={icon(VolumeX, 'size-4')} />
+                </span>
+              </>
+            ) : (
+              <>
+                {r.cover && (
+                  <img
+                    src={`/covers/${r.cover}`}
+                    alt=""
+                    width="320"
+                    height="320"
+                    loading="lazy"
+                    decoding="async"
+                    class="absolute inset-0 size-full scale-125 object-cover opacity-40 blur-2xl saturate-150"
+                  />
+                )}
+                <div class="absolute inset-0 grid place-items-center">
+                  <span class="rounded-full border border-bone/25 bg-ink/50 px-3 py-1.5 text-xs font-semibold tracking-widest text-bone/80 uppercase backdrop-blur">
+                    Vídeo em breve
+                  </span>
+                </div>
+              </>
+            )}
+            <figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/70 to-transparent p-5 pt-16">
+              <p class="display text-3xl">{r.song}</p>
+              <p class="mt-1 text-sm text-dust">{r.artist}</p>
+            </figcaption>
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  const cards = document.querySelectorAll<HTMLElement>('[data-reel]');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const stopOthers = (except: HTMLElement) =>
+    cards.forEach((c) => {
+      if (c === except) return;
+      c.querySelector('video')?.pause();
+      c.removeAttribute('data-playing');
+      c.removeAttribute('data-sound');
+    });
+
+  cards.forEach((card) => {
+    const video = card.querySelector('video')!;
+    const toggle = card.querySelector<HTMLButtonElement>('[data-reel-toggle]')!;
+
+    const play = (withSound: boolean) => {
+      stopOthers(card);
+      video.muted = !withSound;
+      card.toggleAttribute('data-sound', withSound);
+      card.setAttribute('data-playing', '');
+      video.play().catch(() => card.removeAttribute('data-playing'));
+    };
+    const stop = () => {
+      video.pause();
+      card.removeAttribute('data-playing');
+      card.removeAttribute('data-sound');
+    };
+
+    toggle.addEventListener('click', () => {
+      if (card.hasAttribute('data-sound')) stop();
+      else play(true);
+    });
+
+    if (finePointer) {
+      card.addEventListener('pointerenter', () => {
+        if (!card.hasAttribute('data-playing')) play(false);
+      });
+      card.addEventListener('pointerleave', () => {
+        if (!card.hasAttribute('data-sound')) stop();
+      });
+    }
+  });
+</script>

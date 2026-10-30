@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import Hero from '@/components/sections/Hero.astro';
+import SongMarquee from '@/components/sections/SongMarquee.astro';
+import Reels from '@/components/sections/Reels.astro';
+import RepertoirePreview from '@/components/sections/RepertoirePreview.astro';
+import Formats from '@/components/sections/Formats.astro';
+import Agenda from '@/components/sections/Agenda.astro';
+import Members from '@/components/sections/Members.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import Originals from '@/components/sections/Originals.astro';
+import Booking from '@/components/sections/Booking.astro';
+import { loadShows } from '@/lib/shows';
+
+const flat = <T extends { id: string; data: object }>(entries: T[]) => entries.map((e) => ({ id: e.id, ...e.data }) as { id: string } & T['data']);
+const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
+
+const songs = flat(await getCollection('songs'));
+const reels = flat(await getCollection('reels'))
+  .sort(byOrder)
+  .map((r) => ({ ...r, cover: songs.find((s) => s.id === r.id)?.cover }));
+const packages = flat(await getCollection('packages')).sort(byOrder);
+const faq = flat(await getCollection('faq')).sort(byOrder);
+const members = flat(await getCollection('members')).sort(byOrder);
+const testimonials = flat(await getCollection('testimonials')).sort(byOrder);
+const originals = flat(await getCollection('originals')).sort(byOrder);
+const { upcoming } = await loadShows();
+const nextPublic = upcoming.find((s) => !s.private);
+const marqueeSongs = songs.filter((s) => s.featured);
+---
+
+<Base>
+  <Hero nextShow={nextPublic} songCount={songs.length} />
+  <SongMarquee songs={marqueeSongs} />
+  <Reels reels={reels} />
+  <RepertoirePreview songs={songs} />
+  <Formats packages={packages} faq={faq} />
+  <Agenda upcoming={upcoming} />
+  <Members members={members} />
+  <Testimonials testimonials={testimonials} />
+  <Originals originals={originals} />
+  <Booking />
+</Base>

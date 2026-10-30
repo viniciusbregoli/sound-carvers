@@ -1,0 +1,50 @@
+---
+import { ArrowUpRight, Lock } from 'lucide-static';
+import { icon, dayParts } from '@/lib/utils';
+import type { Show } from '@/lib/shows';
+
+interface Props {
+  show: Show;
+}
+const { show } = Astro.props;
+const d = dayParts(show.date);
+---
+
+<li class="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 py-5 sm:grid-cols-[5.5rem_1fr_auto] sm:gap-6">
+  <time datetime={show.date} class="text-center leading-none">
+    <span class="display block text-5xl sm:text-6xl">{d.day}</span>
+    <span class="mt-1 block text-xs font-bold tracking-[0.2em] text-amber uppercase">{d.month}</span>
+  </time>
+  <div class="min-w-0">
+    <p class="text-xs text-dust capitalize">
+      {d.weekday}{show.time && ` · ${show.time.replace(':', 'h')}`}
+      {show.placeholder && <span class="placeholder-badge ml-2 align-middle">exemplo</span>}
+    </p>
+    {
+      show.private ? (
+        <p class="mt-1 text-lg font-semibold text-dust">Evento fechado</p>
+      ) : (
+        <p class="mt-1 truncate text-lg font-semibold">{show.venue}</p>
+      )
+    }
+    <p class="truncate text-sm text-dust">
+      {show.private ? `${show.city}/${show.state}` : [show.neighbourhood, `${show.city}/${show.state}`].filter(Boolean).join(' · ')}
+    </p>
+  </div>
+  {
+    show.private ? (
+      <span class="grid size-10 place-items-center text-dust" title="Evento particular" set:html={icon(Lock, 'size-4')} />
+    ) : show.url ? (
+      <a
+        href={show.url}
+        target="_blank"
+        rel="noopener"
+        class="grid size-10 place-items-center rounded-md border border-smoke transition-colors hover:border-amber hover:text-amber"
+        aria-label={`Detalhes do show em ${show.venue}`}
+        set:html={icon(ArrowUpRight, 'size-4')}
+      />
+    ) : (
+      <span class="text-xs font-semibold tracking-wide text-amber uppercase">Aberto</span>
+    )
+  }
+</li>
