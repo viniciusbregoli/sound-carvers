@@ -4,13 +4,18 @@
 // (styles/motion.css: .enter-*, delay classes .d-N) and drifts apart on scroll (.parallax-hero, --drift).
 import Shield from '@/assets/logo-shield.svg';
 import Equalizer from '@/components/Equalizer.astro';
-import { dayParts } from '@/lib/utils';
+import Photo from '@/components/Photo.astro';
+import { bandPhoto } from '@/lib/photos';
+import { cn, dayParts } from '@/lib/utils';
 import { site, whatsappUrl, defaultWhatsappText } from '@/site';
 
 interface Props {
   shows: { date: string; venue: string; neighbourhood?: string; placeholder: boolean }[];
+  /** band-photos.json entry "hero"; its file (src/assets/photos/band/hero.jpg) replaces the Livin' print. */
+  photo?: { id: string; alt: string; focus?: string };
 }
-const { shows } = Astro.props;
+const { shows, photo } = Astro.props;
+const heroImage = photo && bandPhoto(photo.id);
 
 const printed = ['zombie', 'meu-novo-mundo', 'anna-julia', 'whisky-a-go-go'];
 const tabs = 7;
@@ -23,7 +28,7 @@ const collage = [
   { cover: 'anna-julia', alt: 'Capa de Anna Júlia, Los Hermanos', pos: 'top-[42%] left-[28%] w-36 sm:w-48 lg:w-56', r: '[--r:2deg]', drift: '[--drift:-200px]', d: 'd-9', tape: 'right-2 -top-3 [--r:6deg]' },
   { cover: 'whisky-a-go-go', alt: 'Capa de Whisky a Go-Go, Roupa Nova', pos: 'max-sm:hidden top-[60%] left-[72%] w-36 lg:w-40', r: '[--r:8deg]', drift: '[--drift:-110px]', d: 'd-10', tape: 'left-1/2 -top-3 -translate-x-1/2 [--r:4deg]' },
   { cover: 'dani-california', alt: 'Capa de Dani California, Red Hot Chili Peppers', pos: 'max-lg:hidden top-[62%] left-[0%] w-44', r: '[--r:-9deg]', drift: '[--drift:-160px]', d: 'd-11', tape: '-right-5 top-4 [--r:40deg]' },
-  { cover: 'livin-on-a-prayer', alt: "Capa de Livin' on a Prayer, Bon Jovi", pos: 'top-[66%] left-[50%] w-32 sm:top-[68%] sm:left-[36%] sm:w-44 lg:top-[70%] lg:left-[34%] lg:w-48', r: '[--r:-4deg]', drift: '[--drift:-90px]', d: 'd-12', tape: 'left-1/2 -top-3 -translate-x-1/2 [--r:-5deg]' },
+  { cover: 'livin-on-a-prayer', alt: "Capa de Livin' on a Prayer, Bon Jovi", pos: 'top-[66%] left-[50%] w-32 sm:top-[68%] sm:left-[36%] sm:w-44 lg:top-[70%] lg:left-[34%] lg:w-48', r: '[--r:-4deg]', drift: '[--drift:-90px]', d: 'd-12', tape: 'left-1/2 -top-3 -translate-x-1/2 [--r:-5deg]', photoSlot: true },
 ];
 const stampText = 'ROCK AO VIVO ✦ CURITIBA E REGIÃO ✦ BAR ✦ FESTA ✦ EVENTO ✦ ';
 ---
@@ -140,22 +145,32 @@ const stampText = 'ROCK AO VIVO ✦ CURITIBA E REGIÃO ✦ BAR ✦ FESTA ✦ EVE
     <!-- Cover prints and a stamp taped around the poster -->
     <div class="relative h-[26rem] sm:h-[32rem] lg:h-[38rem]">
       {
-        collage.map((c) => (
-          <div class:list={['parallax-hero absolute', c.pos, c.drift]}>
-            <div class:list={['enter-slap', c.r, c.d]}>
-              <figure class="print group relative">
-                <span class:list={['tape enter-stick d-12 absolute', c.tape]} aria-hidden="true" />
-                <img
-                  src={`/covers/${c.cover}.webp`}
-                  alt={c.alt}
-                  width="320"
-                  height="320"
-                  class="aspect-square w-full bg-paper object-cover p-2 pb-2 shadow-[0_18px_40px_-12px_black]"
-                />
-              </figure>
+        collage.map((c) => {
+          // The band photo is landscape, so its print is wider than the square covers.
+          const usePhoto = c.photoSlot && photo && heroImage;
+          return (
+            <div class={cn('parallax-hero absolute', c.pos, usePhoto && 'left-[36%] w-52 sm:left-[30%] sm:w-64 lg:top-[64%] lg:w-72', c.drift)}>
+              <div class:list={['enter-slap', c.r, c.d]}>
+                <figure class="print group relative">
+                  <span class:list={['tape enter-stick d-12 absolute', c.tape]} aria-hidden="true" />
+                  {usePhoto ? (
+                    <div class="aspect-[3/2] w-full bg-paper p-2 shadow-[0_18px_40px_-12px_black]">
+                      <Photo src={heroImage} alt={photo.alt} focus={photo.focus} widths={[400, 600, 800]} sizes="(min-width: 1024px) 288px, (min-width: 640px) 256px, 192px" loading="eager" />
+                    </div>
+                  ) : (
+                    <img
+                      src={`/covers/${c.cover}.webp`}
+                      alt={c.alt}
+                      width="320"
+                      height="320"
+                      class="aspect-square w-full bg-paper object-cover p-2 pb-2 shadow-[0_18px_40px_-12px_black]"
+                    />
+                  )}
+                </figure>
+              </div>
             </div>
-          </div>
-        ))
+          );
+        })
       }
 
       <div class="parallax-hero absolute top-[30%] left-[66%] w-28 sm:top-[34%] sm:w-36 lg:left-[74%] [--drift:-40px]" aria-hidden="true">

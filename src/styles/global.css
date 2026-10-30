@@ -5,6 +5,9 @@
 @import './poster.css';
 @import './motion.css';
 
+/* Photo focal points (lib/photos.ts focusClass) on a 10% grid; generated here because the CSP forbids inline styles. */
+@source inline('object-[{0..100..10}%_{0..100..10}%]');
+
 /*
  * Design tokens. Near-black and amber come from the band's shield logo (#1b1815, #efa943).
  * Amber is the single accent and always means "action". Neutrals are warm (hue ~60), like amps and wood.

@@ -25,6 +25,10 @@ const faq = flat(await getCollection('faq')).sort(byOrder);
 const members = flat(await getCollection('members')).sort(byOrder);
 const testimonials = flat(await getCollection('testimonials')).sort(byOrder);
 const originals = flat(await getCollection('originals')).sort(byOrder);
+const bandPhotos = flat(await getCollection('bandPhotos')).sort(byOrder);
+const heroPhoto = bandPhotos.find((p) => p.id === 'hero');
+const groupPhoto = bandPhotos.find((p) => p.id === 'group');
+const gallery = bandPhotos.filter((p) => p.id !== 'hero' && p.id !== 'group');
 const { upcoming } = await loadShows();
 const posterShows = upcoming.filter((s) => !s.private).slice(0, 2);
 const marqueeSongs = songs.filter((s) => s.featured).map((s) => ({ title: s.title, sub: s.artist }));
@@ -34,14 +38,14 @@ const marqueeWords = ['Rock nacional', 'Rock gringo', 'Acústico', 'Banda comple
 ---
 
 <Base>
-  <Hero shows={posterShows} />
+  <Hero shows={posterShows} photo={heroPhoto} />
   <KineticMarquee items={marqueeSongs} label="Algumas músicas do repertório" speed={80} />
   <Reels reels={reels} />
   <RepertoirePreview songs={songs} />
   <KineticMarquee items={marqueeWords} label="O que a gente faz" variant="outline" direction="right" speed={45} />
   <Formats packages={packages} faq={faq} />
   <Agenda upcoming={upcoming} />
-  <Members members={members} />
+  <Members members={members} group={groupPhoto} gallery={gallery} />
   <Testimonials testimonials={testimonials} />
   <Originals originals={originals} />
   <Booking />

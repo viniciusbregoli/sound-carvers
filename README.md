@@ -40,11 +40,39 @@ Everything the band edits lives in `src/content/*.json`, validated by the schema
 | `shows.json` | Agenda. `private: true` shows as "Evento fechado". Past dates drop off at the next build. |
 | `reels.json` | Video cards. Without `video` the card says "Vídeo em breve". |
 | `packages.json`, `faq.json` | Formats and FAQ. |
-| `members.json`, `originals.json`, `testimonials.json`, `venues.json` | The band, original songs, quotes (section hidden while empty), venues played. |
+| `members.json` | The band. Optional `photo` (file name) and `focus` (see Photos). |
+| `band-photos.json` | Alt text, `focus` and optional `caption` for the band shots in `src/assets/photos/band/`. |
+| `originals.json`, `testimonials.json`, `venues.json` | Original songs, quotes (section hidden while empty), venues played. |
 
 Contact details (WhatsApp, email, Instagram) are in `src/site.ts`.
 
 Items with `"placeholder": true` are seed data and render with a striped **EXEMPLO** badge. Replace them before launch.
+
+## Photos
+
+Photos go in `src/assets/photos/`, not `public/`: Astro resizes them at build time and serves AVIF and WebP
+with the original format as fallback, so commit the full-size original. `.jpg`, `.png`, `.webp` and `.avif` all work.
+Until a file exists, its spot keeps the placeholder (or the album cover in the hero).
+
+| Spot | File | Shape | Minimum size |
+|---|---|---|---|
+| Member card | `src/assets/photos/members/<member-id>.jpg` | 4:5 portrait | 1000 × 1250 |
+| Hero collage print (replaces the Livin' on a Prayer cover) | `src/assets/photos/band/hero.jpg` | 3:2 landscape | 1600 × 1067 |
+| Group banner above the member cards | `src/assets/photos/band/group.jpg` | 21:9 on desktop, 16:9 on phones; shoot 16:9 and keep heads away from the top and bottom edges | 2400 × 1350 |
+| Gallery under the member cards | `src/assets/photos/band/<any-name>.jpg` | 3:2 landscape | 1500 × 1000 |
+
+- Member ids are the `id` values in `members.json`: `vini`, `tassy`, `beca`, `athos`, `julio`. To use another
+  file name, set `"photo": "athos-palco.jpg"` on that member.
+- Band photos only show once they have an entry in `band-photos.json` (alt text is required). `hero` and
+  `group` are already there; for a gallery shot add `{ "id": "<file name without extension>", "alt": "…" }`,
+  plus optional `"caption"` and `"order"`.
+- Use lowercase file names without spaces or accents, e.g. `ensaio-2026.jpg`.
+- Every spot crops with `object-fit: cover`. If the crop cuts off someone's head, add a focal point to that
+  photo's entry: `"focus": "50% 30%"` means 50% from the left and 30% from the top (like CSS
+  `object-position`), so the crop stays around that point. Keywords also work: `"top"`, `"bottom left"`,
+  `"center"`. Values snap to steps of 10%, because the CSP rules out inline styles and the classes are
+  generated in advance (`@source inline` in `global.css`). Bad values fail the build with a clear message.
+- Member photos get the amber duotone and turn to color on hover. Strip any EXIF location data before committing.
 
 ## Develop
 

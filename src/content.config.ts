@@ -1,9 +1,16 @@
 import { defineCollection } from 'astro:content';
 import { file } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { parseFocus } from './lib/focus';
 
 /** Marks seed data that must be replaced before launch; such items render with an "exemplo" badge. */
 const placeholder = z.boolean().default(false);
+
+/** Photo focal point, like CSS object-position: "50% 30%" (x y) or a keyword ("top", "bottom left"). */
+const focus = z
+  .string()
+  .refine((v) => parseFocus(v) !== undefined, { message: 'Use "X% Y%" (e.g. "50% 30%") or top/bottom/left/right/center' })
+  .optional();
 
 const songs = defineCollection({
   loader: file('src/content/songs.json'),
@@ -40,8 +47,9 @@ const members = defineCollection({
     name: z.string().min(1),
     role: z.string().min(1),
     bio: z.string().default(''),
-    /** File name in public/media/members/ */
+    /** File in src/assets/photos/members/. Defaults to the member id (vini → vini.jpg). */
     photo: z.string().optional(),
+    focus,
     order: z.number().int(),
     placeholder,
   }),
@@ -101,9 +109,23 @@ const testimonials = defineCollection({
   }),
 });
 
+/**
+ * Band shots in src/assets/photos/band/<id>.jpg. The id picks the spot:
+ * "hero" is the print in the hero collage, "group" the banner above the members, anything else the gallery.
+ */
+const bandPhotos = defineCollection({
+  loader: file('src/content/band-photos.json'),
+  schema: z.object({
+    alt: z.string().min(1),
+    focus,
+    caption: z.string().optional(),
+    order: z.number().int().default(0),
+  }),
+});
+
 const venues = defineCollection({
   loader: file('src/content/venues.json'),
   schema: z.object({ name: z.string(), neighbourhood: z.string().optional(), placeholder }),
 });
 
-export const collections = { songs, shows, members, packages, faq, reels, originals, testimonials, venues };
+export const collections = { songs, shows, members, packages, faq, reels, originals, testimonials, venues, bandPhotos };
