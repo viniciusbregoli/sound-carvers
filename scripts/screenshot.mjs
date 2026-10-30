@@ -12,18 +12,19 @@ const { chromium } = createRequire(join(globalRoot, 'noop.js'))('playwright');
 const base = process.argv[2] ?? 'http://127.0.0.1:4321';
 const paths = process.argv.length > 3 ? process.argv.slice(3) : ['/'];
 const viewports = [
-  { name: 'desktop', width: 1440, height: 900 },
+  { name: 'desktop', width: 1440, height: 900, deviceScaleFactor: 1 },
   { name: 'mobile', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 ];
 
 await mkdir('screenshots', { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--lang=pt-BR'] });
 let problems = 0;
 
 for (const path of paths) {
   for (const vp of viewports) {
     const { name, ...opts } = vp;
-    const context = await browser.newContext({ viewport: { width: opts.width, height: opts.height }, ...opts, locale: 'pt-BR' });
+    // bypassCSP only so the capture-only style below can be injected; the page's own CSP errors are still logged.
+    const context = await browser.newContext({ viewport: { width: opts.width, height: opts.height }, ...opts, locale: 'pt-BR', bypassCSP: true });
     const page = await context.newPage();
     const errors = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -39,7 +40,14 @@ for (const path of paths) {
       }
       window.scrollTo(0, 0);
     });
-    await page.waitForTimeout(2600); // let the hero spotlight finish
+    await page.waitForTimeout(3200); // let the hero entrance finish
+    // A full-page capture never scrolls, so sections below the fold would sit at the start of their scroll-driven
+    // reveal (invisible). Chromium's beyond-viewport capture also drops some pieces whose entrance animation started
+    // late. Freeze all of them at their resting state (which is what a visitor sees) for the still image.
+    await page.addStyleTag({
+      content: '.reveal,.reveal-title,.parallax,.parallax-hero,.enter-slap,.enter-stick,.enter-ink,.enter-fade,.enter-flutter{animation:none!important}',
+    });
+    await page.waitForTimeout(100);
     const slug = path === '/' ? 'home' : path.replace(/^\/|\/$/g, '').replaceAll('/', '-');
     const file = `screenshots/${slug}-${name}.png`;
     await page.screenshot({ path: file, fullPage: true });

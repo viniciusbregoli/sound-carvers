@@ -8,11 +8,25 @@ through WhatsApp, and the band's original songs get a smaller section. Visitor-f
 
 ## Stack
 
-Astro (static output) with Tailwind v4, plus one React island: the booking form. Fonts are self-hosted
-(Anton for display, Inter for body). The other interactive pieces (header, reels, floating WhatsApp button) are
-small bundled scripts. Astro's CSP support hashes inline scripts into a `<meta>` policy.
+Astro (static output) with Tailwind v4, plus one React island: the booking form, loaded only when it scrolls into
+view. Fonts are self-hosted: Anton for display, Inter for body, Special Elite for the typewriter bits.
+The other interactive pieces (header, reels, kinetic marquee, floating WhatsApp button) are small bundled scripts.
+Astro's CSP support hashes inline scripts into a `<meta>` policy, so nothing uses inline `style` attributes.
 
-Several components are re-implemented from 21st.dev sources (credited in each file's header comment): the spotlight,
+The hero is a photocopied gig poster taped to a wall (`src/styles/poster.css`: paper, tape, tear-off tabs,
+halftone, riso misregistration; the torn edges are static polygons).
+
+Motion lives in `src/styles/motion.css`:
+- CSS keyframes for the hero entrance (`.enter-*` with delay classes `.d-N`);
+- scroll-driven timelines for reveals and parallax (`.reveal`, `.reveal-title`, `.parallax`, `.parallax-hero`).
+  These use longhand properties on purpose: the minifier would otherwise fold them into an `animation` shorthand
+  that Chromium rejects;
+- a CSS equalizer (`Equalizer.astro`).
+
+The only JS-driven motion is `KineticMarquee.astro`, whose speed and skew follow scroll velocity.
+Everything is off under `prefers-reduced-motion`.
+
+Several components are re-implemented from 21st.dev sources (credited in each file's header comment): the
 grain, marquee, hover-play reel card, admit-one ticket, duotone roster, editorial testimonial, contact form, header
 and large-name footer.
 
@@ -49,4 +63,8 @@ node scripts/screenshot.mjs http://127.0.0.1:4321 /
 ```
 
 It uses the globally installed Playwright so the cached Chromium is reused, and exits non-zero on console or CSP
-errors.
+errors. For the still images it freezes scroll-driven and entrance animations at their resting state.
+`node scripts/record-hero.mjs http://127.0.0.1:4321` records the hero entrance plus some scrolling into
+`screenshots/hero.mp4`.
+
+Note: `astro preview` (Astro 7) detaches into a background daemon; stop it with `npx astro preview stop`.
