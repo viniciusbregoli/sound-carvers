@@ -1,5 +1,5 @@
 ---
-// The hero is a photocopied gig poster taped to a wall, with prints of real cover art taped around it.
+// The hero is a photocopied gig poster taped to a wall, with prints of real cover art and a stamp taped around it.
 // The tear-off phone tabs at its foot are the booking link. Everything animates in with CSS on load
 // (styles/motion.css: .enter-*, delay classes .d-N) and drifts apart on scroll (.parallax-hero, --drift).
 import Shield from '@/assets/logo-shield.svg';
@@ -22,7 +22,8 @@ const collage = [
   { cover: 'meu-novo-mundo', alt: 'Capa de Meu Novo Mundo, Charlie Brown Jr.', pos: 'top-[6%] left-[56%] w-32 sm:w-44 lg:w-52', r: '[--r:-6deg]', drift: '[--drift:-70px]', d: 'd-8', tape: '-left-6 top-3 [--r:-38deg]' },
   { cover: 'anna-julia', alt: 'Capa de Anna Júlia, Los Hermanos', pos: 'top-[42%] left-[28%] w-36 sm:w-48 lg:w-56', r: '[--r:2deg]', drift: '[--drift:-200px]', d: 'd-9', tape: 'right-2 -top-3 [--r:6deg]' },
   { cover: 'whisky-a-go-go', alt: 'Capa de Whisky a Go-Go, Roupa Nova', pos: 'max-sm:hidden top-[60%] left-[72%] w-36 lg:w-40', r: '[--r:8deg]', drift: '[--drift:-110px]', d: 'd-10', tape: 'left-1/2 -top-3 -translate-x-1/2 [--r:4deg]' },
-  { cover: 'dani-california', alt: 'Capa de Dani California, Red Hot Chili Peppers', pos: 'max-lg:hidden top-[66%] left-[0%] w-44', r: '[--r:-9deg]', drift: '[--drift:-160px]', d: 'd-11', tape: '-right-5 top-4 [--r:40deg]' },
+  { cover: 'dani-california', alt: 'Capa de Dani California, Red Hot Chili Peppers', pos: 'max-lg:hidden top-[62%] left-[0%] w-44', r: '[--r:-9deg]', drift: '[--drift:-160px]', d: 'd-11', tape: '-right-5 top-4 [--r:40deg]' },
+  { cover: 'livin-on-a-prayer', alt: "Capa de Livin' on a Prayer, Bon Jovi", pos: 'top-[66%] left-[50%] w-32 sm:top-[68%] sm:left-[36%] sm:w-44 lg:top-[70%] lg:left-[34%] lg:w-48', r: '[--r:-4deg]', drift: '[--drift:-90px]', d: 'd-12', tape: 'left-1/2 -top-3 -translate-x-1/2 [--r:-5deg]' },
 ];
 const stampText = 'ROCK AO VIVO ✦ CURITIBA E REGIÃO ✦ BAR ✦ FESTA ✦ EVENTO ✦ ';
 ---
@@ -136,8 +137,8 @@ const stampText = 'ROCK AO VIVO ✦ CURITIBA E REGIÃO ✦ BAR ✦ FESTA ✦ EVE
       </div>
     </div>
 
-    <!-- Cover prints, stamp and note taped around the poster -->
-    <div class="relative h-[22rem] sm:h-[30rem] lg:h-[38rem]">
+    <!-- Cover prints and a stamp taped around the poster -->
+    <div class="relative h-[26rem] sm:h-[32rem] lg:h-[38rem]">
       {
         collage.map((c) => (
           <div class:list={['parallax-hero absolute', c.pos, c.drift]}>
@@ -171,14 +172,6 @@ const stampText = 'ROCK AO VIVO ✦ CURITIBA E REGIÃO ✦ BAR ✦ FESTA ✦ EVE
         </div>
       </div>
 
-      <div class="parallax-hero absolute top-[78%] left-[30%] sm:top-[84%] lg:left-[38%] [--drift:-120px]">
-        <div class="enter-slap d-14 [--r:3deg]">
-          <a href="#videos" class="paper typewriter block px-4 py-3 text-sm leading-snug transition-transform duration-200 hover:-rotate-2 sm:text-base">
-            Sim, a gente toca Zombie.<br />
-            <span class="underline decoration-1 underline-offset-2">Tem vídeo aqui embaixo ↓</span>
-          </a>
-        </div>
-      </div>
     </div>
   </div>
 </section>
