@@ -1,104 +1,184 @@
 ---
-// Type-led hero with a stage spotlight (re-implemented from 21st.dev manuarora700/spotlight) over an optional
-// muted video loop (site.heroVideo, cut from the reels). Without video it stands on type and the shield alone.
-import { ArrowRight } from 'lucide-static';
-import { siWhatsapp } from 'simple-icons';
+// The hero is a photocopied gig poster taped to a wall, with prints of real cover art taped around it.
+// The tear-off phone tabs at its foot are the booking link. Everything animates in with CSS on load
+// (styles/motion.css: .enter-*, delay classes .d-N) and drifts apart on scroll (.parallax-hero, --drift).
 import Shield from '@/assets/logo-shield.svg';
-import { icon, brandIcon, dayParts } from '@/lib/utils';
+import Equalizer from '@/components/Equalizer.astro';
+import { dayParts } from '@/lib/utils';
 import { site, whatsappUrl, defaultWhatsappText } from '@/site';
 
 interface Props {
-  nextShow?: { date: string; venue: string; neighbourhood?: string; placeholder: boolean };
-  songCount: number;
+  shows: { date: string; venue: string; neighbourhood?: string; placeholder: boolean }[];
 }
-const { nextShow, songCount } = Astro.props;
-const video = site.heroVideo;
-const next = nextShow && dayParts(nextShow.date);
+const { shows } = Astro.props;
+
+const printed = ['zombie', 'meu-novo-mundo', 'anna-julia', 'whisky-a-go-go'];
+const tabs = 7;
+const tornTab = 2;
+
+// Collage pieces on the wall. Classes are spelled out (not built) so Tailwind sees them.
+const collage = [
+  { cover: 'zombie', alt: 'Capa de Zombie, The Cranberries', pos: 'top-[0%] left-[4%] w-36 sm:w-48 lg:w-60', r: '[--r:4deg]', drift: '[--drift:-140px]', d: 'd-7', tape: 'left-1/2 -top-3 -translate-x-1/2 [--r:-3deg]' },
+  { cover: 'meu-novo-mundo', alt: 'Capa de Meu Novo Mundo, Charlie Brown Jr.', pos: 'top-[6%] left-[56%] w-32 sm:w-44 lg:w-52', r: '[--r:-6deg]', drift: '[--drift:-70px]', d: 'd-8', tape: '-left-6 top-3 [--r:-38deg]' },
+  { cover: 'anna-julia', alt: 'Capa de Anna Júlia, Los Hermanos', pos: 'top-[42%] left-[28%] w-36 sm:w-48 lg:w-56', r: '[--r:2deg]', drift: '[--drift:-200px]', d: 'd-9', tape: 'right-2 -top-3 [--r:6deg]' },
+  { cover: 'whisky-a-go-go', alt: 'Capa de Whisky a Go-Go, Roupa Nova', pos: 'max-sm:hidden top-[60%] left-[72%] w-36 lg:w-40', r: '[--r:8deg]', drift: '[--drift:-110px]', d: 'd-10', tape: 'left-1/2 -top-3 -translate-x-1/2 [--r:4deg]' },
+  { cover: 'dani-california', alt: 'Capa de Dani California, Red Hot Chili Peppers', pos: 'max-lg:hidden top-[66%] left-[0%] w-44', r: '[--r:-9deg]', drift: '[--drift:-160px]', d: 'd-11', tape: '-right-5 top-4 [--r:40deg]' },
+];
+const stampText = 'ROCK AO VIVO ✦ CURITIBA E REGIÃO ✦ BAR ✦ FESTA ✦ EVENTO ✦ ';
 ---
 
-<section data-hero class="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-16" aria-labelledby="hero-title">
-  {
-    video && (
-      <video
-        class="absolute inset-0 -z-20 size-full object-cover opacity-45 motion-reduce:hidden"
-        src={video.src}
-        poster={video.poster}
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="metadata"
-        aria-hidden="true"
-      />
-    )
-  }
-  <div class="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_70%_0%,transparent_30%,var(--color-ink)_75%)]"></div>
-
-  <svg
-    class="animate-spotlight pointer-events-none absolute top-0 left-[60%] -z-10 h-[150%] w-[140%] max-w-none opacity-0 lg:w-[90%]"
-    viewBox="0 0 3787 2842"
-    fill="none"
-    aria-hidden="true"
-  >
-    <g filter="url(#spot-blur)">
-      <ellipse cx="1924.71" cy="273.501" rx="1924.71" ry="273.501" transform="matrix(-0.822377 -0.568943 -0.568943 0.822377 3631.88 2291.09)" fill="oklch(0.85 0.1 75)" fill-opacity="0.16"></ellipse>
-    </g>
-    <defs>
-      <filter id="spot-blur" x="0.86" y="0.84" width="3785.16" height="2840.26" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-        <feGaussianBlur stdDeviation="151" />
-      </filter>
-    </defs>
-  </svg>
-
-  <Shield
-    class="pointer-events-none absolute top-1/2 right-[-18%] -z-10 hidden w-[52rem] max-w-none -translate-y-1/2 rotate-[8deg] opacity-[0.06] lg:block"
-    aria-hidden="true"
-  />
-
-  <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 py-16 sm:px-8">
-    <p class="eyebrow">Banda de rock · {site.city}/{site.state}</p>
-    <h1 id="hero-title" class="display mt-5 max-w-5xl text-[clamp(3.4rem,11vw,9.5rem)]">
-      O rock que faz o bar inteiro <span class="text-amber">cantar junto</span>
-    </h1>
-    <p class="mt-7 max-w-xl text-lg leading-relaxed text-dust sm:text-xl">
-      Clássicos nacionais e internacionais ao vivo, de Charlie Brown Jr. a The Cranberries, para bares, festas e eventos em {site.city} e região.
-    </p>
-    <div class="mt-9 flex flex-col gap-3 sm:flex-row">
-      <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener" class="btn btn-primary h-14 px-6 text-base">
-        <Fragment set:html={brandIcon(siWhatsapp.path)} />
-        Pedir orçamento
-      </a>
-      <a href="#repertorio" class="btn btn-ghost h-14 px-6 text-base">
-        Ver repertório
-        <Fragment set:html={icon(ArrowRight)} />
-      </a>
+<section data-hero class="relative isolate overflow-hidden pt-16" aria-labelledby="hero-title">
+  <!-- The wall: concrete-ish gradient and scraps of older posters underneath. -->
+  <div class="absolute inset-0 -z-10 bg-[radial-gradient(90%_70%_at_30%_30%,var(--color-coal),var(--color-ink)_75%)]"></div>
+  <div class="enter-fade pointer-events-none absolute inset-0 -z-10 opacity-[0.13] grayscale" aria-hidden="true">
+    <div class="paper absolute top-[14%] -left-24 h-[26rem] w-80 -rotate-[9deg] p-6">
+      <p class="display text-8xl leading-[0.85]">SEXTA<br />AO<br />VIVO</p>
+    </div>
+    <div class="paper absolute -right-16 bottom-[-6rem] h-[24rem] w-96 rotate-[7deg] p-8">
+      <p class="display text-7xl leading-[0.85]">ENTRADA<br />FRANCA</p>
     </div>
   </div>
 
-  <div class="border-t border-smoke/60 bg-ink/60 backdrop-blur-sm">
-    <dl class="mx-auto grid max-w-7xl grid-cols-2 divide-smoke/60 px-5 sm:grid-cols-3 sm:divide-x sm:px-8">
-      <div class="py-4 sm:pr-6">
-        <dt class="text-xs tracking-wide text-dust uppercase">Repertório</dt>
-        <dd class="mt-1 font-semibold">{songCount} músicas e crescendo</dd>
-      </div>
-      <div class="py-4 sm:px-6">
-        <dt class="text-xs tracking-wide text-dust uppercase">Formatos</dt>
-        <dd class="mt-1 font-semibold">Acústico ou banda completa</dd>
-      </div>
-      {
-        next && nextShow && (
-          <div class="col-span-2 border-t border-smoke/60 py-4 sm:col-span-1 sm:border-t-0 sm:pl-6">
-            <dt class="text-xs tracking-wide text-dust uppercase">Próximo show</dt>
-            <dd class="mt-1 font-semibold">
-              <a href="#agenda" class="hover:text-amber">
-                {next.day} {next.month} · {nextShow.venue}
-                {nextShow.neighbourhood && <span class="font-normal text-dust"> · {nextShow.neighbourhood}</span>}
-              </a>
-              {nextShow.placeholder && <span class="placeholder-badge ml-2 align-middle">exemplo</span>}
-            </dd>
+  <div class="mx-auto grid max-w-7xl items-center gap-14 px-5 py-10 sm:px-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,33rem)_1fr] lg:gap-10 lg:py-14">
+    <!-- The poster -->
+    <div class="parallax-hero relative z-10 [--drift:60px]">
+      <div class="enter-slap relative [--r:-1.6deg]">
+        <span class="tape enter-stick d-6 -top-3 -left-8 [--r:-32deg]" aria-hidden="true"></span>
+        <span class="tape enter-stick d-7 -top-3 -right-8 [--r:30deg]" aria-hidden="true"></span>
+
+        <article class="paper px-6 pt-8 sm:px-9 sm:pt-10">
+          <p class="typewriter enter-ink d-3 flex items-end justify-between gap-3 border-b-2 border-coal pb-2 text-xs uppercase sm:text-sm">
+            <Shield class="enter-slap d-6 -mb-1 w-10 flex-none [--r:-8deg] sm:w-12" aria-hidden="true" />
+            <span class="mr-auto">Curitiba/PR</span>
+            <span>Banda de covers de rock</span>
+          </p>
+
+          <div class="mt-5">
+            <h1 id="hero-title" class="display enter-ink d-4 text-[clamp(4.2rem,19vw,8.4rem)] leading-[0.8]">
+              <span class="sr-only">SoundCarvers, banda de covers de rock em Curitiba</span>
+              <span aria-hidden="true" class="riso riso-in block" data-text="Sound">Sound</span>
+              <span aria-hidden="true" class="riso riso-in block" data-text="Carvers">Carvers</span>
+            </h1>
           </div>
-        )
+
+          <p class="display enter-ink d-5 mt-5 -mx-1 inline-block bg-amber px-2 pt-1 text-[1.65rem] leading-none sm:text-3xl">
+            Cover de rock nacional e gringo
+          </p>
+          <p class="typewriter enter-ink d-6 mt-2 text-base sm:text-lg">+ umas músicas nossas</p>
+
+          <dl class="typewriter enter-ink d-7 mt-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm sm:text-[0.95rem]">
+            <dt class="opacity-60">onde</dt>
+            <dd>Curitiba e região</dd>
+            <dt class="opacity-60">formato</dt>
+            <dd>acústico ou banda completa</dd>
+            <dt class="opacity-60">pra</dt>
+            <dd>bar, festa, aniversário, evento de empresa</dd>
+          </dl>
+
+          <div class="enter-ink d-8 mt-6 flex items-end gap-3">
+            <ul class="flex gap-1.5" aria-label="Algumas músicas do repertório">
+              {
+                printed.map((c) => (
+                  <li class="halftone size-14 sm:size-16">
+                    <img src={`/covers/${c}.webp`} alt="" width="64" height="64" class="size-full object-cover" />
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="typewriter pb-0.5 text-xs leading-tight opacity-70">
+              e mais <a href="#repertorio" class="underline decoration-1 underline-offset-2 hover:text-amber-deep">no repertório</a>
+            </p>
+          </div>
+
+          {
+            shows.length > 0 && (
+              <div class="typewriter enter-ink d-9 mt-6 border-t-2 border-coal pt-3 text-sm">
+                <p class="flex items-center gap-2 uppercase">
+                  <Equalizer bars={4} class="[--eq-h:0.8rem] [--eq-w:2px]" />
+                  Próximas datas
+                </p>
+                <ul class="mt-1.5 space-y-0.5">
+                  {shows.map((s) => {
+                    const d = dayParts(s.date);
+                    return (
+                      <li>
+                        {d.day}/{d.month} · {s.venue}
+                        {s.neighbourhood && <span class="opacity-60"> ({s.neighbourhood})</span>}
+                        {s.placeholder && <span class="placeholder-badge ml-1.5 align-middle">exemplo</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )
+          }
+
+          <p class="typewriter enter-ink d-10 mt-6 text-sm">Orçamento pelo WhatsApp. Pode destacar um:</p>
+          <a
+            href={whatsappUrl(defaultWhatsappText)}
+            target="_blank"
+            rel="noopener"
+            class="tabs-link enter-flutter d-13 -mx-6 mt-3 block sm:-mx-9"
+            aria-label={`Pedir orçamento no WhatsApp, ${site.whatsapp.display}`}
+          >
+            <span class="tabs typewriter" aria-hidden="true">
+              {
+                Array.from({ length: tabs }, (_, i) => (
+                  <span class:list={['tab', i === tornTab && 'tab-torn']}>
+                    <span>SoundCarvers</span>
+                    <span class="font-bold">{site.whatsapp.display}</span>
+                  </span>
+                ))
+              }
+            </span>
+          </a>
+        </article>
+      </div>
+    </div>
+
+    <!-- Cover prints, stamp and note taped around the poster -->
+    <div class="relative h-[22rem] sm:h-[30rem] lg:h-[38rem]">
+      {
+        collage.map((c) => (
+          <div class:list={['parallax-hero absolute', c.pos, c.drift]}>
+            <div class:list={['enter-slap', c.r, c.d]}>
+              <figure class="print group relative">
+                <span class:list={['tape enter-stick d-12 absolute', c.tape]} aria-hidden="true" />
+                <img
+                  src={`/covers/${c.cover}.webp`}
+                  alt={c.alt}
+                  width="320"
+                  height="320"
+                  class="aspect-square w-full bg-paper object-cover p-2 pb-2 shadow-[0_18px_40px_-12px_black]"
+                />
+              </figure>
+            </div>
+          </div>
+        ))
       }
-    </dl>
+
+      <div class="parallax-hero absolute top-[30%] left-[66%] w-28 sm:top-[34%] sm:w-36 lg:left-[74%] [--drift:-40px]" aria-hidden="true">
+        <div class="enter-slap d-12 [--r:-12deg]">
+          <div class="relative grid aspect-square place-items-center rounded-full bg-amber text-coal shadow-[0_14px_30px_-10px_black]">
+            <svg viewBox="0 0 200 200" class="spin-slow absolute inset-0 size-full">
+              <defs><path id="stamp-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+              <text class="typewriter" font-size="15.5" letter-spacing="2" fill="currentColor">
+                <textPath href="#stamp-circle">{stampText}</textPath>
+              </text>
+            </svg>
+            <Shield class="w-12 sm:w-16" />
+          </div>
+        </div>
+      </div>
+
+      <div class="parallax-hero absolute top-[78%] left-[30%] sm:top-[84%] lg:left-[38%] [--drift:-120px]">
+        <div class="enter-slap d-14 [--r:3deg]">
+          <a href="#videos" class="paper typewriter block px-4 py-3 text-sm leading-snug transition-transform duration-200 hover:-rotate-2 sm:text-base">
+            Sim, a gente toca Zombie.<br />
+            <span class="underline decoration-1 underline-offset-2">Tem vídeo aqui embaixo ↓</span>
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
