@@ -36,7 +36,7 @@ Everything the band edits lives in `src/content/*.json`, validated by the schema
 
 | File | What |
 |---|---|
-| `songs.json` | Cover repertoire. `cover` is a file in `public/covers/`; `moments` places the song in the night. |
+| `songs.json` | Cover repertoire. `cover` is a file in `public/covers/`; `featured` puts the song on the home page. |
 | `shows.json` | Agenda. `private: true` shows as "Evento fechado". Past dates drop off at the next build. |
 | `reels.json` | Video cards. Without `video` the card says "Vídeo em breve". |
 | `packages.json`, `faq.json` | Formats and FAQ. |

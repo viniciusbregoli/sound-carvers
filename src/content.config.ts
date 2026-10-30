@@ -5,8 +5,6 @@ import { z } from 'astro/zod';
 /** Marks seed data that must be replaced before launch; such items render with an "exemplo" badge. */
 const placeholder = z.boolean().default(false);
 
-export const MOMENTS = ['esquenta', 'pista', 'cantar-junto', 'saideira'] as const;
-
 const songs = defineCollection({
   loader: file('src/content/songs.json'),
   schema: z.object({
@@ -14,7 +12,6 @@ const songs = defineCollection({
     artist: z.string().min(1),
     origin: z.enum(['nacional', 'internacional']),
     year: z.number().int().min(1950).max(2100),
-    moments: z.array(z.enum(MOMENTS)).min(1),
     featured: z.boolean().default(false),
     /** File name in public/covers/ */
     cover: z.string().optional(),

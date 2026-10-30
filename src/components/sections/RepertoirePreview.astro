@@ -2,7 +2,6 @@
 import { ArrowRight } from 'lucide-static';
 import SectionHeading from '@/components/SectionHeading.astro';
 import { icon } from '@/lib/utils';
-import { momentInfo, momentOrder, type Moment } from '@/lib/moments';
 
 interface Song {
   id: string;
@@ -10,7 +9,6 @@ interface Song {
   artist: string;
   origin: 'nacional' | 'internacional';
   year: number;
-  moments: Moment[];
   featured: boolean;
   cover?: string;
 }
@@ -20,7 +18,6 @@ interface Props {
 const { songs } = Astro.props;
 const featured = songs.filter((s) => s.featured).slice(0, 12);
 const nacional = songs.filter((s) => s.origin === 'nacional').length;
-const byMoment = momentOrder.map((m) => ({ moment: m, ...momentInfo[m], songs: songs.filter((s) => s.moments.includes(m)) }));
 ---
 
 <section id="repertorio" class="relative border-y border-smoke/60 bg-coal" aria-labelledby="repertorio-title">
@@ -89,30 +86,6 @@ const byMoment = momentOrder.map((m) => ({ moment: m, ...momentInfo[m], songs: s
           ))
         }
       </ul>
-    </div>
-
-    <div class="mt-20">
-      <h3 class="reveal display text-3xl sm:text-4xl">Como a gente monta o show</h3>
-      <ol class="mt-6 grid gap-px overflow-hidden rounded-md border border-smoke/70 bg-smoke/70 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          byMoment.map((m, i) => (
-            <li class="group relative bg-coal p-6">
-              <span class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-amber transition-transform duration-500 ease-[var(--ease-out-quint)] group-hover:scale-x-100" />
-              <p class="text-xs font-semibold text-dust tabular-nums">0{i + 1}</p>
-              <p class="display mt-2 text-3xl">{m.label}</p>
-              <p class="mt-2 text-sm leading-relaxed text-dust">{m.hint}</p>
-              {m.songs.length > 0 && (
-                <p class="mt-4 text-sm text-bone/90">
-                  {m.songs
-                    .slice(0, 3)
-                    .map((s) => s.title)
-                    .join(' · ')}
-                </p>
-              )}
-            </li>
-          ))
-        }
-      </ol>
     </div>
   </div>
 </section>
