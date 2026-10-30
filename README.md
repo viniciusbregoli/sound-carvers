@@ -2,7 +2,7 @@
 
 # soundcarvers-site
 
-Public website of SoundCarvers, a rock cover band from Curitiba: **https://soundcarvers.com.br** (not deployed yet).
+Public website of SoundCarvers, a rock cover band from Curitiba: **https://soundcarvers.com.br**.
 It sells the band to people who book shows (bars, events). The cover repertoire and videos lead, booking goes
 through WhatsApp, and the band's original songs get a smaller section. Visitor-facing copy is pt-BR.
 
@@ -96,3 +96,29 @@ errors. For the still images it freezes scroll-driven and entrance animations at
 `screenshots/hero.mp4`.
 
 Note: `astro preview` (Astro 7) detaches into a background daemon; stop it with `npx astro preview stop`.
+
+## Deploy
+
+The site is static and served by `public-caddy` on bregoli (`~/services/public-proxy`). Publish with:
+
+```sh
+scripts/deploy.sh             # npm run build, then sync dist/ to the served directory
+scripts/deploy.sh --no-build  # sync the current dist/
+```
+
+It rsyncs `dist/` into `~/services/public-proxy/data/sites/soundcarvers-site` (sudo, root-owned), which is
+`/data/sites/soundcarvers-site` inside the container. That directory sits in Caddy's existing `/data` volume, so
+publishing needs neither a container restart nor a Caddy reload. The other static sites use dedicated read-only
+mounts instead; adding one would mean recreating the container and briefly dropping every public site.
+
+Caddy config (`~/services/public-proxy/Caddyfile`): `soundcarvers.com.br` serves the files, `www` redirects to the
+apex, and `http://127.0.0.1:28102` is a loopback copy for local checks. They share the `(soundcarvers_site)` snippet:
+zstd/gzip, a header CSP that complements the page's `<meta>` CSP (frame-ancestors, base-uri, form-action,
+object-src), `immutable` caching for `/_astro/*`, a week for covers/media and `no-cache` for HTML. TLS is ACME
+TLS-ALPN-01 on port 443, like the other public sites, so it needs `soundcarvers.com.br` and `www` to resolve to
+bregoli's public IP. Edit the Caddyfile in place (it is a single-file bind mount), then
+`sudo docker exec public-caddy caddy validate --config /etc/caddy/Caddyfile` and
+`sudo docker exec public-caddy caddy reload --config /etc/caddy/Caddyfile --address 127.0.0.1:2020`.
+
+Local check without DNS: `curl -I http://127.0.0.1:28102/`.
+
