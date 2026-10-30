@@ -2,5 +2,6 @@
   { "id": "vini", "name": "Vini", "role": "Guitarra", "bio": "", "order": 1, "placeholder": true },
   { "id": "tassy", "name": "Tassy", "role": "Teclado e voz", "bio": "", "order": 2, "placeholder": true },
   { "id": "beca", "name": "BeCa", "role": "Bateria e voz", "bio": "", "order": 3, "placeholder": true },
-  { "id": "athos", "name": "Athos Matos", "role": "Guitarra, violão e voz", "bio": "", "order": 4, "placeholder": true }
+  { "id": "athos", "name": "Athos Matos", "role": "Guitarra, violão e voz", "bio": "", "order": 4, "placeholder": true },
+  { "id": "julio", "name": "Julio", "role": "Baixo", "bio": "", "order": 5, "placeholder": true }
 ]
