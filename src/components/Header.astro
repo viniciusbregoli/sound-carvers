@@ -1,0 +1,116 @@
+---
+// Sticky header that turns solid on scroll, with a full-screen mobile menu
+// (re-implemented from 21st.dev efferd/header-2).
+import { Menu, X } from 'lucide-static';
+import { siWhatsapp } from 'simple-icons';
+import Logo from '@/components/Logo.astro';
+import { icon, brandIcon } from '@/lib/utils';
+import { whatsappUrl, defaultWhatsappText } from '@/site';
+
+const links = [
+  { href: '/#videos', label: 'Vídeos' },
+  { href: '/#repertorio', label: 'Repertório' },
+  { href: '/#formatos', label: 'Formatos' },
+  { href: '/#agenda', label: 'Agenda' },
+  { href: '/#banda', label: 'A banda' },
+];
+---
+
+<header
+  data-header
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-200 data-[scrolled]:border-smoke/60 data-[scrolled]:bg-ink/85 data-[scrolled]:backdrop-blur-md"
+>
+  <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8" aria-label="Principal">
+    <a href="/" class="-m-1 p-1" aria-label="SoundCarvers, página inicial"><Logo /></a>
+
+    <ul class="hidden items-center gap-1 lg:flex">
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} class="rounded px-3 py-2 text-sm font-medium text-dust transition-colors hover:text-bone">
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="flex items-center gap-2">
+      <a href="/#contrate" class="btn btn-primary hidden min-h-10 px-4 text-sm sm:inline-flex">Contratar a banda</a>
+      <a
+        href={whatsappUrl(defaultWhatsappText)}
+        target="_blank"
+        rel="noopener"
+        class="grid size-10 place-items-center rounded-md text-bone transition-colors hover:bg-ash sm:hidden"
+        aria-label="Chamar no WhatsApp"
+        set:html={brandIcon(siWhatsapp.path, 'size-5')}
+      />
+      <button
+        type="button"
+        data-menu-open
+        class="grid size-10 place-items-center rounded-md text-bone transition-colors hover:bg-ash lg:hidden"
+        aria-expanded="false"
+        aria-controls="menu-mobile"
+        aria-label="Abrir menu"
+        set:html={icon(Menu, 'size-6')}
+      />
+    </div>
+  </nav>
+
+  <div
+    id="menu-mobile"
+    data-menu
+    hidden
+    class="fixed inset-0 z-50 flex flex-col bg-ink px-5 pt-3 pb-8 sm:px-8 lg:hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menu"
+  >
+    <div class="flex h-13 items-center justify-between">
+      <Logo />
+      <button
+        type="button"
+        data-menu-close
+        class="grid size-10 place-items-center rounded-md hover:bg-ash"
+        aria-label="Fechar menu"
+        set:html={icon(X, 'size-6')}
+      />
+    </div>
+    <ul class="mt-8 flex flex-col">
+      {
+        links.map((l) => (
+          <li class="border-b border-smoke/50">
+            <a href={l.href} data-menu-link class="display block py-4 text-4xl transition-colors hover:text-amber">
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a href="/#contrate" data-menu-link class="btn btn-primary mt-auto w-full text-base">Contratar a banda</a>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const onScroll = () => header.toggleAttribute('data-scrolled', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]')!;
+
+  const setOpen = (open: boolean) => {
+    menu.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.documentElement.classList.toggle('overflow-hidden', open);
+    (open ? closeBtn : openBtn).focus();
+  };
+  openBtn.addEventListener('click', () => setOpen(true));
+  closeBtn.addEventListener('click', () => setOpen(false));
+  menu.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) setOpen(false);
+  });
+</script>

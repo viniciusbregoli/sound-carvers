@@ -1,0 +1,68 @@
+---
+// Large wordmark footer (re-implemented from 21st.dev arihantcodes/large-name-footer).
+import { Mail } from 'lucide-static';
+import { siInstagram, siWhatsapp } from 'simple-icons';
+import Logo from '@/components/Logo.astro';
+import { icon, brandIcon } from '@/lib/utils';
+import { site, whatsappUrl, defaultWhatsappText, mailtoUrl } from '@/site';
+
+const year = new Date().getFullYear();
+const contacts = [
+  { href: whatsappUrl(defaultWhatsappText), label: site.whatsapp.display, svg: brandIcon(siWhatsapp.path, 'size-4'), external: true },
+  { href: mailtoUrl('Show da SoundCarvers'), label: site.email, svg: icon(Mail, 'size-4'), external: false },
+  { href: site.instagram.url, label: `@${site.instagram.handle}`, svg: brandIcon(siInstagram.path, 'size-4'), external: true },
+];
+---
+
+<footer class="relative overflow-hidden border-t border-smoke/60 bg-coal pb-28 sm:pb-10">
+  <div class="mx-auto grid max-w-7xl gap-10 px-5 pt-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div>
+      <Logo />
+      <p class="mt-4 max-w-xs text-sm leading-relaxed text-dust">
+        Rock nacional e internacional ao vivo para bares, festas e eventos em {site.city} e região.
+      </p>
+    </div>
+    <div>
+      <h2 class="eyebrow">Contato</h2>
+      <ul class="mt-4 space-y-3 text-sm">
+        {
+          contacts.map((c) => (
+            <li>
+              <a
+                href={c.href}
+                {...(c.external ? { target: '_blank', rel: 'noopener' } : {})}
+                class="inline-flex items-center gap-2.5 text-bone/90 transition-colors hover:text-amber"
+              >
+                <Fragment set:html={c.svg} />
+                {c.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div>
+      <h2 class="eyebrow">Navegue</h2>
+      <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm text-bone/90">
+        <li><a class="hover:text-amber" href="/#repertorio">Repertório</a></li>
+        <li><a class="hover:text-amber" href="/#videos">Vídeos</a></li>
+        <li><a class="hover:text-amber" href="/#agenda">Agenda</a></li>
+        <li><a class="hover:text-amber" href="/#formatos">Formatos</a></li>
+        <li><a class="hover:text-amber" href="/#banda">A banda</a></li>
+        <li><a class="hover:text-amber" href="/#contrate">Contratar</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <p
+    class="display pointer-events-none mt-12 text-center text-[18.5vw] leading-[0.8] text-transparent select-none [-webkit-text-stroke:1px_var(--color-smoke)] xl:text-[15rem]"
+    aria-hidden="true"
+  >
+    SoundCarvers
+  </p>
+
+  <div class="mx-auto mt-6 flex max-w-7xl flex-col gap-1 px-5 text-xs text-dust/80 sm:flex-row sm:justify-between sm:px-8">
+    <p>© {year} SoundCarvers · {site.city}/{site.state}</p>
+    <p>Feito em Curitiba com volume no talo.</p>
+  </div>
+</footer>

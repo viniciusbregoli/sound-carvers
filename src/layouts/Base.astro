@@ -1,0 +1,70 @@
+---
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import WhatsAppFab from '@/components/WhatsAppFab.astro';
+import { site } from '@/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Pages like /links render without the site chrome. */
+  bare?: boolean;
+}
+
+const { title, description = site.description, bare = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicGroup',
+  name: site.name,
+  url: site.url,
+  description: site.description,
+  genre: ['Rock', 'Pop rock', 'Rock nacional'],
+  email: site.email,
+  telephone: `+${site.whatsapp.number}`,
+  location: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: site.state, addressCountry: 'BR' } },
+  sameAs: [site.instagram.url],
+};
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#1b1815" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="grain bg-ink text-bone antialiased">
+    <a
+      href="#conteudo"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded focus:bg-amber focus:px-4 focus:py-2 focus:font-semibold focus:text-ink"
+      >Pular para o conteúdo</a
+    >
+    {!bare && <Header />}
+    <main id="conteudo">
+      <slot />
+    </main>
+    {
+      !bare && (
+        <>
+          <Footer />
+          <WhatsAppFab />
+        </>
+      )
+    }
+  </body>
+</html>
