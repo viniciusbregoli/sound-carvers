@@ -2,6 +2,7 @@
 // "Admit one" ticket for the next public show (re-implemented from 21st.dev larsen66/admit-one-ticket):
 // side notches cut with a radial mask, a perforated stub, and a slight tilt on hover. No JS.
 import { ArrowUpRight } from 'lucide-static';
+import Equalizer from '@/components/Equalizer.astro';
 import { icon, dayParts } from '@/lib/utils';
 import type { Show } from '@/lib/shows';
 
@@ -20,8 +21,8 @@ const d = dayParts(show.date);
     <div class="pointer-events-none absolute -inset-y-8 -left-1/2 w-1/3 rotate-12 bg-gradient-to-r from-transparent via-white/35 to-transparent opacity-0 transition-[left,opacity] duration-700 group-hover:left-[120%] group-hover:opacity-100"></div>
     <div class="p-7 pb-6 sm:p-9 sm:pb-7">
       <div class="flex items-center justify-between text-xs font-bold tracking-[0.2em] uppercase">
-        <span>Próximo show</span>
-        {show.placeholder ? <span class="rounded-sm bg-ink px-1.5 py-0.5 text-[0.625rem] text-amber">exemplo</span> : <span>Admit one</span>}
+        <span class="flex items-center gap-2"><Equalizer bars={4} class="[--eq-h:0.8rem] [--eq-w:2px] [--eq-gap:2px]" />Próximo show</span>
+        {show.placeholder ? <span class="rounded-sm bg-ink px-1.5 py-0.5 text-[0.625rem] text-amber">exemplo</span> : <span>Entrada</span>}
       </div>
       <p class="display mt-6 text-[5.5rem] leading-[0.8] sm:text-[7rem]">
         {d.day}<span class="ml-3 align-top text-4xl sm:text-5xl">{d.month}</span>

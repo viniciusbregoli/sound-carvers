@@ -1,4 +1,5 @@
 ---
+// Section heading: a strip of tape with the track number, then the title wiping in as it scrolls into view.
 interface Props {
   index: string;
   label: string;
@@ -11,12 +12,10 @@ const { index, label, title, lead, id, class: className = '' } = Astro.props;
 ---
 
 <div class:list={['max-w-3xl', className]}>
-  <p class="eyebrow flex items-center gap-3">
-    <span class="tabular-nums text-dust">{index}</span>
-    <span class="h-px w-8 bg-amber/60" aria-hidden="true"></span>
-    <span>{label}</span>
+  <p class="reveal">
+    <span class="tape-label"><span class="opacity-60">faixa {index}</span>{label}</span>
   </p>
-  <h2 id={id} class="display mt-4 text-5xl sm:text-6xl lg:text-7xl">{title}</h2>
-  {lead && <p class="mt-5 max-w-2xl text-lg leading-relaxed text-dust">{lead}</p>}
+  <h2 id={id} class="display reveal-title mt-5 text-5xl sm:text-6xl lg:text-7xl">{title}</h2>
+  {lead && <p class="reveal mt-5 max-w-2xl text-lg leading-relaxed text-dust">{lead}</p>}
   <slot />
 </div>

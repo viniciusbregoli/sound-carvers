@@ -2,9 +2,9 @@
 export const site = {
   name: 'SoundCarvers',
   url: 'https://soundcarvers.com.br',
-  tagline: 'Banda de rock em Curitiba',
+  tagline: 'Banda de covers de rock em Curitiba',
   description:
-    'SoundCarvers é uma banda de rock de Curitiba que toca os clássicos nacionais e internacionais ao vivo em bares, festas e eventos. Peça seu orçamento pelo WhatsApp.',
+    'SoundCarvers é uma banda de covers de rock de Curitiba. Tocamos rock nacional e gringo, e algumas músicas nossas, em bares, festas e eventos. Orçamento pelo WhatsApp.',
   city: 'Curitiba',
   state: 'PR',
   email: 'banda@soundcarvers.com.br',

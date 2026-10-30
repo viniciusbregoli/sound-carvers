@@ -1,10 +1,10 @@
 [
   {
     "id": "acustico", "name": "Acústico", "lineup": "Duo ou trio", "duration": "2 a 3 horas, em sets de 45 min", "sound": "Levamos som para ambientes pequenos",
-    "idealFor": "Happy hour, bares menores, jantares e aniversários", "highlights": ["Violão, teclado e vozes", "Volume na medida para conversar"], "order": 1, "placeholder": true
+    "idealFor": "Happy hour, bares menores, jantares e aniversários", "highlights": ["Violão, teclado e vozes", "Volume que deixa o pessoal conversar"], "order": 1, "placeholder": true
   },
   {
     "id": "banda-completa", "name": "Banda completa", "lineup": "4 integrantes", "duration": "2 a 3 horas, em sets de 45 a 60 min", "sound": "Com ou sem som próprio, a combinar",
-    "idealFor": "Bares com palco, festas, eventos corporativos e confraternizações", "highlights": ["Guitarras, teclado, bateria e vozes", "Repertório pensado para encher a pista"], "order": 2, "placeholder": true
+    "idealFor": "Bares com palco, festas, eventos corporativos e confraternizações", "highlights": ["Guitarras, teclado, bateria e vozes", "Repertório mais pra cima, pra dançar"], "order": 2, "placeholder": true
   }
 ]

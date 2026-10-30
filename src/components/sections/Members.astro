@@ -15,18 +15,18 @@ const anyPlaceholder = members.some((m) => m.placeholder);
     id="banda-title"
     index="05"
     label="A banda"
-    title="Quatro amigos, muito volume"
-    lead="A SoundCarvers nasceu em Curitiba da vontade de tocar as músicas que marcaram a gente, do jeito que o público gosta de ouvir: alto e junto."
+    title="Quem toca"
+    lead="Somos quatro, todos de Curitiba. Três de nós cantam, então dá pra fazer bastante coisa com voz."
   >
     {anyPlaceholder && <p class="mt-4"><span class="placeholder-badge">fotos e bios em breve</span></p>}
   </SectionHeading>
 
   <ul class="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
     {
-      members.map((m) => (
-        <li>
-          <figure class="group">
-            <div class="relative aspect-[4/5] overflow-hidden rounded-lg border border-smoke/70 bg-amber-deep">
+      members.map((m, i) => (
+        <li class:list={['parallax', i % 2 ? '[--drift:-28px]' : '[--drift:18px]']}>
+          <figure class="reveal group">
+            <div class="relative aspect-[4/5] overflow-hidden rounded-lg border border-smoke/70 bg-amber-deep transition-[rotate,translate] duration-500 ease-[var(--ease-out-quint)] group-hover:-translate-y-1 group-hover:rotate-[1.2deg]">
               {m.photo ? (
                 <>
                   <img
@@ -40,7 +40,7 @@ const anyPlaceholder = members.some((m) => m.placeholder);
                 </>
               ) : (
                 <div class="absolute inset-0 bg-[radial-gradient(90%_70%_at_30%_20%,var(--color-amber-hot),var(--color-amber-deep)_60%,var(--color-coal))]">
-                  <span class="display absolute -right-2 -bottom-6 text-[10rem] leading-none text-ink/80 sm:text-[12rem]" aria-hidden="true">
+                  <span class="display absolute -right-2 -bottom-6 text-[10rem] leading-none text-ink/80 transition-[translate] duration-700 ease-[var(--ease-out-quint)] group-hover:-translate-y-4 sm:text-[12rem]" aria-hidden="true">
                     {m.name[0]}
                   </span>
                 </div>

@@ -24,16 +24,17 @@ const { packages, faq } = Astro.props;
     id="formatos-title"
     index="03"
     label="Formatos"
-    title="Do happy hour à festa"
-    lead="Dois formatos para caber no seu espaço e no seu público. O valor a gente combina pelo WhatsApp, de acordo com a data, o local e a duração."
+    title="Dois formatos"
+    lead="Acústico pra lugar menor ou pra quando o pessoal quer conversar. Banda completa pra quem tem palco. O valor a gente passa no WhatsApp; depende da data, do local e de quanto tempo de show."
   />
 
   <div class="mt-12 grid gap-6 md:grid-cols-2">
     {
       packages.map((p, i) => (
+        <div class="reveal">
         <article
           class:list={[
-            'relative flex flex-col rounded-lg border p-7 sm:p-9',
+            'group relative flex h-full flex-col rounded-lg border p-7 transition-[translate,border-color,box-shadow] duration-300 ease-[var(--ease-out-quint)] hover:-translate-y-1.5 hover:border-amber/70 hover:shadow-[0_30px_60px_-30px_var(--color-amber-deep)] sm:p-9',
             i === packages.length - 1 ? 'border-amber/60 bg-gradient-to-b from-amber/[0.08] to-transparent' : 'border-smoke/70 bg-coal',
           ]}
         >
@@ -52,7 +53,7 @@ const { packages, faq } = Astro.props;
             </div>
           </dl>
           {p.highlights.length > 0 && (
-            <ul class="mt-6 space-y-2.5 text-sm">
+            <ul class="mt-6 mb-8 space-y-2.5 text-sm">
               {p.highlights.map((h) => (
                 <li class="flex gap-2.5">
                   <Fragment set:html={icon(Check, 'mt-0.5 size-4 flex-none text-amber')} />
@@ -61,20 +62,21 @@ const { packages, faq } = Astro.props;
               ))}
             </ul>
           )}
-          <a href="#contrate" class="btn btn-ghost mt-8 self-start">
-            Quero este formato
+          <a href="#contrate" class="btn btn-ghost mt-auto self-start group-hover:border-bone">
+            Quero esse
           </a>
         </article>
+        </div>
       ))
     }
   </div>
 
   <div class="mt-20 grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-    <h3 class="display text-4xl sm:text-5xl">Perguntas que todo contratante faz</h3>
+    <h3 class="reveal display text-4xl sm:text-5xl">O que sempre perguntam</h3>
     <div class="divide-y divide-smoke/60 border-y border-smoke/60">
       {
         faq.map((f) => (
-          <details class="group py-5 [&_summary::-webkit-details-marker]:hidden">
+          <details class="reveal group py-5 [&_summary::-webkit-details-marker]:hidden">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold">
               <span>
                 {f.question}

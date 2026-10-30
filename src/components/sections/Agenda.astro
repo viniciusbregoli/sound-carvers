@@ -21,8 +21,8 @@ const list = upcoming.slice(0, 4);
         id="agenda-title"
         index="04"
         label="Agenda"
-        title="Onde tem SoundCarvers"
-        lead="Shows abertos para vir ver a gente, e os eventos fechados que já estão na agenda."
+        title="Próximos shows"
+        lead="Os shows abertos ao público e os eventos fechados que já estão marcados."
       />
       <a href="/agenda" class="btn btn-ghost self-start md:self-auto">
         Agenda completa
@@ -34,12 +34,16 @@ const list = upcoming.slice(0, 4);
       upcoming.length === 0 ? (
         <div class="mt-12 rounded-lg border border-dashed border-smoke p-10 text-center">
           <p class="display text-3xl">Nenhum show aberto marcado agora</p>
-          <p class="mt-3 text-dust">Quer a próxima data no seu bar ou evento?</p>
-          <a href="#contrate" class="btn btn-primary mt-6">Fale com a gente</a>
+          <p class="mt-3 text-dust">Quer marcar uma data? Chama no WhatsApp.</p>
+          <a href="#contrate" class="btn btn-primary mt-6">Contratar a banda</a>
         </div>
       ) : (
         <div class="mt-12 grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-          {featured && <Ticket show={featured} />}
+          {featured && (
+            <div class="reveal">
+              <Ticket show={featured} />
+            </div>
+          )}
           <ol class="divide-y divide-smoke/60 border-y border-smoke/60">
             {list.map((s) => (
               <ShowRow show={s} />
@@ -49,7 +53,7 @@ const list = upcoming.slice(0, 4);
       )
     }
 
-    <p class="mt-10 flex items-center gap-2 text-sm text-dust">
+    <p class="reveal mt-10 flex items-center gap-2 text-sm text-dust">
       <Fragment set:html={icon(MapPin, 'size-4 text-amber')} />
       Tocamos em Curitiba, região metropolitana e interior do Paraná.
     </p>

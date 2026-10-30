@@ -10,10 +10,11 @@ const { show } = Astro.props;
 const d = dayParts(show.date);
 ---
 
-<li class="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 py-5 sm:grid-cols-[5.5rem_1fr_auto] sm:gap-6">
-  <time datetime={show.date} class="text-center leading-none">
+<li class="reveal group grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 py-5 sm:grid-cols-[5.5rem_1fr_auto] sm:gap-6">
+  <time datetime={show.date} class="text-center leading-none transition-[translate] duration-300 ease-[var(--ease-out-quint)] group-hover:-translate-y-1">
     <span class="display block text-5xl sm:text-6xl">{d.day}</span>
     <span class="mt-1 block text-xs font-bold tracking-[0.2em] text-amber uppercase">{d.month}</span>
+    <span class="mx-auto mt-1.5 block h-0.5 w-0 bg-amber transition-[width] duration-300 group-hover:w-8" aria-hidden="true"></span>
   </time>
   <div class="min-w-0">
     <p class="text-xs text-dust capitalize">
