@@ -1,15 +1,17 @@
 ---
-import Shield from '@/assets/logo-shield.svg';
+import Monogram from '@/assets/monogram.svg';
 
 interface Props {
   class?: string;
-  /** Show the "SoundCarvers" wordmark next to the shield. */
+  /** Show the "SoundCarvers" wordmark next to the monogram. */
   wordmark?: boolean;
+  /** Monogram size classes. */
+  markClass?: string;
 }
-const { class: className = '', wordmark = true } = Astro.props;
+const { class: className = '', wordmark = true, markClass = 'size-9' } = Astro.props;
 ---
 
-<span class:list={['inline-flex items-center gap-2.5', className]}>
-  <Shield class="size-9 flex-none" aria-hidden="true" />
-  {wordmark && <span class="display text-[1.375rem] leading-none tracking-wide">SoundCarvers</span>}
+<span class:list={['inline-flex items-center gap-3', className]}>
+  <Monogram class:list={['flex-none', markClass]} aria-hidden="true" />
+  {wordmark && <span class="display text-[1.3rem] leading-none tracking-[0.08em]">SoundCarvers</span>}
 </span>
