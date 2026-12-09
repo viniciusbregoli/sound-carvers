@@ -1,30 +1,41 @@
 ---
-// The live diptych (same scene in color and B&W) is the visual; members are a typographic roster. A member photo is
-// shown only when src/assets/photos/members/<id>.jpg exists (lib/photos.ts). No posed placeholders.
+// Band diptych (studio + backstage) followed by the five member profiles with real portraits, bios, origins,
+// Top 5 influences and Instagram links. Photos render cleanly without captions or index numbers underneath.
+import { siInstagram } from 'simple-icons';
 import Photo from '@/components/Photo.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import { livePhotos } from '@/lib/live-photos';
 import { memberPhoto } from '@/lib/photos';
+import { brandIcon } from '@/lib/utils';
 
 interface Props {
-  members: { id: string; name: string; role: string; bio: string; photo?: string; focus?: string; placeholder: boolean }[];
+  members: {
+    id: string;
+    name: string;
+    role: string;
+    origin: string;
+    instagram: string;
+    bio: string;
+    top5: string[];
+    photo?: string;
+    alt: string;
+    focus?: string;
+    placeholder: boolean;
+  }[];
 }
 const { members } = Astro.props;
 const roster = members.map((m) => ({ ...m, image: memberPhoto(m.id, m.photo) }));
-const anyPlaceholder = members.some((m) => m.placeholder);
-const diptych = [livePhotos.banda, livePhotos.bandaNoir];
+const diptych = [livePhotos.estudio, livePhotos.bastidores];
 ---
 
 <section id="banda" class="mx-auto max-w-[90rem] px-5 py-24 sm:px-10 sm:py-32" aria-labelledby="banda-title">
-  <SectionHeading id="banda-title" index="05" label="A banda" title="Quem toca" lead="A banda tem cinco integrantes, e três deles cantam.">
-    {anyPlaceholder && <p class="mt-4"><span class="placeholder-badge">fotos e bios em breve</span></p>}
-  </SectionHeading>
+  <SectionHeading id="banda-title" index="04" label="A banda" title="Quem toca" />
 
   <div class="mt-14 grid gap-6 sm:grid-cols-2 sm:gap-8">
     {
       diptych.map((p, i) => (
-        <figure class:list={['reveal', i === 1 && 'sm:mt-16']}>
-          <div class="relative aspect-[4/5] overflow-hidden border border-bronze/20 bg-graphite">
+        <div class:list={['reveal', i === 1 && 'sm:mt-16']}>
+          <div class="relative aspect-[3/4] overflow-hidden border border-bronze/20 bg-graphite">
             <Photo
               src={p.src}
               alt={p.alt}
@@ -34,31 +45,59 @@ const diptych = [livePhotos.banda, livePhotos.bandaNoir];
               class="grade"
             />
           </div>
-          <figcaption class="film-label mt-3 flex justify-between gap-4">
-            <span>{p.show} · {p.caption}</span>
-            <span class="text-bronze">Frame {p.frame}</span>
-          </figcaption>
-        </figure>
+        </div>
       ))
     }
   </div>
 
   <ul class="mt-20 border-t border-bronze/25">
     {
-      roster.map((m, i) => (
-        <li class="reveal grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-1 border-b border-bronze/25 py-5 sm:grid-cols-[4rem_1fr_auto] sm:py-7">
-          <span class="film-label">{String(i + 1).padStart(2, '0')}</span>
-          <p class="display text-4xl sm:text-6xl lg:text-7xl">{m.name}</p>
-          <div class="col-start-2 flex flex-wrap items-center gap-3 sm:col-start-3 sm:justify-end">
-            <p class="film-label text-bronze">{m.role}</p>
-            {m.placeholder && <span class="placeholder-badge">bio em breve</span>}
-          </div>
-          {m.bio && <p class="col-start-2 mt-2 max-w-2xl text-sm leading-relaxed text-stone">{m.bio}</p>}
+      roster.map((m) => (
+        <li class="reveal grid items-start gap-6 border-b border-bronze/25 py-10 md:grid-cols-[17rem_1fr] md:gap-10 lg:grid-cols-[19rem_1fr] lg:py-12">
           {m.image && (
-            <div class="col-start-2 mt-4 aspect-[4/5] w-40 overflow-hidden border border-bronze/20">
-              <Photo src={m.image} alt={`${m.name}, ${m.role.toLowerCase()}`} focus={m.focus} widths={[320, 480]} sizes="160px" class="grade" />
+            <div class="relative aspect-[10/9] w-full overflow-hidden border border-bronze/20 bg-graphite">
+              <Photo
+                src={m.image}
+                alt={m.alt}
+                focus={m.focus}
+                widths={[360, 560, 720, 960]}
+                sizes="(min-width: 1024px) 304px, (min-width: 768px) 272px, calc(100vw - 2.5rem)"
+                class="grade"
+              />
             </div>
           )}
+
+          <div class="flex min-w-0 flex-col">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <h3 class="display text-4xl sm:text-5xl lg:text-6xl">{m.name}</h3>
+              <a
+                href={`https://instagram.com/${m.instagram}`}
+                target="_blank"
+                rel="noopener"
+                class="film-label inline-flex items-center gap-2 text-bone/85 transition-colors hover:text-bronze-hot"
+              >
+                <Fragment set:html={brandIcon(siInstagram.path, 'size-3.5 text-bronze')} />
+                @{m.instagram}
+              </a>
+            </div>
+
+            <p class="film-label mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span class="text-bronze">{m.role}</span>
+              <span aria-hidden="true">·</span>
+              <span>{m.origin}</span>
+            </p>
+
+            {m.bio && <p class="mt-5 max-w-2xl text-base leading-relaxed text-bone/85">{m.bio}</p>}
+
+            {m.top5.length > 0 && (
+              <div class="mt-6 flex flex-wrap items-center gap-2">
+                <span class="film-label mr-1 text-bronze">Top 5</span>
+                {m.top5.map((band) => (
+                  <span class="border border-bronze/25 bg-graphite px-2.5 py-1 text-xs text-bone/90">{band}</span>
+                ))}
+              </div>
+            )}
+          </div>
         </li>
       ))
     }

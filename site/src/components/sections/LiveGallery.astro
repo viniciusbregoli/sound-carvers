@@ -1,10 +1,8 @@
 ---
-// Contact sheet of every approved live shot. Portrait frames take 4 of 12 columns and landscape (16:10) frames 8,
-// which makes each portrait/landscape pair the same height. Below lg a portrait takes 1 of 2 columns and a landscape
-// both. The sheet order (L P P L L P P L L) fills every row at both sizes without grid-flow-dense, so DOM order,
-// visual order and Tab order stay the same;
-// the lightbox navigates in frame order. Each frame opens a native <dialog> with the larger image: all nine
-// pictures are pre-rendered there with loading="lazy" and hidden, and the browser only fetches the one shown.
+// Gallery of approved live, studio and backstage photos. Portrait frames take 4 of 12 columns and landscape (16:10)
+// frames 8, which makes each portrait/landscape pair the same height. Below lg a portrait takes 1 of 2 columns and
+// a landscape both. The sheet order fills every row at both sizes without grid-flow-dense, so DOM order, visual
+// order and Tab order stay the same. Clicking any photo opens a keyboard-navigable native <dialog> lightbox.
 import { siInstagram } from 'simple-icons';
 import Photo from '@/components/Photo.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
@@ -13,53 +11,53 @@ import { brandIcon } from '@/lib/utils';
 import { site } from '@/site';
 
 const total = allLivePhotos.length;
-const curated: LivePhotoId[] = ['quarteto', 'banda', 'bandaNoir', 'dupla', 'trio', 'vocalBatera', 'vertical', 'palco', 'closeup'];
+const curated: LivePhotoId[] = [
+  'quarteto',
+  'banda',
+  'bandaNoir',
+  'dupla',
+  'trio',
+  'vocalBatera',
+  'vertical',
+  'palco',
+  'closeup',
+  'estudio',
+  'bastidores',
+];
 // Photos added to the catalog later still show up, after the curated ones.
 const sheet: LivePhoto[] = [...curated.map((id) => livePhotos[id]), ...allLivePhotos.filter((p) => !curated.includes(p.id as LivePhotoId))];
 const frames = sheet.map((photo) => ({ photo, index: allLivePhotos.indexOf(photo), tall: photo.src.height > photo.src.width }));
 ---
 
 <section id="ao-vivo" class="mx-auto max-w-[90rem] px-5 py-24 sm:px-10 sm:py-32" aria-labelledby="ao-vivo-title">
-  <SectionHeading
-    id="ao-vivo-title"
-    index="06"
-    label="Ao vivo"
-    title="Direto do palco"
-    lead="Nove quadros de dois shows. Nada de foto posada: é a banda tocando."
-  />
+  <SectionHeading id="ao-vivo-title" index="05" label="Ao vivo" title="Direto do palco" />
 
-  <ul class="mt-14 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
+  <ul class="mt-14 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-12 lg:gap-8">
     {
       frames.map(({ photo, index, tall }) => (
         <li class:list={['reveal', tall ? 'col-span-1 lg:col-span-4' : 'col-span-2 lg:col-span-8']}>
-          <figure>
-            <button
-              type="button"
-              data-lb-open={index}
-              class="group relative block w-full cursor-zoom-in overflow-hidden border border-bronze/20 bg-graphite text-left"
-              aria-label={`Ampliar frame ${photo.frame}: ${photo.caption}`}
-            >
-              <span class:list={['block', tall ? 'aspect-[4/5]' : 'aspect-[16/10]']}>
-                <Photo
-                  src={photo.src}
-                  alt=""
-                  focus={photo.focus}
-                  widths={tall ? [480, 720, 960, 1280] : [640, 960, 1280, 1600]}
-                  sizes={tall ? '(min-width: 1440px) 460px, (min-width: 1024px) 31vw, 46vw' : '(min-width: 1440px) 940px, (min-width: 1024px) 62vw, calc(100vw - 2.5rem)'}
-                  class="grade transition-transform duration-700 ease-[var(--ease-out-quint)] group-hover:scale-[1.03]"
-                />
-              </span>
-              <span class="ticks pointer-events-none absolute inset-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true"></span>
-            </button>
-            <figcaption class="film-label mt-3 flex justify-between gap-3">
-              <span><span class="text-bronze">{photo.frame}</span> · {photo.caption}</span>
-              <span class="hidden sm:inline">{photo.show}</span>
-            </figcaption>
-          </figure>
+          <button
+            type="button"
+            data-lb-open={index}
+            class="group relative block w-full cursor-zoom-in overflow-hidden border border-bronze/20 bg-graphite text-left"
+            aria-label={`Ampliar foto: ${photo.alt}`}
+          >
+            <span class:list={['block', tall ? 'aspect-[4/5]' : 'aspect-[16/10]']}>
+              <Photo
+                src={photo.src}
+                alt={photo.alt}
+                focus={photo.focus}
+                widths={tall ? [480, 720, 960, 1280] : [640, 960, 1280, 1600]}
+                sizes={tall ? '(min-width: 1440px) 460px, (min-width: 1024px) 31vw, 46vw' : '(min-width: 1440px) 940px, (min-width: 1024px) 62vw, calc(100vw - 2.5rem)'}
+                class="grade transition-transform duration-700 ease-[var(--ease-out-quint)] group-hover:scale-[1.03]"
+              />
+            </span>
+            <span class="ticks pointer-events-none absolute inset-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true"></span>
+          </button>
         </li>
       ))
     }
-    <li class="reveal col-span-2 flex flex-col justify-end border-t border-bronze/25 pt-6 lg:col-span-4">
+    <li class="reveal col-span-2 flex flex-col justify-end border-t border-bronze/25 pt-6 lg:col-span-8">
       <p class="film-label">Mais bastidores</p>
       <a
         href={site.instagram.url}
@@ -79,7 +77,7 @@ const frames = sheet.map((photo) => ({ photo, index: allLivePhotos.indexOf(photo
     aria-label="Galeria de fotos ao vivo"
   >
     <div class="flex items-center justify-between gap-4 border-b border-bronze/20 px-5 py-3 sm:px-10">
-      <p class="film-label" aria-live="polite">Frame <span data-lb-frame>01</span> de {total}</p>
+      <p class="film-label" aria-live="polite"><span data-lb-frame>1</span> / {total}</p>
       <button type="button" data-lb-close class="btn btn-ghost min-h-10 px-4 text-xs">
         Fechar <span class="kbd" aria-hidden="true">Esc</span>
       </button>
@@ -87,15 +85,12 @@ const frames = sheet.map((photo) => ({ photo, index: allLivePhotos.indexOf(photo
 
     <div data-lb-stage class="relative min-h-0 flex-1 px-5 py-4 sm:px-10">
       {
-        allLivePhotos.map((p) => (
-          <figure data-lb-item={p.frame} hidden class="flex size-full flex-col gap-3">
+        allLivePhotos.map((p, i) => (
+          <div data-lb-item={String(i + 1)} hidden class="flex size-full">
             <div class="min-h-0 flex-1">
               <Photo src={p.src} alt={p.alt} widths={[960, 1400, 1920]} sizes="100vw" class="grade object-contain" />
             </div>
-            <figcaption class="film-label text-center">
-              <span class="text-bronze">{p.frame}</span> · {p.caption} · {p.show}
-            </figcaption>
-          </figure>
+          </div>
         ))
       }
     </div>

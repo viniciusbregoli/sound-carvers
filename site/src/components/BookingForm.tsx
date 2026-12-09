@@ -7,7 +7,6 @@ import { siWhatsapp } from 'simple-icons';
 import {
   DURATIONS,
   EVENT_TYPES,
-  FORMATS,
   SOUND,
   bookingMessage,
   emptyBooking,
@@ -187,13 +186,10 @@ export default function BookingForm() {
           <Field id={id('audience')} label="Público estimado" optional>
             <input {...text('audience')} inputMode="numeric" placeholder="Ex.: 80 pessoas" />
           </Field>
-          <Field id={id('format')} label="Formato" optional>
-            <Select id={id('format')} value={req.format} options={FORMATS} placeholder="Escolha…" onChange={(v) => set('format', v)} />
-          </Field>
           <Field id={id('sound')} label="O local tem som?" optional>
             <Select id={id('sound')} value={req.sound} options={SOUND} placeholder="Escolha…" onChange={(v) => set('sound', v)} />
           </Field>
-          <Field id={id('source')} label="Como conheceu a banda?" optional>
+          <Field id={id('source')} label="Como conheceu a banda?" optional className="sm:col-span-2">
             <input {...text('source')} placeholder="Instagram, indicação…" />
           </Field>
           <Field id={id('songs')} label="Músicas que não podem faltar" optional className="sm:col-span-2">

@@ -2,7 +2,6 @@
 
 export const EVENT_TYPES = ['Bar ou pub', 'Evento corporativo', 'Aniversário ou festa particular', 'Casamento', 'Outro'] as const;
 export const DURATIONS = ['Até 1 hora', '2 horas', '3 horas ou mais', 'Ainda não sei'] as const;
-export const FORMATS = ['Acústico', 'Banda completa', 'Ainda não sei'] as const;
 export const SOUND = ['Sim, o local tem som', 'Não tem som', 'Não sei'] as const;
 
 export interface BookingRequest {
@@ -16,7 +15,6 @@ export interface BookingRequest {
   time: string;
   duration: string;
   audience: string;
-  format: string;
   sound: string;
   songs: string;
   source: string;
@@ -33,7 +31,6 @@ export const emptyBooking: BookingRequest = {
   time: '',
   duration: '',
   audience: '',
-  format: '',
   sound: '',
   songs: '',
   source: '',
@@ -78,7 +75,6 @@ export function bookingMessage(r: BookingRequest): string {
     ['Horário', r.time],
     ['Duração', r.duration],
     ['Público estimado', r.audience.trim()],
-    ['Formato', r.format],
     ['Som no local', r.sound],
     ['Músicas que não podem faltar', r.songs.trim()],
     ['Como conheceu a banda', r.source.trim()],

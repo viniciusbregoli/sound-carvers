@@ -1,7 +1,72 @@
 [
-  { "id": "vini", "name": "Vini", "role": "Guitarra", "bio": "", "order": 1, "placeholder": true },
-  { "id": "tassy", "name": "Tassy", "role": "Teclado e voz", "bio": "", "order": 2, "placeholder": true },
-  { "id": "beca", "name": "BeCa", "role": "Bateria e voz", "bio": "", "order": 3, "placeholder": true },
-  { "id": "athos", "name": "Athos Matos", "role": "Guitarra, violão e voz", "bio": "", "order": 4, "placeholder": true },
-  { "id": "julio", "name": "Julio", "role": "Baixo", "bio": "", "order": 5, "placeholder": true }
+  {
+    "id": "beca",
+    "name": "BeCa",
+    "role": "Bateria e vocal",
+    "origin": "Curitiba - PR",
+    "instagram": "beca376",
+    "bio": "Entre batidas, distorções e letras que dizem mais do que parecem, BeCa encontrou na música um espaço para expressar o que nem sempre cabe em palavras. Na bateria ou atrás do microfone, gosta de explorar sonoridades intensas e fugir um pouco do óbvio.",
+    "top5": ["Arctic Monkeys", "Supercombo", "RHCP", "The Warning", "Paramore"],
+    "photo": "01_beca_bateria_monolito.jpg",
+    "alt": "Retrato de BeCa segurando um par de baquetas",
+    "focus": "50% 30%",
+    "order": 1,
+    "placeholder": false
+  },
+  {
+    "id": "tassy",
+    "name": "Tassy",
+    "role": "Voz e Teclado",
+    "origin": "Macapá - AP",
+    "instagram": "tassy_laz",
+    "bio": "Tassy sempre levou muito a sério o ditado 'quem canta seus males espanta'. Esquisita, divertida e sempre com alguma música tocando na cabeça.",
+    "top5": ["Twenty One Pilots", "Elton John", "Scorpions", "AC/DC", "Roupa Nova"],
+    "photo": "02_tassy_voz_teclado_noir35mm.jpg",
+    "alt": "Retrato em preto e branco de Tassy sentada de jaqueta escura",
+    "focus": "40% 30%",
+    "order": 2,
+    "placeholder": false
+  },
+  {
+    "id": "julio",
+    "name": "Júlio César Filho",
+    "role": "Baixista",
+    "origin": "Natal - RN",
+    "instagram": "juliocesarfilho___",
+    "bio": "Tô na banda porque a baterista me obrigou. Toco baixo porque não precisa dar acorde. Vasco da Gama. Sou casado e autista, nessa ordem.",
+    "top5": ["CARAMEL CANDID", "A7X", "Linkin Park", "Eminem", "Paramore"],
+    "photo": "03_julio_baixo_monolito.jpg",
+    "alt": "Júlio César Filho tocando contrabaixo vermelho diante de uma parede de bambu",
+    "focus": "50% 30%",
+    "order": 3,
+    "placeholder": false
+  },
+  {
+    "id": "vini",
+    "name": "Vini",
+    "role": "Guitarra Lead",
+    "origin": "Curitiba - PR",
+    "instagram": "bregoli_v",
+    "bio": "Chega quieto, faz o solo quieto, vai embora quieto. Gosta de sons estranhos e efeitos sonoros. Só vai olhar pra guitarra enquanto toca.",
+    "top5": ["Pink Floyd", "Alice in Chains", "Dire Straits", "A7X", "Radiohead"],
+    "photo": "04_vini_guitarra_lead_monolito.jpg",
+    "alt": "Vini sentado tocando guitarra elétrica preta e olhando para o instrumento",
+    "focus": "40% 30%",
+    "order": 4,
+    "placeholder": false
+  },
+  {
+    "id": "athos",
+    "name": "Athos Matos",
+    "role": "Voz e guitarra base",
+    "origin": "Aracaju - SE",
+    "instagram": "athosws",
+    "bio": "Athos nunca se encaixou: sempre foi 'o estranho', muitas vezes de propósito. Desde que ganhou o primeiro violão, ainda criança, e sentiu o poder de criar sons, nunca mais largou.",
+    "top5": ["Alice in Chains", "Fontaines D.C.", "Pink Floyd", "Metallica", "Charlie Brown Jr."],
+    "photo": "05_athos_voz_guitarra_base_monolito.jpg",
+    "alt": "Athos Matos sentado tocando violão",
+    "focus": "40% 30%",
+    "order": 5,
+    "placeholder": false
+  }
 ]

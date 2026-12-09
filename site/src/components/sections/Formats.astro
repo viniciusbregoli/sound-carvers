@@ -19,76 +19,73 @@ interface Props {
   faq: { id: string; question: string; answer: string; placeholder: boolean }[];
 }
 const { packages, faq } = Astro.props;
-const photoFor = { acustico: livePhotos.closeup, 'banda-completa': livePhotos.palco } as const;
+const stagePhoto = livePhotos.palco;
+const pkg = packages[0];
 ---
 
 <section id="formatos" class="mx-auto max-w-[90rem] px-5 py-24 sm:px-10 sm:py-32" aria-labelledby="formatos-title">
   <SectionHeading
     id="formatos-title"
-    index="03"
-    label="Formatos"
-    title="Dois formatos"
-    lead="Acústico pra lugar menor ou pra quando o pessoal quer conversar. Banda completa pra quem tem palco. O valor a gente passa no WhatsApp; depende da data, do local e de quanto tempo de show."
+    index="02"
+    label="Formato"
+    title="Sempre a banda completa"
+    lead="A SoundCarvers sobe no palco sempre com os cinco integrantes — bateria, baixo, teclado, duas guitarras e vocais. O valor a gente passa no WhatsApp; depende da data, do local e de quanto tempo de show."
   />
 
-  <div class="mt-14 grid gap-8 lg:grid-cols-2 lg:gap-10">
-    {
-      packages.map((p, i) => {
-        const photo = photoFor[p.id as keyof typeof photoFor];
-        return (
-          <article class="reveal group flex flex-col border border-bronze/20 bg-graphite transition-colors duration-300 hover:border-bronze/60">
-            {photo && (
-              <figure class="relative">
-                <div class="relative aspect-[4/3] overflow-hidden">
-                  <Photo
-                    src={photo.src}
-                    alt={photo.alt}
-                    focus={photo.focus}
-                    widths={[480, 720, 960, 1280]}
-                    sizes="(min-width: 1024px) 45vw, 100vw"
-                    class="grade transition-transform duration-700 ease-[var(--ease-out-quint)] group-hover:scale-[1.03]"
-                  />
-                  <div class="absolute inset-0 bg-gradient-to-t from-graphite via-transparent to-transparent"></div>
-                </div>
-                <figcaption class="film-label absolute right-5 bottom-3 left-5 flex justify-between gap-4 sm:right-8 sm:left-8">
-                  <span>{photo.caption}</span><span class="text-bronze">{photo.frame}</span>
-                </figcaption>
-              </figure>
-            )}
-            <div class="relative flex flex-1 flex-col p-6 sm:p-8">
-              {p.placeholder && <span class="placeholder-badge absolute top-4 right-4">exemplo</span>}
-              <p class="eyebrow">{p.lineup}</p>
-              <h3 class="display mt-4 text-5xl sm:text-6xl">{p.name}</h3>
-              <p class="mt-4 text-stone">{p.idealFor}</p>
-              <dl class="mt-7 space-y-4 border-t border-bronze/25 pt-6 text-sm">
-                <div class="flex justify-between gap-6">
-                  <dt class="film-label">Duração</dt>
-                  <dd class="text-right font-medium">{p.duration}</dd>
-                </div>
-                <div class="flex justify-between gap-6">
-                  <dt class="film-label">Som</dt>
-                  <dd class="text-right font-medium">{p.sound}</dd>
-                </div>
-              </dl>
-              {p.highlights.length > 0 && (
-                <ul class="mt-6 mb-8 space-y-2.5 text-sm">
-                  {p.highlights.map((h) => (
-                    <li class="flex gap-2.5">
-                      <Fragment set:html={icon(Check, 'mt-0.5 size-4 flex-none text-bronze')} />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <a href="#contrate" class:list={['btn mt-auto self-start', i === packages.length - 1 ? 'btn-primary' : 'btn-ghost']}>
-                Quero esse
-              </a>
+  {
+    pkg && (
+      <article class="reveal group mt-14 grid overflow-hidden border border-bronze/25 bg-graphite transition-colors duration-300 hover:border-bronze/60 lg:grid-cols-[1.15fr_0.85fr]">
+        <div class="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[32rem]">
+          <Photo
+            src={stagePhoto.src}
+            alt={stagePhoto.alt}
+            focus={stagePhoto.focus}
+            widths={[640, 960, 1280, 1600]}
+            sizes="(min-width: 1024px) 58vw, 100vw"
+            class="grade transition-transform duration-700 ease-[var(--ease-out-quint)] group-hover:scale-[1.03]"
+          />
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-graphite/70 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-graphite/70"></div>
+        </div>
+
+        <div class="relative flex flex-col p-6 sm:p-10 lg:p-12">
+          {pkg.placeholder && <span class="placeholder-badge absolute top-4 right-4">exemplo</span>}
+          <p class="eyebrow">{pkg.lineup}</p>
+          <h3 class="display mt-4 text-5xl sm:text-6xl">{pkg.name}</h3>
+          <p class="mt-4 leading-relaxed text-stone">{pkg.idealFor}</p>
+
+          <dl class="mt-8 space-y-4 border-t border-bronze/25 pt-6 text-sm">
+            <div class="flex justify-between gap-6">
+              <dt class="film-label">Formação</dt>
+              <dd class="text-right font-medium">5 integrantes</dd>
             </div>
-          </article>
-        );
-      })
-    }
-  </div>
+            <div class="flex justify-between gap-6">
+              <dt class="film-label">Duração</dt>
+              <dd class="text-right font-medium">{pkg.duration}</dd>
+            </div>
+            <div class="flex justify-between gap-6">
+              <dt class="film-label">Som</dt>
+              <dd class="text-right font-medium">{pkg.sound}</dd>
+            </div>
+          </dl>
+
+          {pkg.highlights.length > 0 && (
+            <ul class="mt-7 mb-9 space-y-3 text-sm text-bone/90">
+              {pkg.highlights.map((h) => (
+                <li class="flex gap-2.5">
+                  <Fragment set:html={icon(Check, 'mt-0.5 size-4 flex-none text-bronze')} />
+                  <span>{h}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <a href="#contrate" class="btn btn-primary mt-auto self-start">
+            Pedir orçamento
+          </a>
+        </div>
+      </article>
+    )
+  }
 
   <div class="mt-24 grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
     <h3 class="reveal display text-4xl sm:text-5xl">O que sempre perguntam</h3>

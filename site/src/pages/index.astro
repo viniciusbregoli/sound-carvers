@@ -4,13 +4,11 @@ import Base from '@/layouts/Base.astro';
 import Hero from '@/components/sections/Hero.astro';
 import KineticMarquee from '@/components/KineticMarquee.astro';
 import Reels from '@/components/sections/Reels.astro';
-import RepertoirePreview from '@/components/sections/RepertoirePreview.astro';
 import Formats from '@/components/sections/Formats.astro';
 import Agenda from '@/components/sections/Agenda.astro';
 import Members from '@/components/sections/Members.astro';
 import LiveGallery from '@/components/sections/LiveGallery.astro';
 import Testimonials from '@/components/sections/Testimonials.astro';
-import Originals from '@/components/sections/Originals.astro';
 import Booking from '@/components/sections/Booking.astro';
 import { loadShows } from '@/lib/shows';
 
@@ -25,11 +23,10 @@ const packages = flat(await getCollection('packages')).sort(byOrder);
 const faq = flat(await getCollection('faq')).sort(byOrder);
 const members = flat(await getCollection('members')).sort(byOrder);
 const testimonials = flat(await getCollection('testimonials')).sort(byOrder);
-const originals = flat(await getCollection('originals')).sort(byOrder);
 const { upcoming } = await loadShows();
 const heroShows = upcoming.filter((s) => !s.private).slice(0, 2);
 const marqueeSongs = songs.filter((s) => s.featured).map((s) => ({ title: s.title, sub: s.artist }));
-const marqueeWords = ['Rock nacional', 'Rock gringo', 'Acústico', 'Banda completa', 'Bar', 'Festa', 'Evento de empresa', 'Curitiba e região'].map(
+const marqueeWords = ['Rock nacional', 'Rock gringo', 'Banda completa', '5 integrantes', 'Bar', 'Festa', 'Evento de empresa', 'Curitiba e região'].map(
   (title) => ({ title }),
 );
 ---
@@ -38,13 +35,11 @@ const marqueeWords = ['Rock nacional', 'Rock gringo', 'Acústico', 'Banda comple
   <Hero shows={heroShows} />
   <KineticMarquee items={marqueeSongs} label="Algumas músicas do repertório" speed={80} />
   <Reels reels={reels} />
-  <RepertoirePreview songs={songs} />
   <KineticMarquee items={marqueeWords} label="O que a gente faz" variant="outline" direction="right" speed={45} />
   <Formats packages={packages} faq={faq} />
   <Agenda upcoming={upcoming} />
   <Members members={members} />
   <LiveGallery />
   <Testimonials testimonials={testimonials} />
-  <Originals originals={originals} />
   <Booking />
 </Base>

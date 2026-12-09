@@ -1,6 +1,6 @@
 [
   { "id": "pedidos", "question": "Dá pra pedir músicas?", "answer": "Dá. Manda a lista com pelo menos duas semanas de antecedência e a gente diz o que cabe no show.", "order": 1, "placeholder": true },
   { "id": "antecedencia", "question": "Com quanto tempo de antecedência preciso fechar?", "answer": "Quanto antes, melhor para garantir a data. Para eventos particulares, o ideal é de 3 a 4 semanas.", "order": 2, "placeholder": true },
-  { "id": "som", "question": "Vocês levam som?", "answer": "Depende do formato e do espaço. No orçamento a gente pergunta o que já existe no local e combina o resto.", "order": 3, "placeholder": true },
+  { "id": "som", "question": "Vocês levam som?", "answer": "Depende do espaço e da estrutura do evento. No orçamento a gente pergunta o que já existe no local e combina o resto.", "order": 3, "placeholder": true },
   { "id": "fora", "question": "Tocam fora de Curitiba?", "answer": "Sim, na região metropolitana e em outras cidades do Paraná. O deslocamento entra no orçamento.", "order": 4, "placeholder": true }
 ]

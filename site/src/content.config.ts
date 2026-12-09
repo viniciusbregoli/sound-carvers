@@ -46,9 +46,13 @@ const members = defineCollection({
   schema: z.object({
     name: z.string().min(1),
     role: z.string().min(1),
+    origin: z.string().min(1),
+    instagram: z.string().min(1),
     bio: z.string().default(''),
+    top5: z.array(z.string().min(1)).default([]),
     /** File in src/assets/photos/members/. Defaults to the member id (vini → vini.jpg). */
     photo: z.string().optional(),
+    alt: z.string().min(1),
     focus,
     order: z.number().int(),
     placeholder,

@@ -1,21 +1,19 @@
 ---
 // Full-bleed live shot with the name carved in on top, like an album cover. Architectural corner ticks frame the
-// viewport; a second, portrait frame sits inset on large screens. The photo settles from a slow push-in on load and
-// the title is carved out from below (styles/motion.css: .enter-*, delay classes .d-N).
+// viewport. The photo settles from a slow push-in on load and the title is carved out from below
+// (styles/motion.css: .enter-*, delay classes .d-N).
 import Equalizer from '@/components/Equalizer.astro';
 import Photo from '@/components/Photo.astro';
 import { livePhotos } from '@/lib/live-photos';
-import { dayParts } from '@/lib/utils';
+import { dayParts, brandIcon } from '@/lib/utils';
 import { site, whatsappUrl, defaultWhatsappText } from '@/site';
 import { siWhatsapp } from 'simple-icons';
-import { brandIcon } from '@/lib/utils';
 
 interface Props {
   shows: { date: string; venue: string; neighbourhood?: string; placeholder: boolean }[];
 }
 const { shows } = Astro.props;
 const main = livePhotos.quarteto;
-const inset = livePhotos.vocalBatera;
 ---
 
 <section data-hero class="relative isolate flex min-h-[100svh] flex-col overflow-hidden" aria-labelledby="hero-title">
@@ -40,40 +38,24 @@ const inset = livePhotos.vocalBatera;
   <div class="ticks enter-fade d-6 pointer-events-none absolute inset-3 top-[4.5rem] sm:inset-5 sm:top-20" aria-hidden="true"></div>
 
   <div class="mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-5 pt-28 pb-8 sm:px-10 sm:pb-10 lg:pt-32">
-    <p class="film-label enter-fade d-3 hidden self-end sm:block" aria-hidden="true">
-      {main.show} · Frame {main.frame} · {site.city}/{site.state}
-    </p>
-
-    <div class="mt-auto grid items-end gap-10 lg:grid-cols-[1fr_auto]">
-      <div>
-        <p class="eyebrow enter-fade d-2">Banda de covers de rock · {site.city}/{site.state}</p>
-        <h1 id="hero-title" class="display mt-5 text-[clamp(4.25rem,17vw,14.5rem)] leading-[0.82] tracking-[-0.005em]">
-          <span class="sr-only">SoundCarvers, banda de covers de rock em Curitiba</span>
-          <span aria-hidden="true" class="enter-carve d-3 block">Sound</span>
-          <span aria-hidden="true" class="enter-carve d-4 block text-bone/90">Carvers</span>
-        </h1>
-        <span class="enter-draw d-5 mt-6 block h-px w-full max-w-xl bg-gradient-to-r from-bronze to-transparent" aria-hidden="true"></span>
-        <p class="enter-rise d-6 mt-6 max-w-xl text-lg leading-relaxed text-bone/85 sm:text-xl">
-          Rock nacional e gringo, ao vivo, e algumas músicas nossas. Acústico ou banda completa para bares, festas e eventos em
-          Curitiba e região.
-        </p>
-        <div class="enter-rise d-7 mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener" class="btn btn-primary">
-            <Fragment set:html={brandIcon(siWhatsapp.path)} />
-            Pedir orçamento
-          </a>
-          <a href="#videos" class="btn btn-ghost">Ver a banda ao vivo</a>
-        </div>
+    <div class="mt-auto">
+      <p class="eyebrow enter-fade d-2">Banda de covers de rock · {site.city}/{site.state}</p>
+      <h1 id="hero-title" class="display mt-5 text-[clamp(4.25rem,17vw,14.5rem)] leading-[0.82] tracking-[-0.005em]">
+        <span class="sr-only">SoundCarvers, banda de covers de rock em Curitiba</span>
+        <span aria-hidden="true" class="enter-carve d-3 block">Sound</span>
+        <span aria-hidden="true" class="enter-carve d-4 block text-bone/90">Carvers</span>
+      </h1>
+      <span class="enter-draw d-5 mt-6 block h-px w-full max-w-xl bg-gradient-to-r from-bronze to-transparent" aria-hidden="true"></span>
+      <p class="enter-rise d-6 mt-6 max-w-xl text-lg leading-relaxed text-bone/85 sm:text-xl">
+        Rock nacional e gringo ao vivo, sempre com os cinco integrantes no palco, para bares, festas e eventos em Curitiba e região.
+      </p>
+      <div class="enter-rise d-7 mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener" class="btn btn-primary">
+          <Fragment set:html={brandIcon(siWhatsapp.path)} />
+          Pedir orçamento
+        </a>
+        <a href="#videos" class="btn btn-ghost">Ver a banda ao vivo</a>
       </div>
-
-      <figure class="enter-rise d-8 hidden w-60 lg:block xl:w-72">
-        <div class="relative aspect-[4/5] overflow-hidden outline outline-1 outline-offset-[6px] outline-bronze/40">
-          <Photo src={inset.src} alt={inset.alt} focus={inset.focus} widths={[320, 480, 640]} sizes="(min-width: 1280px) 288px, 240px" class="grade" />
-        </div>
-        <figcaption class="film-label mt-4 flex justify-between gap-4">
-          <span>{inset.caption}</span><span class="text-bronze">{inset.frame}</span>
-        </figcaption>
-      </figure>
     </div>
 
     <dl class="enter-fade d-9 mt-12 grid gap-6 border-t border-bronze/25 pt-6 text-sm sm:grid-cols-3">
@@ -109,8 +91,8 @@ const inset = livePhotos.vocalBatera;
         </dd>
       </div>
       <div>
-        <dt class="film-label">Formatos</dt>
-        <dd class="mt-2 text-bone/90">Acústico (duo ou trio) ou banda completa com 5 integrantes</dd>
+        <dt class="film-label">Formação</dt>
+        <dd class="mt-2 text-bone/90">Sempre banda completa com os 5 integrantes</dd>
       </div>
       <div>
         <dt class="film-label">Orçamento</dt>
