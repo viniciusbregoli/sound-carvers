@@ -1,0 +1,11 @@
+[
+  {"id": "zombie", "title": "Zombie", "artist": "The Cranberries", "origin": "internacional", "year": 1994, "featured": true, "cover": "zombie.webp"},
+  {"id": "meu-novo-mundo", "title": "Meu Novo Mundo", "artist": "Charlie Brown Jr.", "origin": "nacional", "year": 2013, "featured": true, "cover": "meu-novo-mundo.webp"},
+  {"id": "anna-julia", "title": "Anna Júlia", "artist": "Los Hermanos", "origin": "nacional", "year": 1999, "featured": true, "cover": "anna-julia.webp"},
+  {"id": "whisky-a-go-go", "title": "Whisky a Go-Go", "artist": "Roupa Nova", "origin": "nacional", "year": 1984, "featured": true, "cover": "whisky-a-go-go.webp"},
+  {"id": "dani-california", "title": "Dani California", "artist": "Red Hot Chili Peppers", "origin": "internacional", "year": 2006, "featured": true, "cover": "dani-california.webp"},
+  {"id": "another-brick-in-the-wall", "title": "Another Brick in the Wall, Pt. 2", "artist": "Pink Floyd", "origin": "internacional", "year": 1979, "featured": true, "cover": "another-brick-in-the-wall.webp"},
+  {"id": "psycho-killer", "title": "Psycho Killer", "artist": "Talking Heads", "origin": "internacional", "year": 1977, "featured": false, "cover": "psycho-killer.webp"},
+  {"id": "livin-on-a-prayer", "title": "Livin' on a Prayer", "artist": "Bon Jovi", "origin": "internacional", "year": 1986, "featured": true, "cover": "livin-on-a-prayer.webp"},
+  {"id": "whats-my-age-again", "title": "What's My Age Again?", "artist": "blink-182", "origin": "internacional", "year": 1999, "featured": false, "cover": "whats-my-age-again.webp"}
+]

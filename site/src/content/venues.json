@@ -1,0 +1,5 @@
+[
+  { "id": "exemplo-1", "name": "Bar de exemplo", "placeholder": true },
+  { "id": "exemplo-2", "name": "Pub de exemplo", "placeholder": true },
+  { "id": "exemplo-3", "name": "Festa de exemplo", "placeholder": true }
+]

@@ -1,0 +1,34 @@
+---
+// Optimized band photo: AVIF + WebP with the original format as fallback, cropped with object-fit: cover
+// around an optional focal point. The focal point is a class, never an inline style (CSP).
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import { focusClass } from '@/lib/photos';
+import { cn } from '@/lib/utils';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  focus?: string;
+  /** Candidate widths in px; only those not larger than the source are generated. */
+  widths: number[];
+  sizes: string;
+  class?: string;
+  pictureClass?: string;
+  loading?: 'lazy' | 'eager';
+}
+const { src, alt, focus, widths, sizes, class: className, pictureClass, loading = 'lazy' } = Astro.props;
+const usable = widths.filter((w) => w <= src.width);
+---
+
+<Picture
+  src={src}
+  alt={alt}
+  formats={['avif', 'webp']}
+  widths={usable.length ? usable : [src.width]}
+  sizes={sizes}
+  loading={loading}
+  decoding="async"
+  class={cn('size-full object-cover', focusClass(focus), className)}
+  pictureAttributes={{ class: cn('block size-full', pictureClass) }}
+/>

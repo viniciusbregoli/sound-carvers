@@ -1,0 +1,15 @@
+---
+import Shield from '@/assets/logo-shield.svg';
+
+interface Props {
+  class?: string;
+  /** Show the "SoundCarvers" wordmark next to the shield. */
+  wordmark?: boolean;
+}
+const { class: className = '', wordmark = true } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center gap-2.5', className]}>
+  <Shield class="size-9 flex-none" aria-hidden="true" />
+  {wordmark && <span class="display text-[1.375rem] leading-none tracking-wide">SoundCarvers</span>}
+</span>

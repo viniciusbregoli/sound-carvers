@@ -1,0 +1,93 @@
+---
+import { Check, Plus } from 'lucide-static';
+import SectionHeading from '@/components/SectionHeading.astro';
+import { icon } from '@/lib/utils';
+
+interface Props {
+  packages: {
+    id: string;
+    name: string;
+    lineup: string;
+    duration: string;
+    sound: string;
+    idealFor: string;
+    highlights: string[];
+    placeholder: boolean;
+  }[];
+  faq: { id: string; question: string; answer: string; placeholder: boolean }[];
+}
+const { packages, faq } = Astro.props;
+---
+
+<section id="formatos" class="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32" aria-labelledby="formatos-title">
+  <SectionHeading
+    id="formatos-title"
+    index="03"
+    label="Formatos"
+    title="Dois formatos"
+    lead="Acústico pra lugar menor ou pra quando o pessoal quer conversar. Banda completa pra quem tem palco. O valor a gente passa no WhatsApp; depende da data, do local e de quanto tempo de show."
+  />
+
+  <div class="mt-12 grid gap-6 md:grid-cols-2">
+    {
+      packages.map((p, i) => (
+        <div class="reveal">
+        <article
+          class:list={[
+            'group relative flex h-full flex-col rounded-lg border p-7 transition-[translate,border-color,box-shadow] duration-300 ease-[var(--ease-out-quint)] hover:-translate-y-1.5 hover:border-amber/70 hover:shadow-[0_30px_60px_-30px_var(--color-amber-deep)] sm:p-9',
+            i === packages.length - 1 ? 'border-amber/60 bg-gradient-to-b from-amber/[0.08] to-transparent' : 'border-smoke/70 bg-coal',
+          ]}
+        >
+          {p.placeholder && <span class="placeholder-badge absolute top-4 right-4">exemplo</span>}
+          <p class="eyebrow text-dust">{p.lineup}</p>
+          <h3 class="display mt-3 text-5xl">{p.name}</h3>
+          <p class="mt-4 text-dust">{p.idealFor}</p>
+          <dl class="mt-7 space-y-4 border-t border-smoke/60 pt-6 text-sm">
+            <div class="flex justify-between gap-6">
+              <dt class="text-dust">Duração</dt>
+              <dd class="text-right font-medium">{p.duration}</dd>
+            </div>
+            <div class="flex justify-between gap-6">
+              <dt class="text-dust">Som</dt>
+              <dd class="text-right font-medium">{p.sound}</dd>
+            </div>
+          </dl>
+          {p.highlights.length > 0 && (
+            <ul class="mt-6 mb-8 space-y-2.5 text-sm">
+              {p.highlights.map((h) => (
+                <li class="flex gap-2.5">
+                  <Fragment set:html={icon(Check, 'mt-0.5 size-4 flex-none text-amber')} />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          )}
+          <a href="#contrate" class="btn btn-ghost mt-auto self-start group-hover:border-bone">
+            Quero esse
+          </a>
+        </article>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="mt-20 grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+    <h3 class="reveal display text-4xl sm:text-5xl">O que sempre perguntam</h3>
+    <div class="divide-y divide-smoke/60 border-y border-smoke/60">
+      {
+        faq.map((f) => (
+          <details class="reveal group py-5 [&_summary::-webkit-details-marker]:hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold">
+              <span>
+                {f.question}
+                {f.placeholder && <span class="placeholder-badge ml-2 align-middle">exemplo</span>}
+              </span>
+              <Fragment set:html={icon(Plus, 'size-5 flex-none text-amber transition-transform duration-200 group-open:rotate-45')} />
+            </summary>
+            <p class="mt-3 max-w-2xl leading-relaxed text-dust">{f.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

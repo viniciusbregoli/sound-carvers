@@ -1,0 +1,13 @@
+---
+// Fake equalizer: CSS-animated bars (see .eq in styles/motion.css). Decorative only; static under reduced motion.
+interface Props {
+  bars?: number;
+  class?: string;
+  wide?: boolean;
+}
+const { bars = 5, class: className = '', wide = false } = Astro.props;
+---
+
+<span class:list={['eq', wide && 'eq-wide', className]} aria-hidden="true">
+  {Array.from({ length: bars }, () => <i />)}
+</span>

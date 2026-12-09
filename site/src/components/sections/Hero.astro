@@ -1,0 +1,192 @@
+---
+// The hero is a photocopied gig poster taped to a wall, with prints of real cover art and a stamp taped around it.
+// The tear-off phone tabs at its foot are the booking link. Everything animates in with CSS on load
+// (styles/motion.css: .enter-*, delay classes .d-N) and drifts apart on scroll (.parallax-hero, --drift).
+import Shield from '@/assets/logo-shield.svg';
+import Equalizer from '@/components/Equalizer.astro';
+import Photo from '@/components/Photo.astro';
+import { bandPhoto } from '@/lib/photos';
+import { cn, dayParts } from '@/lib/utils';
+import { site, whatsappUrl, defaultWhatsappText } from '@/site';
+
+interface Props {
+  shows: { date: string; venue: string; neighbourhood?: string; placeholder: boolean }[];
+  /** band-photos.json entry "hero"; its file (src/assets/photos/band/hero.jpg) replaces the Livin' print. */
+  photo?: { id: string; alt: string; focus?: string };
+}
+const { shows, photo } = Astro.props;
+const heroImage = photo && bandPhoto(photo.id);
+
+const printed = ['zombie', 'meu-novo-mundo', 'anna-julia', 'whisky-a-go-go'];
+const tabs = 7;
+const tornTab = 2;
+
+// Collage pieces on the wall. Classes are spelled out (not built) so Tailwind sees them.
+const collage = [
+  { cover: 'zombie', alt: 'Capa de Zombie, The Cranberries', pos: 'top-[0%] left-[4%] w-36 sm:w-48 lg:w-60', r: '[--r:4deg]', drift: '[--drift:-140px]', d: 'd-7', tape: 'left-1/2 -top-3 -translate-x-1/2 [--r:-3deg]' },
+  { cover: 'meu-novo-mundo', alt: 'Capa de Meu Novo Mundo, Charlie Brown Jr.', pos: 'top-[6%] left-[56%] w-32 sm:w-44 lg:w-52', r: '[--r:-6deg]', drift: '[--drift:-70px]', d: 'd-8', tape: '-left-6 top-3 [--r:-38deg]' },
+  { cover: 'anna-julia', alt: 'Capa de Anna Júlia, Los Hermanos', pos: 'top-[42%] left-[28%] w-36 sm:w-48 lg:w-56', r: '[--r:2deg]', drift: '[--drift:-200px]', d: 'd-9', tape: 'right-2 -top-3 [--r:6deg]' },
+  { cover: 'whisky-a-go-go', alt: 'Capa de Whisky a Go-Go, Roupa Nova', pos: 'max-sm:hidden top-[60%] left-[72%] w-36 lg:w-40', r: '[--r:8deg]', drift: '[--drift:-110px]', d: 'd-10', tape: 'left-1/2 -top-3 -translate-x-1/2 [--r:4deg]' },
+  { cover: 'dani-california', alt: 'Capa de Dani California, Red Hot Chili Peppers', pos: 'max-lg:hidden top-[62%] left-[0%] w-44', r: '[--r:-9deg]', drift: '[--drift:-160px]', d: 'd-11', tape: '-right-5 top-4 [--r:40deg]' },
+  { cover: 'livin-on-a-prayer', alt: "Capa de Livin' on a Prayer, Bon Jovi", pos: 'top-[66%] left-[50%] w-32 sm:top-[68%] sm:left-[36%] sm:w-44 lg:top-[70%] lg:left-[34%] lg:w-48', r: '[--r:-4deg]', drift: '[--drift:-90px]', d: 'd-12', tape: 'left-1/2 -top-3 -translate-x-1/2 [--r:-5deg]', photoSlot: true },
+];
+const stampText = 'ROCK AO VIVO ✦ CURITIBA E REGIÃO ✦ BAR ✦ FESTA ✦ EVENTO ✦ ';
+---
+
+<section data-hero class="relative isolate overflow-hidden pt-16" aria-labelledby="hero-title">
+  <!-- The wall: concrete-ish gradient and scraps of older posters underneath. -->
+  <div class="absolute inset-0 -z-10 bg-[radial-gradient(90%_70%_at_30%_30%,var(--color-coal),var(--color-ink)_75%)]"></div>
+  <div class="enter-fade pointer-events-none absolute inset-0 -z-10 opacity-[0.13] grayscale" aria-hidden="true">
+    <div class="paper absolute top-[14%] -left-24 h-[26rem] w-80 -rotate-[9deg] p-6">
+      <p class="display text-8xl leading-[0.85]">SEXTA<br />AO<br />VIVO</p>
+    </div>
+    <div class="paper absolute -right-16 bottom-[-6rem] h-[24rem] w-96 rotate-[7deg] p-8">
+      <p class="display text-7xl leading-[0.85]">ENTRADA<br />FRANCA</p>
+    </div>
+  </div>
+
+  <div class="mx-auto grid max-w-7xl items-center gap-14 px-5 py-10 sm:px-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,33rem)_1fr] lg:gap-10 lg:py-14">
+    <!-- The poster -->
+    <div class="parallax-hero relative z-10 [--drift:60px]">
+      <div class="enter-slap relative [--r:-1.6deg]">
+        <span class="tape enter-stick d-6 -top-3 -left-8 [--r:-32deg]" aria-hidden="true"></span>
+        <span class="tape enter-stick d-7 -top-3 -right-8 [--r:30deg]" aria-hidden="true"></span>
+
+        <article class="paper px-6 pt-8 sm:px-9 sm:pt-10">
+          <p class="typewriter enter-ink d-3 flex items-end justify-between gap-3 border-b-2 border-coal pb-2 text-xs uppercase sm:text-sm">
+            <Shield class="enter-slap d-6 -mb-1 w-10 flex-none [--r:-8deg] sm:w-12" aria-hidden="true" />
+            <span class="mr-auto">Curitiba/PR</span>
+            <span>Banda de covers de rock</span>
+          </p>
+
+          <div class="mt-5">
+            <h1 id="hero-title" class="display enter-ink d-4 text-[clamp(4.2rem,19vw,8.4rem)] leading-[0.8]">
+              <span class="sr-only">SoundCarvers, banda de covers de rock em Curitiba</span>
+              <span aria-hidden="true" class="riso riso-in block" data-text="Sound">Sound</span>
+              <span aria-hidden="true" class="riso riso-in block" data-text="Carvers">Carvers</span>
+            </h1>
+          </div>
+
+          <p class="display enter-ink d-5 mt-5 -mx-1 inline-block bg-amber px-2 pt-1 text-[1.65rem] leading-none sm:text-3xl">
+            Cover de rock nacional e gringo
+          </p>
+          <p class="typewriter enter-ink d-6 mt-2 text-base sm:text-lg">+ umas músicas nossas</p>
+
+          <dl class="typewriter enter-ink d-7 mt-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm sm:text-[0.95rem]">
+            <dt class="opacity-60">onde</dt>
+            <dd>Curitiba e região</dd>
+            <dt class="opacity-60">formato</dt>
+            <dd>acústico ou banda completa</dd>
+            <dt class="opacity-60">pra</dt>
+            <dd>bar, festa, aniversário, evento de empresa</dd>
+          </dl>
+
+          <div class="enter-ink d-8 mt-6 flex items-end gap-3">
+            <ul class="flex gap-1.5" aria-label="Algumas músicas do repertório">
+              {
+                printed.map((c) => (
+                  <li class="halftone size-14 sm:size-16">
+                    <img src={`/covers/${c}.webp`} alt="" width="64" height="64" class="size-full object-cover" />
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="typewriter pb-0.5 text-xs leading-tight opacity-70">
+              e mais <a href="#repertorio" class="underline decoration-1 underline-offset-2 hover:text-amber-deep">no repertório</a>
+            </p>
+          </div>
+
+          {
+            shows.length > 0 && (
+              <div class="typewriter enter-ink d-9 mt-6 border-t-2 border-coal pt-3 text-sm">
+                <p class="flex items-center gap-2 uppercase">
+                  <Equalizer bars={4} class="[--eq-h:0.8rem] [--eq-w:2px]" />
+                  Próximas datas
+                </p>
+                <ul class="mt-1.5 space-y-0.5">
+                  {shows.map((s) => {
+                    const d = dayParts(s.date);
+                    return (
+                      <li>
+                        {d.day}/{d.month} · {s.venue}
+                        {s.neighbourhood && <span class="opacity-60"> ({s.neighbourhood})</span>}
+                        {s.placeholder && <span class="placeholder-badge ml-1.5 align-middle">exemplo</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )
+          }
+
+          <p class="typewriter enter-ink d-10 mt-6 text-sm">Orçamento pelo WhatsApp. Pode destacar um:</p>
+          <a
+            href={whatsappUrl(defaultWhatsappText)}
+            target="_blank"
+            rel="noopener"
+            class="tabs-link enter-flutter d-13 -mx-6 mt-3 block sm:-mx-9"
+            aria-label={`Pedir orçamento no WhatsApp, ${site.whatsapp.display}`}
+          >
+            <span class="tabs typewriter" aria-hidden="true">
+              {
+                Array.from({ length: tabs }, (_, i) => (
+                  <span class:list={['tab', i === tornTab && 'tab-torn']}>
+                    <span>SoundCarvers</span>
+                    <span class="font-bold">{site.whatsapp.display}</span>
+                  </span>
+                ))
+              }
+            </span>
+          </a>
+        </article>
+      </div>
+    </div>
+
+    <!-- Cover prints and a stamp taped around the poster -->
+    <div class="relative h-[26rem] sm:h-[32rem] lg:h-[38rem]">
+      {
+        collage.map((c) => {
+          // The band photo is landscape, so its print is wider than the square covers.
+          const usePhoto = c.photoSlot && photo && heroImage;
+          return (
+            <div class={cn('parallax-hero absolute', c.pos, usePhoto && 'left-[36%] w-52 sm:left-[30%] sm:w-64 lg:top-[64%] lg:w-72', c.drift)}>
+              <div class:list={['enter-slap', c.r, c.d]}>
+                <figure class="print group relative">
+                  <span class:list={['tape enter-stick d-12 absolute', c.tape]} aria-hidden="true" />
+                  {usePhoto ? (
+                    <div class="aspect-[3/2] w-full bg-paper p-2 shadow-[0_18px_40px_-12px_black]">
+                      <Photo src={heroImage} alt={photo.alt} focus={photo.focus} widths={[400, 600, 800]} sizes="(min-width: 1024px) 288px, (min-width: 640px) 256px, 192px" loading="eager" />
+                    </div>
+                  ) : (
+                    <img
+                      src={`/covers/${c.cover}.webp`}
+                      alt={c.alt}
+                      width="320"
+                      height="320"
+                      class="aspect-square w-full bg-paper object-cover p-2 pb-2 shadow-[0_18px_40px_-12px_black]"
+                    />
+                  )}
+                </figure>
+              </div>
+            </div>
+          );
+        })
+      }
+
+      <div class="parallax-hero absolute top-[30%] left-[66%] w-28 sm:top-[34%] sm:w-36 lg:left-[74%] [--drift:-40px]" aria-hidden="true">
+        <div class="enter-slap d-12 [--r:-12deg]">
+          <div class="relative grid aspect-square place-items-center rounded-full bg-amber text-coal shadow-[0_14px_30px_-10px_black]">
+            <svg viewBox="0 0 200 200" class="spin-slow absolute inset-0 size-full">
+              <defs><path id="stamp-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+              <text class="typewriter" font-size="15.5" letter-spacing="2" fill="currentColor">
+                <textPath href="#stamp-circle">{stampText}</textPath>
+              </text>
+            </svg>
+            <Shield class="w-12 sm:w-16" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>

@@ -1,0 +1,39 @@
+---
+// Editorial pull-quote (re-implemented from 21st.dev jatin-yadav05/editorial-testimonial).
+// Renders nothing until testimonials.json has real quotes.
+interface Props {
+  testimonials: { id: string; quote: string; author: string; context: string }[];
+}
+const { testimonials } = Astro.props;
+const [lead, ...rest] = testimonials;
+---
+
+{
+  lead && (
+    <section class="border-y border-smoke/60 bg-coal" aria-label="O que dizem de nós">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
+        <figure class="max-w-5xl">
+          <span class="display block text-8xl leading-none text-amber" aria-hidden="true">
+            “
+          </span>
+          <blockquote class="display -mt-6 text-4xl leading-[1.02] sm:text-6xl">{lead.quote}</blockquote>
+          <figcaption class="mt-8 text-dust">
+            <span class="font-semibold text-bone">{lead.author}</span> · {lead.context}
+          </figcaption>
+        </figure>
+        {rest.length > 0 && (
+          <ul class="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {rest.map((t) => (
+              <li class="rounded-lg border border-smoke/70 p-6">
+                <blockquote class="leading-relaxed">“{t.quote}”</blockquote>
+                <p class="mt-4 text-sm text-dust">
+                  <span class="font-semibold text-bone">{t.author}</span> · {t.context}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  )
+}

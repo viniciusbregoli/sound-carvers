@@ -1,0 +1,6 @@
+[
+  { "id": "exemplo-1", "date": "2026-11-14", "time": "21:00", "venue": "Bar de exemplo", "neighbourhood": "São Francisco", "placeholder": true },
+  { "id": "exemplo-2", "date": "2026-11-21", "time": "20:00", "venue": "Evento fechado", "private": true, "placeholder": true },
+  { "id": "exemplo-3", "date": "2026-12-05", "time": "22:00", "venue": "Pub de exemplo", "neighbourhood": "Batel", "placeholder": true },
+  { "id": "exemplo-passado", "date": "2026-10-10", "time": "21:00", "venue": "Bar de exemplo", "neighbourhood": "Centro", "placeholder": true }
+]

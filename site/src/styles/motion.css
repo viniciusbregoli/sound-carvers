@@ -1,0 +1,304 @@
+/*
+ * Motion. Everything is CSS: load-time keyframes for the hero, scroll-driven timelines for reveals and parallax
+ * (progressive: browsers without animation-timeline just show the final state), and a fake equalizer.
+ * The only JS-driven motion is the kinetic marquee (src/components/KineticMarquee.astro).
+ * All of it is gated on prefers-reduced-motion: no-preference.
+ */
+
+@keyframes slap {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) rotate(calc(var(--r, 0deg) - 7deg)) scale(1.12);
+  }
+  60% {
+    opacity: 1;
+    transform: translate3d(0, 3px, 0) rotate(calc(var(--r, 0deg) + 0.8deg)) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg));
+  }
+}
+@keyframes ink {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes stick {
+  from {
+    opacity: 0;
+    transform: rotate(var(--r, 0deg)) scaleX(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg)) scaleX(1);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes flutter {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: 2.5deg;
+  }
+  65% {
+    rotate: -1.5deg;
+  }
+}
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.18);
+  }
+  20% {
+    transform: scaleY(0.95);
+  }
+  45% {
+    transform: scaleY(0.4);
+  }
+  70% {
+    transform: scaleY(0.75);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 48px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 0.25em, 0);
+  }
+  to {
+    clip-path: inset(-0.1em -0.1em -0.2em -0.1em);
+    transform: none;
+  }
+}
+@keyframes register {
+  from {
+    opacity: 0;
+    transform: translate(0.22em, 0.14em);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0.045em, 0.03em);
+  }
+}
+@keyframes drift {
+  to {
+    translate: 0 var(--drift, -80px);
+  }
+}
+
+@layer components {
+  /* Resting tilt of hero pieces; the entrance keyframes end on the same rotation. */
+  .enter-slap,
+  .enter-stick,
+  .tape {
+    transform: rotate(var(--r, 0deg));
+  }
+
+  /* Taped cover prints lift off the wall on hover. */
+  .print {
+    transition:
+      transform 350ms var(--ease-out-quint),
+      filter 350ms;
+  }
+  .print:hover {
+    transform: translateY(-8px) rotate(-2deg) scale(1.04);
+    filter: drop-shadow(0 24px 24px rgb(0 0 0 / 0.45));
+  }
+
+  /* A record that slides out of its sleeve (repertoire list). */
+  .vinyl {
+    position: absolute;
+    inset: 4%;
+    border-radius: 999px;
+    background:
+      radial-gradient(circle, var(--color-amber) 0 17%, var(--color-ink) 18% 21%, transparent 22%),
+      repeating-radial-gradient(circle, oklch(0.16 0 0) 0 1.5px, oklch(0.22 0 0) 1.5px 3px);
+    box-shadow: inset 0 0 0 1px oklch(0.3 0 0);
+    transition:
+      translate 500ms var(--ease-out-quint),
+      rotate 900ms var(--ease-out-quint);
+  }
+
+  /* Equalizer: bars with co-prime durations so the pattern never visibly repeats. */
+  .eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: var(--eq-gap, 3px);
+    height: var(--eq-h, 1.25rem);
+  }
+  .eq > i {
+    display: block;
+    width: var(--eq-w, 3px);
+    height: 100%;
+    background: currentColor;
+    border-radius: 1px;
+    transform: scaleY(0.35);
+    transform-origin: bottom;
+  }
+  .eq-wide > i {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eq > i {
+    animation: eq 1.1s ease-in-out infinite;
+  }
+  .eq > i:nth-child(5n + 1) {
+    animation-duration: 0.83s;
+  }
+  .eq > i:nth-child(5n + 2) {
+    animation-duration: 1.27s;
+    animation-delay: -0.4s;
+  }
+  .eq > i:nth-child(5n + 3) {
+    animation-duration: 0.97s;
+    animation-delay: -0.7s;
+  }
+  .eq > i:nth-child(5n + 4) {
+    animation-duration: 1.43s;
+    animation-delay: -0.2s;
+  }
+  .eq > i:nth-child(7n) {
+    animation-duration: 0.71s;
+    animation-delay: -0.55s;
+  }
+  .eq > i:nth-child(3n) {
+    animation-delay: -0.9s;
+  }
+  .eq-paused > i {
+    animation-play-state: paused;
+  }
+
+  /* Hero entrance: pieces get slapped onto the wall in sequence. Delay classes set --d. */
+  .enter-slap {
+    animation: slap 0.75s var(--ease-out-quint) var(--d, 0ms) both;
+  }
+  .enter-ink {
+    animation: ink 0.6s var(--ease-out-quint) var(--d, 0ms) backwards;
+  }
+  .enter-stick {
+    animation: stick 0.35s var(--ease-out-quint) var(--d, 0ms) both;
+  }
+  .enter-fade {
+    animation: fade-in 1.2s ease-out var(--d, 0ms) both;
+  }
+  .enter-flutter {
+    transform-origin: 50% 0;
+    animation: flutter 0.9s ease-in-out var(--d, 0ms) both;
+  }
+  .spin-slow {
+    animation: spin 22s linear infinite;
+  }
+  .riso-in::before {
+    animation: register 0.9s var(--ease-out-quint) calc(var(--d, 0ms) + 350ms) both;
+  }
+
+  /*
+   * Scroll-driven rules use longhands only: the CSS minifier would otherwise fold them into an "animation"
+   * shorthand containing view()/scroll(), which current Chromium rejects (the whole declaration is dropped).
+   */
+  @supports (animation-timeline: view()) {
+    /* Sections and cards rise into place as they enter the viewport. */
+    .reveal {
+      animation-name: rise;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .reveal-title {
+      animation-name: wipe;
+      animation-timing-function: linear;
+      animation-fill-mode: backwards;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+    /* Parallax: an element drifts by --drift while its section crosses the viewport. */
+    .parallax {
+      animation-name: drift;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    /* Hero pieces drift apart as the page scrolls away from the top. */
+    .parallax-hero {
+      animation-name: drift;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+
+/* Entrance delays (static classes so nothing needs an inline style). */
+.d-1 {
+  --d: 80ms;
+}
+.d-2 {
+  --d: 200ms;
+}
+.d-3 {
+  --d: 320ms;
+}
+.d-4 {
+  --d: 440ms;
+}
+.d-5 {
+  --d: 560ms;
+}
+.d-6 {
+  --d: 680ms;
+}
+.d-7 {
+  --d: 800ms;
+}
+.d-8 {
+  --d: 920ms;
+}
+.d-9 {
+  --d: 1040ms;
+}
+.d-10 {
+  --d: 1160ms;
+}
+.d-11 {
+  --d: 1280ms;
+}
+.d-12 {
+  --d: 1400ms;
+}
+.d-13 {
+  --d: 1550ms;
+}
+.d-14 {
+  --d: 1700ms;
+}

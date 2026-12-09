@@ -1,0 +1,144 @@
+/*
+ * Gig-poster vocabulary: photocopied paper, masking tape, tear-off tabs, halftone prints, riso misregistration.
+ * Torn edges are static polygons (generated once with a seeded PRNG) so no inline styles are needed under CSP.
+ */
+@layer components {
+  .paper {
+    position: relative;
+    color: var(--color-coal);
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(120% 90% at 30% 10%, transparent 55%, color-mix(in oklch, var(--color-coal) 14%, transparent)),
+      linear-gradient(transparent 96%, color-mix(in oklch, var(--color-coal) 5%, transparent) 96% 97%, transparent 97%);
+    background-size: 100% 100%, 100% 33%;
+    clip-path: polygon(0% 0px, 2.5% 4.6px, 5% 1.45px, 7.5% 1.05px, 10% 3.65px, 12.5% 2.66px, 15% 1.65px, 17.5% 3.76px, 20% 3.78px, 22.5% 2.71px, 25% 3.42px, 27.5% 3.18px, 30% 4.08px, 32.5% 1.21px, 35% 1.87px, 37.5% 3.54px, 40% 3.49px, 42.5% 0.27px, 45% 3.42px, 47.5% 2.34px, 50% 4.61px, 52.5% 4.04px, 55% 0.61px, 57.5% 2.57px, 60% 4.62px, 62.5% 3.44px, 65% 3.22px, 67.5% 2.89px, 70% 4.56px, 72.5% 4.54px, 75% 1.86px, 77.5% 1.68px, 80% 4.19px, 82.5% 1.66px, 85% 0.76px, 87.5% 1.49px, 90% 2.14px, 92.5% 1.47px, 95% 4.69px, 97.5% 2.79px, 100% 3.65px, 100% calc(100% - 6.14px), 98% calc(100% - 0.41px), 96% calc(100% - 1.91px), 94% calc(100% - 3.92px), 92% calc(100% - 3.56px), 90% calc(100% - 2.95px), 88% calc(100% - 1.35px), 86% calc(100% - 6.36px), 84% calc(100% - 0.38px), 82% calc(100% - 2.56px), 80% calc(100% - 2.41px), 78% calc(100% - 4.65px), 76% calc(100% - 6.47px), 74% calc(100% - 3.6px), 72% calc(100% - 1.16px), 70% calc(100% - 2.84px), 68% calc(100% - 1.99px), 66% calc(100% - 2.55px), 64% calc(100% - 2.97px), 62% calc(100% - 2.33px), 60% calc(100% - 3.72px), 58% calc(100% - 4.3px), 56% calc(100% - 1.63px), 54% calc(100% - 6.35px), 52% calc(100% - 3.2px), 50% calc(100% - 6.04px), 48% calc(100% - 4.45px), 46% calc(100% - 4.44px), 44% calc(100% - 3.61px), 42% calc(100% - 3.53px), 40% calc(100% - 4.82px), 38% calc(100% - 6.58px), 36% calc(100% - 2.78px), 34% calc(100% - 4.96px), 32% calc(100% - 1.76px), 30% calc(100% - 4.11px), 28% calc(100% - 2.45px), 26% calc(100% - 2.31px), 24% calc(100% - 2.74px), 22% calc(100% - 5.56px), 20% calc(100% - 6.14px), 18% calc(100% - 0.78px), 16% calc(100% - 5.73px), 14% calc(100% - 0.54px), 12% calc(100% - 2.85px), 10% calc(100% - 1.08px), 8% calc(100% - 0.55px), 6% calc(100% - 6.97px), 4% calc(100% - 1.54px), 2% calc(100% - 4.43px), 0% calc(100% - 1.01px));
+    box-shadow: 0 30px 60px -20px black;
+  }
+  /* Photocopy speckle on top of the paper. */
+  .paper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 -2.2 1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  }
+
+  .tape {
+    position: absolute;
+    z-index: 2;
+    height: 1.9rem;
+    width: 7.5rem;
+    background: color-mix(in oklch, var(--color-paper) 55%, transparent);
+    backdrop-filter: blur(1px) saturate(0.6);
+    box-shadow: 0 1px 2px color-mix(in oklch, black 25%, transparent);
+    clip-path: polygon(calc(100% - 2.29px) 0%, calc(100% - 2.96px) 12.5%, calc(100% - 0.69px) 25%, calc(100% - 4.61px) 37.5%, calc(100% - 4.42px) 50%, calc(100% - 4.45px) 62.5%, calc(100% - 4.43px) 75%, calc(100% - 4.54px) 87.5%, calc(100% - 3.81px) 100%, 1.38px 100%, 0.05px 87.5%, 1.24px 75%, 0.38px 62.5%, 0.01px 50%, 3.08px 37.5%, 1.16px 25%, 3.71px 12.5%, 2.45px 0%);
+  }
+  .tape-amber {
+    background: color-mix(in oklch, var(--color-amber) 70%, transparent);
+  }
+
+  /* A strip of amber tape used as a section label. */
+  .tape-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 1rem 0.3rem;
+    font-family: var(--font-type);
+    font-size: 0.85rem;
+    color: var(--color-ink);
+    background: color-mix(in oklch, var(--color-amber) 88%, transparent);
+    transform: rotate(-1.5deg);
+    clip-path: polygon(calc(100% - 2.29px) 0%, calc(100% - 2.96px) 12.5%, calc(100% - 0.69px) 25%, calc(100% - 4.61px) 37.5%, calc(100% - 4.42px) 50%, calc(100% - 4.45px) 62.5%, calc(100% - 4.43px) 75%, calc(100% - 4.54px) 87.5%, calc(100% - 3.81px) 100%, 1.38px 100%, 0.05px 87.5%, 1.24px 75%, 0.38px 62.5%, 0.01px 50%, 3.08px 37.5%, 1.16px 25%, 3.71px 12.5%, 2.45px 0%);
+  }
+
+  .typewriter {
+    font-family: var(--font-type);
+    letter-spacing: 0.02em;
+  }
+
+  /* Ink printed slightly out of register with an amber second pass. */
+  .riso {
+    position: relative;
+    isolation: isolate;
+  }
+  .riso::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: var(--color-amber);
+    transform: translate(0.045em, 0.03em);
+    mix-blend-mode: multiply;
+  }
+
+  /* Halftone print of a cover: grayscale, crushed contrast, a dot screen multiplied on top. */
+  .halftone {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-paper);
+  }
+  .halftone img {
+    filter: grayscale(1) contrast(1.55) brightness(1.08);
+    mix-blend-mode: multiply;
+    transition: filter 400ms var(--ease-out-quint);
+  }
+  .halftone::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle at center, color-mix(in oklch, var(--color-paper) 70%, transparent) 0.9px, transparent 1.3px);
+    background-size: 4px 4px;
+    transition: opacity 400ms;
+  }
+  .halftone-amber {
+    background: var(--color-amber);
+  }
+
+  /* Tear-off phone tabs at the foot of the poster. */
+  .tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border-top: 2px dashed color-mix(in oklch, var(--color-coal) 55%, transparent);
+  }
+  .tab {
+    display: flex;
+    /* In vertical writing mode "column" runs horizontally: name and number sit side by side. */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    height: 9rem;
+    padding: 0.5rem 0;
+    background: var(--color-paper);
+    border-left: 1px dashed color-mix(in oklch, var(--color-coal) 40%, transparent);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    transform-origin: 50% 50%;
+    font-size: 0.72rem;
+    line-height: 1;
+    white-space: nowrap;
+    transition: transform 250ms var(--ease-out-quint), background-color 200ms;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.75px), 87.5% calc(100% - 0.95px), 75% calc(100% - 3.53px), 62.5% calc(100% - 0.94px), 50% calc(100% - 1.5px), 37.5% calc(100% - 3.58px), 25% calc(100% - 0.47px), 12.5% calc(100% - 1.96px), 0% calc(100% - 0.01px));
+  }
+  .tab:first-child {
+    border-left: 0;
+  }
+  .tab-torn {
+    visibility: hidden;
+  }
+  .tabs-link:hover .tab:not(.tab-torn):nth-child(odd),
+  .tabs-link:focus-visible .tab:not(.tab-torn):nth-child(odd) {
+    transform: rotate(176deg) translateY(-3px);
+  }
+  .tabs-link:hover .tab:not(.tab-torn):nth-child(even),
+  .tabs-link:focus-visible .tab:not(.tab-torn):nth-child(even) {
+    transform: rotate(183deg) translateY(-2px);
+  }
+  .tabs-link:hover .tab:not(.tab-torn) {
+    background-color: var(--color-amber);
+  }
+}

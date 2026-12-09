@@ -1,0 +1,130 @@
+---
+// Marquee whose speed and skew follow scroll velocity, and which runs backwards while you scroll up.
+// Starts from the CSS-only marquee (re-implemented from 21st.dev dillionverma/marquee); the script below takes
+// over the transform when motion is allowed, and only animates while the strip is on screen.
+import Equalizer from '@/components/Equalizer.astro';
+
+interface Item {
+  title: string;
+  sub?: string;
+}
+interface Props {
+  items: Item[];
+  label: string;
+  variant?: 'amber' | 'outline';
+  direction?: 'left' | 'right';
+  /** Base speed in px/s. */
+  speed?: number;
+}
+const { items, label, variant = 'amber', direction = 'left', speed = 70 } = Astro.props;
+const list = items.length < 8 ? [...items, ...items] : items;
+---
+
+<div
+  data-kinetic
+  data-dir={direction}
+  data-speed={speed}
+  class:list={[
+    'overflow-hidden py-4',
+    variant === 'amber' ? 'border-y border-smoke/60 bg-amber text-ink' : 'border-y border-smoke/50 text-transparent',
+  ]}
+  role="region"
+  aria-label={label}
+>
+  <div class:list={['marquee', direction === 'right' && '[&_.marquee-track]:[animation-direction:reverse]']}>
+    <div data-track class="flex flex-none gap-[var(--marquee-gap)] will-change-transform">
+      {
+        [false, true].map((dup) => (
+          <ul class="marquee-track" aria-hidden={dup ? 'true' : undefined}>
+            {list.map((s) => (
+              <li class="flex items-center gap-8 whitespace-nowrap">
+                <span
+                  class:list={[
+                    'display',
+                    variant === 'amber' ? 'text-3xl sm:text-4xl' : 'text-6xl [-webkit-text-stroke:1px_var(--color-dust)] sm:text-8xl',
+                  ]}
+                >
+                  {s.title}
+                </span>
+                {s.sub && <span class="text-sm font-semibold tracking-wide uppercase opacity-70">{s.sub}</span>}
+                <Equalizer bars={4} class:list={[variant === 'amber' ? '[--eq-h:1.4rem]' : 'text-amber [--eq-h:2.6rem] [--eq-w:5px]']} />
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  const strips = [...document.querySelectorAll<HTMLElement>('[data-kinetic]')];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (strips.length && !reduce.matches && 'IntersectionObserver' in window) {
+    const state = strips.map((el) => {
+      const track = el.querySelector<HTMLElement>('[data-track]')!;
+      el.setAttribute('data-js', '');
+      return {
+        el,
+        track,
+        dir: el.dataset.dir === 'right' ? 1 : -1,
+        base: Number(el.dataset.speed) || 70,
+        x: 0,
+        period: 0,
+        visible: false,
+      };
+    });
+
+    const measure = () => {
+      for (const s of state) {
+        const first = s.track.firstElementChild as HTMLElement;
+        const gap = parseFloat(getComputedStyle(s.track).columnGap) || 0;
+        s.period = first.offsetWidth + gap;
+      }
+    };
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+
+    let raf = 0;
+    let last = 0;
+    let lastY = window.scrollY;
+    let velocity = 0; // smoothed scroll velocity, px/s
+
+    const frame = (t: number) => {
+      const dt = Math.min((t - last) / 1000, 0.05);
+      last = t;
+      const y = window.scrollY;
+      const instant = dt > 0 ? (y - lastY) / dt : 0;
+      lastY = y;
+      velocity += (instant - velocity) * 0.1;
+
+      const boost = Math.min(Math.abs(velocity) * 0.45, 1400);
+      const sign = velocity < -60 ? -1 : 1;
+      const skew = Math.max(-12, Math.min(12, velocity * 0.006));
+
+      let any = false;
+      for (const s of state) {
+        if (!s.visible || !s.period) continue;
+        any = true;
+        s.x += s.dir * sign * (s.base + boost) * dt;
+        s.x = ((s.x % s.period) - s.period) % s.period; // keep within (-period, 0]
+        s.track.style.transform = `translate3d(${s.x.toFixed(2)}px,0,0) skewX(${(-skew * s.dir).toFixed(2)}deg)`;
+      }
+      raf = any ? requestAnimationFrame(frame) : 0;
+    };
+
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const s = state.find((x) => x.el === e.target);
+        if (s) s.visible = e.isIntersecting;
+      }
+      if (!raf && state.some((s) => s.visible)) {
+        last = performance.now();
+        lastY = window.scrollY;
+        raf = requestAnimationFrame(frame);
+      }
+    });
+    state.forEach((s) => io.observe(s.el));
+  }
+</script>
