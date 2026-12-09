@@ -2,7 +2,6 @@
 // Marquee whose speed and skew follow scroll velocity, and which runs backwards while you scroll up.
 // Starts from the CSS-only marquee (re-implemented from 21st.dev dillionverma/marquee); the script below takes
 // over the transform when motion is allowed, and only animates while the strip is on screen.
-import Equalizer from '@/components/Equalizer.astro';
 
 interface Item {
   title: string;
@@ -11,12 +10,12 @@ interface Item {
 interface Props {
   items: Item[];
   label: string;
-  variant?: 'amber' | 'outline';
+  variant?: 'solid' | 'outline';
   direction?: 'left' | 'right';
   /** Base speed in px/s. */
   speed?: number;
 }
-const { items, label, variant = 'amber', direction = 'left', speed = 70 } = Astro.props;
+const { items, label, variant = 'solid', direction = 'left', speed = 70 } = Astro.props;
 const list = items.length < 8 ? [...items, ...items] : items;
 ---
 
@@ -24,10 +23,7 @@ const list = items.length < 8 ? [...items, ...items] : items;
   data-kinetic
   data-dir={direction}
   data-speed={speed}
-  class:list={[
-    'overflow-hidden py-4',
-    variant === 'amber' ? 'border-y border-smoke/60 bg-amber text-ink' : 'border-y border-smoke/50 text-transparent',
-  ]}
+  class:list={['overflow-hidden border-y border-bronze/20 bg-obsidian-2', variant === 'solid' ? 'py-5' : 'py-6 sm:py-8']}
   role="region"
   aria-label={label}
 >
@@ -41,13 +37,13 @@ const list = items.length < 8 ? [...items, ...items] : items;
                 <span
                   class:list={[
                     'display',
-                    variant === 'amber' ? 'text-3xl sm:text-4xl' : 'text-6xl [-webkit-text-stroke:1px_var(--color-dust)] sm:text-8xl',
+                    variant === 'solid' ? 'text-3xl text-bone sm:text-4xl' : 'text-6xl text-transparent [-webkit-text-stroke:1px_var(--color-stone)] sm:text-8xl',
                   ]}
                 >
                   {s.title}
                 </span>
-                {s.sub && <span class="text-sm font-semibold tracking-wide uppercase opacity-70">{s.sub}</span>}
-                <Equalizer bars={4} class:list={[variant === 'amber' ? '[--eq-h:1.4rem]' : 'text-amber [--eq-h:2.6rem] [--eq-w:5px]']} />
+                {s.sub && <span class="film-label">{s.sub}</span>}
+                <span class="size-1.5 flex-none rotate-45 bg-bronze" aria-hidden="true"></span>
               </li>
             ))}
           </ul>
