@@ -9,15 +9,30 @@ through WhatsApp, and the band's original songs get a smaller section. Visitor-f
 ## Stack
 
 Astro (static output) with Tailwind v4, plus one React island: the booking form, loaded only when it scrolls into
-view. Fonts are self-hosted: Anton for display, Inter for body, Special Elite for the typewriter bits.
+view. Fonts are self-hosted: Anton for display and Inter for body; film-edge captions use the system monospace.
 The other interactive pieces (header, reels, kinetic marquee, floating WhatsApp button) are small bundled scripts.
 Astro's CSP support hashes inline scripts into a `<meta>` policy, so nothing uses inline `style` attributes.
 
-The hero is a photocopied gig poster taped to a wall (`src/styles/poster.css`: paper, tape, tear-off tabs,
-halftone, riso misregistration; the torn edges are static polygons).
+## Visual identity: Monólito Esculpido
+
+Cinematic and heavy, like an album cover shot on 35mm at a gig. The palette is fixed and lives in `@theme` in
+`src/styles/global.css`:
+
+| Token | Hex | Use |
+|---|---|---|
+| `obsidian`, `obsidian-2` | `#0B0D10`, `#0E1014` | page backgrounds |
+| `graphite`, `graphite-2` | `#171A20`, `#232730` | surfaces and cards |
+| `bone`, `stone` | `#EDE6D8`, `#A39B8F` | primary and secondary text |
+| `bronze`, `bronze-hot`, `bronze-deep` | `#B38A5A`, `#C89E6C`, `#6B533B` | accents, CTAs, hairlines; hover; depth |
+
+The brand mark is the `SC` monogram carved inside a bronze ring (`src/assets/monogram.svg`, rendered by
+`Logo.astro`; `public/favicon.svg` is the same mark on an obsidian disc). Shared classes in `global.css`:
+`.display` (Anton caps), `.eyebrow`, `.film-label` (35mm edge-print captions), `.ticks` (architectural corner
+ticks), `.grade` (common photo grade) and the `.btn` family.
 
 Motion lives in `src/styles/motion.css`:
-- CSS keyframes for the hero entrance (`.enter-*` with delay classes `.d-N`);
+- CSS keyframes for the hero entrance (`.enter-settle`, `.enter-carve`, `.enter-rise`, `.enter-fade`, `.enter-draw`
+  with delay classes `.d-N`);
 - scroll-driven timelines for reveals and parallax (`.reveal`, `.reveal-title`, `.parallax`, `.parallax-hero`).
   These use longhand properties on purpose: the minifier would otherwise fold them into an `animation` shorthand
   that Chromium rejects;
@@ -27,8 +42,7 @@ The only JS-driven motion is `KineticMarquee.astro`, whose speed and skew follow
 Everything is off under `prefers-reduced-motion`.
 
 Several components are re-implemented from 21st.dev sources (credited in each file's header comment): the
-grain, marquee, hover-play reel card, admit-one ticket, duotone roster, editorial testimonial, contact form, header
-and large-name footer.
+grain, marquee, hover-play reel card, editorial testimonial, contact form, header and large-name footer.
 
 ## Content
 
@@ -41,38 +55,49 @@ Everything the band edits lives in `src/content/*.json`, validated by the schema
 | `reels.json` | Video cards. Without `video` the card says "Vídeo em breve". |
 | `packages.json`, `faq.json` | Formats and FAQ. |
 | `members.json` | The band. Optional `photo` (file name) and `focus` (see Photos). |
-| `band-photos.json` | Alt text, `focus` and optional `caption` for the band shots in `src/assets/photos/band/`. |
 | `originals.json`, `testimonials.json`, `venues.json` | Original songs, quotes (section hidden while empty), venues played. |
 
 Contact details (WhatsApp, email, Instagram) are in `src/site.ts`.
+
+The home page shows the `featured` songs; `/repertorio` (`src/pages/repertorio.astro`) lists the whole of `songs.json`,
+grouped nacional / internacional, with a filter (`/` focuses it, Esc clears it).
 
 Items with `"placeholder": true` are seed data and render with a striped **EXEMPLO** badge. Replace them before launch.
 
 ## Photos
 
 Photos go in `src/assets/photos/`, not `public/`: Astro resizes them at build time and serves AVIF and WebP
-with the original format as fallback, so commit the full-size original. `.jpg`, `.png`, `.webp` and `.avif` all work.
-Until a file exists, its spot keeps the placeholder (or the album cover in the hero).
+with the original format as fallback, so commit the full-size original. Only spontaneous photos of the band
+playing are used; no posed shots.
 
-| Spot | File | Shape | Minimum size |
-|---|---|---|---|
-| Member card | `src/assets/photos/members/<member-id>.jpg` | 4:5 portrait | 1000 × 1250 |
-| Hero collage print (replaces the Livin' on a Prayer cover) | `src/assets/photos/band/hero.jpg` | 3:2 landscape | 1600 × 1067 |
-| Group banner above the member cards | `src/assets/photos/band/group.jpg` | 21:9 on desktop, 16:9 on phones; shoot 16:9 and keep heads away from the top and bottom edges | 2400 × 1350 |
-| Gallery under the member cards | `src/assets/photos/band/<any-name>.jpg` | 3:2 landscape | 1500 × 1000 |
+The approved live shots are in `src/assets/photos/live/` and listed, with alt text, caption, frame number and
+focal point, in `src/lib/live-photos.ts`. Sections import them by key:
 
-- Member ids are the `id` values in `members.json`: `vini`, `tassy`, `beca`, `athos`, `julio`. To use another
-  file name, set `"photo": "athos-palco.jpg"` on that member.
-- Band photos only show once they have an entry in `band-photos.json` (alt text is required). `hero` and
-  `group` are already there; for a gallery shot add `{ "id": "<file name without extension>", "alt": "…" }`,
-  plus optional `"caption"` and `"order"`.
+| Frame | Key | Where |
+|---|---|---|
+| 01 | `banda` | A banda (diptych, color) |
+| 02 | `bandaNoir` | A banda (diptych, black and white) |
+| 03 | `vocalBatera` | Hero (inset portrait, large screens) |
+| 04 | `quarteto` | Hero background, OG/link preview image |
+| 05 | `dupla` | Agenda |
+| 06 | `vertical` | Vídeos |
+| 07 | `trio` | Contato / orçamento backdrop |
+| 08 | `palco` | Formatos (banda completa) |
+| 09 | `closeup` | Formatos (acústico) |
+
+All nine also appear in the **Ao vivo** gallery (`LiveGallery.astro`), which opens a keyboard-navigable lightbox
+(arrow keys, Esc). To add a shot, drop the file in `src/assets/photos/live/` and add an entry to `livePhotos`.
+
+Member photos are optional: `src/assets/photos/members/<member-id>.jpg` (4:5 portrait, at least 1000 × 1250),
+where the ids are the `id` values in `members.json` (`vini`, `tassy`, `beca`, `athos`, `julio`). To use another file
+name, set `"photo": "athos-palco.jpg"` on that member.
+
 - Use lowercase file names without spaces or accents, e.g. `ensaio-2026.jpg`.
-- Every spot crops with `object-fit: cover`. If the crop cuts off someone's head, add a focal point to that
-  photo's entry: `"focus": "50% 30%"` means 50% from the left and 30% from the top (like CSS
-  `object-position`), so the crop stays around that point. Keywords also work: `"top"`, `"bottom left"`,
-  `"center"`. Values snap to steps of 10%, because the CSP rules out inline styles and the classes are
-  generated in advance (`@source inline` in `global.css`). Bad values fail the build with a clear message.
-- Member photos get the amber duotone and turn to color on hover. Strip any EXIF location data before committing.
+- Every spot crops with `object-fit: cover`. If the crop cuts off someone's head, set a focal point:
+  `"50% 30%"` means 50% from the left and 30% from the top (like CSS `object-position`). Keywords also work:
+  `"top"`, `"bottom left"`, `"center"`. Values snap to steps of 10%, because the CSP rules out inline styles and the
+  classes are generated in advance (`@source inline` in `global.css`). Bad values fail the build with a clear message.
+- Strip any EXIF location data before committing.
 
 ## Develop
 
