@@ -11,26 +11,26 @@ const { originals } = Astro.props;
 
 {
   originals.length > 0 && (
-    <section id="autorais" class="mx-auto max-w-7xl px-5 pb-24 sm:px-8 sm:pb-32" aria-labelledby="autorais-title">
-      <div class="reveal grid gap-8 rounded-lg border border-smoke/70 bg-[linear-gradient(120deg,var(--color-coal),var(--color-ink))] p-7 sm:p-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+    <section id="autorais" class="mx-auto max-w-[90rem] px-5 pb-24 sm:px-10 sm:pb-32" aria-labelledby="autorais-title">
+      <div class="reveal grid gap-8 border border-bronze/20 bg-graphite p-7 sm:p-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
         <div>
           <p class="eyebrow">Autorais</p>
           <h2 id="autorais-title" class="display reveal-title mt-3 text-4xl sm:text-5xl">
             Músicas nossas
           </h2>
-          <p class="mt-4 max-w-md leading-relaxed text-dust">
+          <p class="mt-4 max-w-md leading-relaxed text-stone">
             A gente também compõe. Algumas entram no meio do show; as gravações ainda não saíram.
           </p>
         </div>
         <ul class="grid gap-3 sm:grid-cols-2">
           {originals.map((o) => (
-            <li class="flex items-center justify-between gap-4 rounded-md border border-smoke/60 bg-ink/50 p-4">
+            <li class="flex items-center justify-between gap-4 border border-bronze/20 bg-obsidian-2 p-4">
               <div class="min-w-0">
                 <p class="display truncate text-2xl">{o.title}</p>
-                {o.blurb && <p class="mt-1 text-sm text-dust">{o.blurb}</p>}
+                {o.blurb && <p class="mt-1 text-sm text-stone">{o.blurb}</p>}
               </div>
               {o.status === 'em-breve' ? (
-                <span class="flex-none rounded-full border border-amber/40 px-2.5 py-1 text-xs font-semibold text-amber">Em breve</span>
+                <span class="film-label flex-none border border-bronze/50 px-2.5 py-1 text-bronze">Em breve</span>
               ) : (
                 <span class="flex flex-none gap-1">
                   {o.spotify && (
@@ -38,7 +38,7 @@ const { originals } = Astro.props;
                       href={o.spotify}
                       target="_blank"
                       rel="noopener"
-                      class="grid size-10 place-items-center rounded-md hover:bg-ash hover:text-amber"
+                      class="grid size-10 place-items-center hover:bg-graphite-2 hover:text-bronze-hot"
                       aria-label={`Ouvir ${o.title} no Spotify`}
                       set:html={brandIcon(siSpotify.path)}
                     />
@@ -48,7 +48,7 @@ const { originals } = Astro.props;
                       href={o.youtube}
                       target="_blank"
                       rel="noopener"
-                      class="grid size-10 place-items-center rounded-md hover:bg-ash hover:text-amber"
+                      class="grid size-10 place-items-center hover:bg-graphite-2 hover:text-bronze-hot"
                       aria-label={`Ver ${o.title} no YouTube`}
                       set:html={brandIcon(siYoutube.path)}
                     />

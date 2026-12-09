@@ -2,11 +2,13 @@
 import { Mail } from 'lucide-static';
 import { siWhatsapp } from 'simple-icons';
 import SectionHeading from '@/components/SectionHeading.astro';
-import Equalizer from '@/components/Equalizer.astro';
+import Photo from '@/components/Photo.astro';
 import BookingForm from '@/components/BookingForm';
+import { livePhotos } from '@/lib/live-photos';
 import { icon, brandIcon } from '@/lib/utils';
 import { site, whatsappUrl, defaultWhatsappText, mailtoUrl } from '@/site';
 
+const backdrop = livePhotos.trio;
 const facts = [
   'Acústico (duo ou trio) ou banda completa (5 pessoas)',
   'Show de 2 a 3 horas, dividido em sets',
@@ -15,15 +17,25 @@ const facts = [
 ];
 ---
 
-<section id="contrate" class="relative isolate overflow-hidden border-t border-smoke/60" aria-labelledby="contrate-title">
-  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60%] bg-[radial-gradient(60%_80%_at_20%_0%,color-mix(in_oklch,var(--color-amber)_14%,transparent),transparent)]"></div>
-  <!-- A wide fake spectrum along the top edge of the section. -->
-  <Equalizer bars={72} wide class="pointer-events-none absolute inset-x-0 top-0 -z-10 w-full text-amber/25 [--eq-gap:4px] [--eq-h:5rem] [&>i]:origin-top" />
-  <div class="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+<section id="contrate" class="relative isolate overflow-hidden border-t border-bronze/20" aria-labelledby="contrate-title">
+  <div class="absolute inset-0 -z-10 bg-obsidian" aria-hidden="true">
+    <Photo
+      src={backdrop.src}
+      alt=""
+      focus={backdrop.focus}
+      widths={[640, 960, 1280, 1600, 1920]}
+      sizes="100vw"
+      class="grade"
+    />
+    <!-- Obsidian falls in from the left and the edges so the copy and form stay readable while the trio shows on the right. -->
+    <div class="absolute inset-0 bg-gradient-to-b from-obsidian via-obsidian/55 to-obsidian"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-obsidian/95 via-obsidian/70 to-obsidian/25"></div>
+  </div>
+  <div class="mx-auto grid max-w-[90rem] gap-12 px-5 py-24 sm:px-10 sm:py-32 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
     <div>
       <SectionHeading
         id="contrate-title"
-        index="06"
+        index="07"
         label="Contrate"
         title="Contratar a banda"
         lead="Preenche o básico aqui e o pedido vai pronto pro nosso WhatsApp. A gente responde com data e valor."
@@ -32,20 +44,20 @@ const facts = [
         {
           facts.map((r) => (
             <li class="reveal flex items-start gap-3">
-              <span class="mt-2 size-1.5 flex-none rounded-full bg-amber" aria-hidden="true" />
+              <span class="mt-2.5 h-px w-4 flex-none bg-bronze" aria-hidden="true" />
               <span class="text-bone/90">{r}</span>
             </li>
           ))
         }
       </ul>
-      <div class="mt-10 space-y-3 border-t border-smoke/60 pt-8 text-sm">
-        <p class="text-dust">Prefere falar direto?</p>
-        <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener" class="flex items-center gap-3 font-semibold hover:text-amber">
-          <Fragment set:html={brandIcon(siWhatsapp.path, 'size-5 text-amber')} />
+      <div class="mt-10 space-y-3 border-t border-bronze/25 pt-8 text-sm">
+        <p class="film-label">Prefere falar direto?</p>
+        <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener" class="flex items-center gap-3 font-semibold hover:text-bronze-hot">
+          <Fragment set:html={brandIcon(siWhatsapp.path, 'size-5 text-bronze')} />
           {site.whatsapp.display}
         </a>
-        <a href={mailtoUrl('Orçamento de show')} class="flex items-center gap-3 font-semibold hover:text-amber">
-          <Fragment set:html={icon(Mail, 'size-5 text-amber')} />
+        <a href={mailtoUrl('Orçamento de show')} class="flex items-center gap-3 font-semibold hover:text-bronze-hot">
+          <Fragment set:html={icon(Mail, 'size-5 text-bronze')} />
           {site.email}
         </a>
       </div>
@@ -54,9 +66,9 @@ const facts = [
     <div class="reveal">
       <BookingForm client:visible />
       <noscript>
-        <p class="mt-4 text-sm text-dust">
-          O formulário precisa de JavaScript. Fale com a gente pelo <a class="text-amber underline" href={whatsappUrl(defaultWhatsappText)}>WhatsApp</a> ou
-          pelo <a class="text-amber underline" href={mailtoUrl('Orçamento de show')}>email</a>.
+        <p class="mt-4 text-sm text-stone">
+          O formulário precisa de JavaScript. Fale com a gente pelo <a class="text-bronze underline" href={whatsappUrl(defaultWhatsappText)}>WhatsApp</a> ou
+          pelo <a class="text-bronze underline" href={mailtoUrl('Orçamento de show')}>email</a>.
         </p>
       </noscript>
     </div>
