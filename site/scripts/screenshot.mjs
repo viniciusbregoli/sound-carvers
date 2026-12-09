@@ -45,7 +45,7 @@ for (const path of paths) {
     // reveal (invisible). Chromium's beyond-viewport capture also drops some pieces whose entrance animation started
     // late. Freeze all of them at their resting state (which is what a visitor sees) for the still image.
     await page.addStyleTag({
-      content: '.reveal,.reveal-title,.parallax,.parallax-hero,.enter-slap,.enter-stick,.enter-ink,.enter-fade,.enter-flutter{animation:none!important}',
+      content: '.reveal,.reveal-title,.parallax,.parallax-hero,[class*="enter-"]{animation:none!important}',
     });
     await page.waitForTimeout(100);
     const slug = path === '/' ? 'home' : path.replace(/^\/|\/$/g, '').replaceAll('/', '-');
