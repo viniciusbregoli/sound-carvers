@@ -1,33 +1,30 @@
 @import 'tailwindcss';
 @import '@fontsource/anton/400.css';
 @import '@fontsource-variable/inter';
-@import '@fontsource/special-elite/400.css';
-@import './poster.css';
 @import './motion.css';
 
 /* Photo focal points (lib/photos.ts focusClass) on a 10% grid; generated here because the CSP forbids inline styles. */
 @source inline('object-[{0..100..10}%_{0..100..10}%]');
 
 /*
- * Design tokens. Near-black and amber come from the band's shield logo (#1b1815, #efa943).
- * Amber is the single accent and always means "action". Neutrals are warm (hue ~60), like amps and wood.
+ * Monólito Esculpido. Obsidian backgrounds, graphite surfaces, bone-stone text, sculpted bronze as the single accent
+ * (actions, active states, hairlines). Values are the approved brand hexes; keep new colors inside this palette.
  */
 @theme {
   --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
-  --font-type: 'Special Elite', 'Courier New', ui-monospace, monospace;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Film-edge captions and frame numbers. A system stack on purpose: no extra font download for 10px labels. */
+  --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
 
-  --color-ink: oklch(0.13 0.006 60);
-  --color-coal: oklch(0.19 0.008 60);
-  --color-ash: oklch(0.24 0.009 60);
-  --color-smoke: oklch(0.34 0.01 60);
-  --color-dust: oklch(0.74 0.02 70);
-  --color-bone: oklch(0.95 0.015 80);
-  --color-amber: oklch(0.79 0.14 72);
-  --color-amber-hot: oklch(0.85 0.13 78);
-  --color-amber-deep: oklch(0.62 0.13 62);
-  --color-ember: oklch(0.6 0.19 35);
-  --color-paper: oklch(0.93 0.025 85);
+  --color-obsidian: #0b0d10;
+  --color-obsidian-2: #0e1014;
+  --color-graphite: #171a20;
+  --color-graphite-2: #232730;
+  --color-bone: #ede6d8;
+  --color-stone: #a39b8f;
+  --color-bronze: #b38a5a;
+  --color-bronze-hot: #c89e6c;
+  --color-bronze-deep: #6b533b;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -43,7 +40,7 @@
 @layer base {
   html {
     color-scheme: dark;
-    background: var(--color-ink);
+    background: var(--color-obsidian);
     color: var(--color-bone);
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
@@ -57,11 +54,11 @@
     overflow-x: clip;
   }
   ::selection {
-    background: var(--color-amber);
-    color: var(--color-ink);
+    background: var(--color-bronze);
+    color: var(--color-obsidian);
   }
   :focus-visible {
-    outline: 2px solid var(--color-amber);
+    outline: 2px solid var(--color-bronze-hot);
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -91,7 +88,7 @@
     inset: 0;
     z-index: 60;
     pointer-events: none;
-    opacity: 0.07;
+    opacity: 0.06;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
@@ -99,35 +96,81 @@
     font-family: var(--font-display);
     font-weight: 400;
     text-transform: uppercase;
-    letter-spacing: 0.01em;
-    line-height: 0.92;
+    letter-spacing: 0.005em;
+    line-height: 0.9;
     text-wrap: balance;
   }
 
+  /* Section kicker: a short bronze rule, then spaced caps. */
   .eyebrow {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: var(--color-amber);
+    color: var(--color-bronze);
+  }
+  .eyebrow::before {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: currentColor;
+  }
+
+  /* The edge print of a 35mm frame: frame number, show, caption. */
+  .film-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-stone);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Architectural corner ticks around a block: four L-shaped bronze hairlines, drawn with gradients so the
+     element keeps its own border and background free. */
+  .ticks {
+    --tick: 0.875rem;
+    --tick-c: var(--color-bronze);
+    background:
+      linear-gradient(var(--tick-c), var(--tick-c)) top left / var(--tick) 1px,
+      linear-gradient(var(--tick-c), var(--tick-c)) top left / 1px var(--tick),
+      linear-gradient(var(--tick-c), var(--tick-c)) top right / var(--tick) 1px,
+      linear-gradient(var(--tick-c), var(--tick-c)) top right / 1px var(--tick),
+      linear-gradient(var(--tick-c), var(--tick-c)) bottom left / var(--tick) 1px,
+      linear-gradient(var(--tick-c), var(--tick-c)) bottom left / 1px var(--tick),
+      linear-gradient(var(--tick-c), var(--tick-c)) bottom right / var(--tick) 1px,
+      linear-gradient(var(--tick-c), var(--tick-c)) bottom right / 1px var(--tick);
+    background-repeat: no-repeat;
+  }
+
+  /* Shared grade for live photos: a touch more contrast and less saturation, so shots from different nights sit
+     together on the obsidian page. */
+  .grade {
+    filter: contrast(1.06) saturate(0.88) brightness(0.96);
   }
 
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.625rem;
     min-height: 3rem;
     white-space: nowrap;
-    padding: 0 1.25rem;
+    padding: 0 1.5rem;
+    font-size: 0.8125rem;
     font-weight: 650;
-    font-size: 0.9375rem;
-    border-radius: 0.375rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-radius: 0;
     transition:
-      background-color 150ms,
-      color 150ms,
-      border-color 150ms,
-      transform 150ms var(--ease-out-quint);
+      background-color 160ms,
+      color 160ms,
+      border-color 160ms,
+      transform 160ms var(--ease-out-quint);
     -webkit-tap-highlight-color: transparent;
   }
   .btn:active {
@@ -139,19 +182,34 @@
     flex: none;
   }
   .btn-primary {
-    background: var(--color-amber);
-    color: var(--color-ink);
+    background: var(--color-bronze);
+    color: var(--color-obsidian);
+    box-shadow: inset 0 -2px 0 var(--color-bronze-deep);
   }
   .btn-primary:hover {
-    background: var(--color-amber-hot);
+    background: var(--color-bronze-hot);
   }
   .btn-ghost {
-    border: 1px solid color-mix(in oklch, var(--color-bone) 28%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-bone) 30%, transparent);
     color: var(--color-bone);
   }
   .btn-ghost:hover {
-    border-color: var(--color-bone);
-    background: color-mix(in oklch, var(--color-bone) 6%, transparent);
+    border-color: var(--color-bronze);
+    color: var(--color-bronze-hot);
+  }
+
+  /* Hotkey hint inside buttons and tooltips. */
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+    border: 1px solid currentColor;
+    opacity: 0.7;
   }
 
   /* Seed data that must be replaced before launch. */
@@ -163,8 +221,8 @@
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-ink);
-    background: repeating-linear-gradient(-45deg, var(--color-amber) 0 6px, var(--color-amber-hot) 6px 12px);
+    color: var(--color-obsidian);
+    background: repeating-linear-gradient(-45deg, var(--color-bronze) 0 6px, var(--color-bronze-hot) 6px 12px);
     border-radius: 2px;
   }
 
