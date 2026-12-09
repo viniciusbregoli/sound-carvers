@@ -109,23 +109,9 @@ const testimonials = defineCollection({
   }),
 });
 
-/**
- * Band shots in src/assets/photos/band/<id>.jpg. The id picks the spot:
- * "hero" is the print in the hero collage, "group" the banner above the members, anything else the gallery.
- */
-const bandPhotos = defineCollection({
-  loader: file('src/content/band-photos.json'),
-  schema: z.object({
-    alt: z.string().min(1),
-    focus,
-    caption: z.string().optional(),
-    order: z.number().int().default(0),
-  }),
-});
-
 const venues = defineCollection({
   loader: file('src/content/venues.json'),
   schema: z.object({ name: z.string(), neighbourhood: z.string().optional(), placeholder }),
 });
 
-export const collections = { songs, shows, members, packages, faq, reels, originals, testimonials, venues, bandPhotos };
+export const collections = { songs, shows, members, packages, faq, reels, originals, testimonials, venues };
