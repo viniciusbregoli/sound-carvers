@@ -1,22 +1,22 @@
 ---
 // Contact sheet of every approved live shot. Portrait frames take 4 of 12 columns and landscape (16:10) frames 8,
-// which makes each portrait/landscape pair the same height. DOM order follows the visual order so Tab does too;
+// which makes each portrait/landscape pair the same height. Below lg a portrait takes 1 of 2 columns and a landscape
+// both. The sheet order (L P P L L P P L L) fills every row at both sizes without grid-flow-dense, so DOM order,
+// visual order and Tab order stay the same;
 // the lightbox navigates in frame order. Each frame opens a native <dialog> with the larger image: all nine
 // pictures are pre-rendered there with loading="lazy" and hidden, and the browser only fetches the one shown.
 import { siInstagram } from 'simple-icons';
 import Photo from '@/components/Photo.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
-import { allLivePhotos, livePhotos, type LivePhoto } from '@/lib/live-photos';
+import { allLivePhotos, livePhotos, type LivePhoto, type LivePhotoId } from '@/lib/live-photos';
 import { brandIcon } from '@/lib/utils';
 import { site } from '@/site';
 
 const total = allLivePhotos.length;
-const portrait = new Set(['banda', 'bandaNoir', 'vocalBatera', 'vertical']);
-const sheet = ['banda', 'quarteto', 'dupla', 'bandaNoir', 'vocalBatera', 'trio', 'palco', 'vertical', 'closeup'] as const;
-const frames = sheet.map((id) => {
-  const photo: LivePhoto = livePhotos[id];
-  return { photo, index: allLivePhotos.indexOf(photo), tall: portrait.has(id) };
-});
+const curated: LivePhotoId[] = ['quarteto', 'banda', 'bandaNoir', 'dupla', 'trio', 'vocalBatera', 'vertical', 'palco', 'closeup'];
+// Photos added to the catalog later still show up, after the curated ones.
+const sheet: LivePhoto[] = [...curated.map((id) => livePhotos[id]), ...allLivePhotos.filter((p) => !curated.includes(p.id as LivePhotoId))];
+const frames = sheet.map((photo) => ({ photo, index: allLivePhotos.indexOf(photo), tall: photo.src.height > photo.src.width }));
 ---
 
 <section id="ao-vivo" class="mx-auto max-w-[90rem] px-5 py-24 sm:px-10 sm:py-32" aria-labelledby="ao-vivo-title">
@@ -28,7 +28,7 @@ const frames = sheet.map((id) => {
     lead="Nove quadros de dois shows. Nada de foto posada: é a banda tocando."
   />
 
-  <ul class="mt-14 grid grid-flow-dense grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
+  <ul class="mt-14 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
     {
       frames.map(({ photo, index, tall }) => (
         <li class:list={['reveal', tall ? 'col-span-1 lg:col-span-4' : 'col-span-2 lg:col-span-8']}>
