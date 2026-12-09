@@ -4,7 +4,7 @@
 
 The band's shared notebook (UI in Brazilian Portuguese): every song we play or want to play, how ready we are on each one, and the setlists for shows and rehearsals.
 
-Live at **https://soundcarvers.viniciusbregoli.dev** (shared band password, then pick who you are).
+Live at **https://setlist.soundcarvers.com.br** (also aliased at `https://soundcarvers.viniciusbregoli.dev`; shared band password, then pick who you are).
 
 ## Screenshots
 
@@ -49,7 +49,7 @@ npm test        # server tests
 npm run build   # typecheck + production bundle in dist/
 ```
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the typecheck, build and tests on Node 26, and builds the Docker image, for every pull request and every push to `main`.
+GitHub Actions ([`../.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs the typecheck, build and tests on Node 26, and builds the Docker image, for every pull request and every push to `main`.
 
 ## Tutorial video
 
@@ -61,17 +61,17 @@ The rendered file is [`video/out/sound-carvers-tutorial.mp4`](video/out/sound-ca
 
 | Piece | Where |
 |---|---|
-| Container | `soundcarvers` in `~/services/compose.yaml`, built from this directory, `127.0.0.1:8099` |
+| Container | `soundcarvers` in `~/services/compose.yaml`, built from `~/services/soundcarvers/repo/setlist`, `127.0.0.1:8099` |
 | Data | `~/services/soundcarvers/data/setlist.db` (SQLite, WAL), `data/covers/` (downloaded album art) and `data/files/` (uploaded audio and images) |
 | Password | `SOUNDCARVERS_BAND_PASSWORD` in `~/services/.env` (mode 600) |
 | MCP token | `~/.config/soundcarvers-setlist-mcp/token` (mode 600), mounted at `/run/mcp` |
-| Public HTTPS | `soundcarvers.viniciusbregoli.dev` block in `~/services/public-proxy/Caddyfile` |
-| DNS | Cloudflare CNAME `soundcarvers` → `jellyfin.viniciusbregoli.dev` (DNS-only, follows the DDNS record) |
+| Public HTTPS | `setlist.soundcarvers.com.br` and `soundcarvers.viniciusbregoli.dev` in `~/services/public-proxy/Caddyfile` |
+| Auto-deploy | `soundcarvers-deploy.timer` polls `origin/main` every minute and runs `scripts/auto-deploy.sh` |
 
-Redeploy after changes:
+Redeploy manually after local changes (merges to `main` deploy automatically):
 
 ```sh
-cd ~/services && sudo docker compose up -d --build soundcarvers
+../scripts/deploy.sh setlist
 ```
 
 Change the band password: edit `SOUNDCARVERS_BAND_PASSWORD` in `~/services/.env`, then `sudo docker compose up -d soundcarvers`. Existing sessions stay logged in; to force everyone out too:

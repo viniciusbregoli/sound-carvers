@@ -99,11 +99,12 @@ Note: `astro preview` (Astro 7) detaches into a background daemon; stop it with 
 
 ## Deploy
 
-The site is static and served by `public-caddy` on bregoli (`~/services/public-proxy`). Publish with:
+The site is static and served by `public-caddy` on bregoli (`~/services/public-proxy`). Merges to `main` deploy automatically via `soundcarvers-deploy.timer`. To publish manually:
 
 ```sh
-scripts/deploy.sh             # npm run build, then sync dist/ to the served directory
-scripts/deploy.sh --no-build  # sync the current dist/
+../scripts/deploy.sh site              # npm run build, then sync site/dist/ to the served directory
+../scripts/deploy.sh site --no-build   # sync the current site/dist/
+scripts/deploy.sh                      # same, run directly from site/
 ```
 
 It rsyncs `dist/` into `~/services/public-proxy/data/sites/soundcarvers-site` (sudo, root-owned), which is

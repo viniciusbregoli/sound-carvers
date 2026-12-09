@@ -1,0 +1,10 @@
+[Unit]
+Description=Poll origin/main every minute to auto-deploy SoundCarvers
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+RandomizedDelaySec=5s
+
+[Install]
+WantedBy=timers.target
