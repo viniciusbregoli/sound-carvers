@@ -1,0 +1,167 @@
+---
+// Gallery of approved live, studio and backstage photos. Portrait frames take 4 of 12 columns and landscape (16:10)
+// frames 8, which makes each portrait/landscape pair the same height. Below lg a portrait takes 1 of 2 columns and
+// a landscape both. The sheet order fills every row at both sizes without grid-flow-dense, so DOM order, visual
+// order and Tab order stay the same. Clicking any photo opens a keyboard-navigable native <dialog> lightbox.
+import { siInstagram, siTiktok } from 'simple-icons';
+import Photo from '@/components/Photo.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import { allLivePhotos, livePhotos, type LivePhoto, type LivePhotoId } from '@/lib/live-photos';
+import { brandIcon } from '@/lib/utils';
+import { site } from '@/site';
+
+const total = allLivePhotos.length;
+const curated: LivePhotoId[] = [
+  'quarteto',
+  'banda',
+  'bandaNoir',
+  'dupla',
+  'trio',
+  'vocalBatera',
+  'vertical',
+  'palco',
+  'closeup',
+  'estudio',
+  'bastidores',
+];
+// Photos added to the catalog later still show up, after the curated ones.
+const sheet: LivePhoto[] = [...curated.map((id) => livePhotos[id]), ...allLivePhotos.filter((p) => !curated.includes(p.id as LivePhotoId))];
+const frames = sheet.map((photo) => ({ photo, index: allLivePhotos.indexOf(photo), tall: photo.src.height > photo.src.width }));
+---
+
+<section id="ao-vivo" class="mx-auto max-w-[90rem] px-5 py-24 sm:px-10 sm:py-32" aria-labelledby="ao-vivo-title">
+  <SectionHeading id="ao-vivo-title" index="03" label="Ao vivo" title="Direto do palco" />
+
+  <ul class="mt-14 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-12 lg:gap-8">
+    {
+      frames.map(({ photo, index, tall }) => (
+        <li class:list={['reveal', tall ? 'col-span-1 lg:col-span-4' : 'col-span-2 lg:col-span-8']}>
+          <button
+            type="button"
+            data-lb-open={index}
+            class="group relative block w-full cursor-zoom-in overflow-hidden border border-bronze/20 bg-graphite text-left"
+            aria-label={`Ampliar foto: ${photo.alt}`}
+          >
+            <span class:list={['block', tall ? 'aspect-[4/5]' : 'aspect-[16/10]']}>
+              <Photo
+                src={photo.src}
+                alt={photo.alt}
+                focus={photo.focus}
+                widths={tall ? [480, 720, 960, 1280] : [640, 960, 1280, 1600]}
+                sizes={tall ? '(min-width: 1440px) 460px, (min-width: 1024px) 31vw, 46vw' : '(min-width: 1440px) 940px, (min-width: 1024px) 62vw, calc(100vw - 2.5rem)'}
+                class="grade transition-transform duration-700 ease-[var(--ease-out-quint)] group-hover:scale-[1.03]"
+              />
+            </span>
+            <span class="ticks pointer-events-none absolute inset-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true"></span>
+          </button>
+        </li>
+      ))
+    }
+    <li class="reveal col-span-2 flex flex-col justify-end border-t border-bronze/25 pt-6 lg:col-span-8">
+      <p class="film-label">Mais bastidores · @{site.instagram.handle}</p>
+      <div class="mt-3 flex flex-wrap items-center gap-x-8 gap-y-3">
+        <a
+          href={site.instagram.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Instagram @${site.instagram.handle}`}
+          class="display inline-flex items-center gap-3 text-4xl transition-colors hover:text-bronze-hot sm:text-5xl"
+        >
+          <Fragment set:html={brandIcon(siInstagram.path, 'size-7 text-bronze')} />
+          Instagram
+        </a>
+        <a
+          href={site.tiktok.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`TikTok @${site.tiktok.handle}`}
+          class="display inline-flex items-center gap-3 text-4xl transition-colors hover:text-bronze-hot sm:text-5xl"
+        >
+          <Fragment set:html={brandIcon(siTiktok.path, 'size-7 text-bronze')} />
+          TikTok
+        </a>
+      </div>
+    </li>
+  </ul>
+
+  <dialog
+    data-lightbox
+    class="fixed inset-0 m-0 size-full max-h-none max-w-none bg-obsidian text-bone backdrop:bg-obsidian open:flex open:flex-col"
+    aria-label="Galeria de fotos ao vivo"
+  >
+    <div class="flex items-center justify-between gap-4 border-b border-bronze/20 px-5 py-3 sm:px-10">
+      <p class="film-label" aria-live="polite"><span data-lb-frame>1</span> / {total}</p>
+      <button type="button" data-lb-close class="btn btn-ghost min-h-10 px-4 text-xs">
+        Fechar <span class="kbd" aria-hidden="true">Esc</span>
+      </button>
+    </div>
+
+    <div data-lb-stage class="relative min-h-0 flex-1 px-5 py-4 sm:px-10">
+      {
+        allLivePhotos.map((p, i) => (
+          <div data-lb-item={String(i + 1)} hidden class="flex size-full">
+            <div class="min-h-0 flex-1">
+              <Photo src={p.src} alt={p.alt} widths={[960, 1400, 1920]} sizes="100vw" class="grade object-contain" />
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="flex items-center justify-between gap-4 border-t border-bronze/20 px-5 py-3 sm:px-10">
+      <button type="button" data-lb-prev class="btn btn-ghost min-h-10 px-4 text-xs" aria-label="Foto anterior">
+        <span class="kbd" aria-hidden="true">←</span> Anterior
+      </button>
+      <p class="film-label hidden sm:block">
+        <span class="kbd">←</span> <span class="kbd">→</span> navegar · <span class="kbd">Esc</span> fechar
+      </p>
+      <button type="button" data-lb-next class="btn btn-ghost min-h-10 px-4 text-xs" aria-label="Próxima foto">
+        Próxima <span class="kbd" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  if (dialog) {
+    const items = [...dialog.querySelectorAll<HTMLElement>('[data-lb-item]')];
+    const counter = dialog.querySelector<HTMLElement>('[data-lb-frame]')!;
+    const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-lb-close]')!;
+    const root = document.documentElement;
+    let current = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      current = (i + items.length) % items.length;
+      items.forEach((el, n) => (el.hidden = n !== current));
+      counter.textContent = items[current].dataset.lbItem ?? '';
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('[data-lb-open]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        opener = btn;
+        show(Number(btn.dataset.lbOpen));
+        root.classList.add('overflow-hidden');
+        dialog.showModal();
+        closeBtn.focus();
+      }),
+    );
+
+    closeBtn.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(current - 1));
+    dialog.querySelector('[data-lb-next]')!.addEventListener('click', () => show(current + 1));
+    // Clicking the empty area around the picture closes, like a backdrop click.
+    dialog.querySelector('[data-lb-stage]')!.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) dialog.close();
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      else if (e.key === 'ArrowRight') show(current + 1);
+    });
+    dialog.addEventListener('close', () => {
+      root.classList.remove('overflow-hidden');
+      opener?.focus();
+    });
+  }
+</script>

@@ -16,8 +16,10 @@ interface Props {
   class?: string;
   pictureClass?: string;
   loading?: 'lazy' | 'eager';
+  /** "high" only for the above-the-fold LCP image. */
+  fetchpriority?: 'high' | 'low' | 'auto';
 }
-const { src, alt, focus, widths, sizes, class: className, pictureClass, loading = 'lazy' } = Astro.props;
+const { src, alt, focus, widths, sizes, class: className, pictureClass, loading = 'lazy', fetchpriority } = Astro.props;
 const usable = widths.filter((w) => w <= src.width);
 ---
 
@@ -28,6 +30,7 @@ const usable = widths.filter((w) => w <= src.width);
   widths={usable.length ? usable : [src.width]}
   sizes={sizes}
   loading={loading}
+  fetchpriority={fetchpriority}
   decoding="async"
   class={cn('size-full object-cover', focusClass(focus), className)}
   pictureAttributes={{ class: cn('block size-full', pictureClass) }}

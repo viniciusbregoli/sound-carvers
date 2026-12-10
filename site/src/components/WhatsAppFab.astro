@@ -10,7 +10,7 @@ import { whatsappUrl, defaultWhatsappText } from '@/site';
   href={whatsappUrl(defaultWhatsappText)}
   target="_blank"
   rel="noopener"
-  class="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 inline-flex h-13 items-center gap-2 rounded-full bg-amber pr-5 pl-4 font-semibold text-ink shadow-[0_10px_30px_-8px] shadow-amber/50 transition-[transform,opacity,background-color] duration-200 hover:bg-amber-hot data-[hidden]:pointer-events-none data-[hidden]:translate-y-4 data-[hidden]:opacity-0"
+  class="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 inline-flex h-13 items-center gap-2.5 bg-bronze pr-5 pl-4 text-xs font-semibold tracking-[0.14em] text-obsidian uppercase shadow-[inset_0_-2px_0_var(--color-bronze-deep),0_10px_30px_-10px_rgb(0_0_0/0.8)] transition-[transform,opacity,background-color] duration-200 hover:bg-bronze-hot data-[hidden]:pointer-events-none data-[hidden]:translate-y-4 data-[hidden]:opacity-0"
 >
   <Fragment set:html={brandIcon(siWhatsapp.path, 'size-5')} />
   <span>Orçamento</span>

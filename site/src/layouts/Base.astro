@@ -3,18 +3,26 @@ import '@/styles/global.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import WhatsAppFab from '@/components/WhatsAppFab.astro';
+import { getImage } from 'astro:assets';
 import { site } from '@/site';
+import { livePhotos } from '@/lib/live-photos';
 
 interface Props {
   title?: string;
   description?: string;
   /** Pages like /links render without the site chrome. */
   bare?: boolean;
+  /** Suppress the floating WhatsApp CTA on reading-focused pages (e.g. legal docs). */
+  hideFab?: boolean;
 }
 
-const { title, description = site.description, bare = false } = Astro.props;
+const { title, description = site.description, bare = false, hideFab = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+const cleanPath = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '') || '/';
+const canonical = new URL(cleanPath, site.url).href;
+// Link previews (WhatsApp, Instagram DMs) get the four-piece live shot, cropped to the 1.91:1 OG frame.
+const ogImage = await getImage({ src: livePhotos.quarteto.src, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
+const ogImageUrl = new URL(ogImage.src, site.url).href;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -26,7 +34,9 @@ const jsonLd = {
   email: site.email,
   telephone: `+${site.whatsapp.number}`,
   location: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: site.state, addressCountry: 'BR' } },
-  sameAs: [site.instagram.url],
+  areaServed: 'Curitiba e Região Metropolitana',
+  sameAs: [site.instagram.url, site.tiktok.url],
+  image: ogImageUrl,
 };
 ---
 
@@ -38,7 +48,7 @@ const jsonLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#1b1815" />
+    <meta name="theme-color" content="#0b0d10" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
@@ -46,12 +56,17 @@ const jsonLd = {
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={livePhotos.quarteto.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
-  <body class="grain bg-ink text-bone antialiased">
+  <body class="grain bg-obsidian text-bone antialiased">
     <a
       href="#conteudo"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded focus:bg-amber focus:px-4 focus:py-2 focus:font-semibold focus:text-ink"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-bronze focus:px-4 focus:py-2 focus:font-semibold focus:text-obsidian"
       >Pular para o conteúdo</a
     >
     {!bare && <Header />}
@@ -62,7 +77,7 @@ const jsonLd = {
       !bare && (
         <>
           <Footer />
-          <WhatsAppFab />
+          {!hideFab && <WhatsAppFab />}
         </>
       )
     }

@@ -1,0 +1,144 @@
+---
+import { ArrowLeft } from 'lucide-static';
+import Base from '@/layouts/Base.astro';
+import { icon } from '@/lib/utils';
+import { site } from '@/site';
+
+interface Props {
+  pageTitle: string;
+  description: string;
+  headingPt: string;
+  headingEn: string;
+  leadPt: string;
+  leadEn: string;
+  companionHref: '/termos' | '/privacidade';
+  companionLabel: string;
+}
+
+const { pageTitle, description, headingPt, headingEn, leadPt, leadEn, companionHref, companionLabel } = Astro.props;
+---
+
+<Base title={pageTitle} description={description} hideFab>
+  <article class="mx-auto max-w-3xl px-5 pt-28 pb-20 sm:px-8 sm:pt-36 sm:pb-28">
+    <a
+      href="/"
+      class="film-label inline-flex items-center gap-2 transition-colors hover:text-bronze-hot"
+    >
+      <Fragment set:html={icon(ArrowLeft, 'size-3.5 text-bronze')} />
+      <span>Voltar ao início / Back to home</span>
+    </a>
+
+    <header class="mt-8 border-b border-bronze/25 pb-8">
+      <p class="eyebrow">Documentos legais · Legal</p>
+      <h1 class="display mt-5 text-5xl text-bone sm:text-6xl lg:text-7xl">
+        {headingPt}
+      </h1>
+      <p class="mt-3 text-lg font-medium text-stone sm:text-xl" lang="en">
+        {headingEn}
+      </p>
+      <p class="mt-5 text-sm leading-relaxed text-stone">
+        {leadPt}
+      </p>
+      <p class="mt-1.5 text-sm leading-relaxed text-stone/85" lang="en">
+        {leadEn}
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <nav aria-label="Idioma / Language" class="inline-flex flex-wrap items-center gap-2">
+          <a href="#pt" class="btn btn-primary min-h-10 px-4 text-xs">
+            Português (BR)
+          </a>
+          <a href="#en" lang="en" class="btn btn-ghost min-h-10 px-4 text-xs">
+            English
+          </a>
+        </nav>
+        <a
+          href={companionHref}
+          class="inline-flex min-h-10 items-center px-2 text-sm text-stone underline decoration-bronze/40 underline-offset-4 transition-colors hover:text-bronze-hot hover:decoration-bronze-hot"
+        >
+          {companionLabel}
+        </a>
+      </div>
+    </header>
+
+    <aside
+      aria-label="Identificação / Entity details"
+      class="ticks mt-8 border border-bronze/25 bg-graphite p-6 text-sm sm:p-7"
+    >
+      <dl class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.2em] text-bronze uppercase">
+            Entidade / Entity
+          </dt>
+          <dd class="mt-1.5 text-bone">{site.name} ({site.city}/{site.state}, Brasil / Brazil)</dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.2em] text-bronze uppercase">
+            Vigência / Effective Date
+          </dt>
+          <dd class="mt-1.5 text-bone">10 de dezembro de 2026 · <span lang="en">December 10, 2026</span></dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.2em] text-bronze uppercase">
+            Site &amp; Ferramenta / Website &amp; Tool
+          </dt>
+          <dd class="mt-1.5 space-y-1 text-stone">
+            <p>
+              <a
+                href={site.url}
+                class="text-bone underline decoration-bronze/40 underline-offset-4 transition-colors hover:text-bronze-hot hover:decoration-bronze-hot"
+              >
+                soundcarvers.com.br
+              </a>
+            </p>
+            <p>
+              SoundCarvers Studio (<a
+                href={site.studioUrl}
+                class="text-bone underline decoration-bronze/40 underline-offset-4 transition-colors hover:text-bronze-hot hover:decoration-bronze-hot"
+              >studio.soundcarvers.com.br</a>)
+            </p>
+          </dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.2em] text-bronze uppercase">
+            Contato &amp; Redes / Contact &amp; Accounts
+          </dt>
+          <dd class="mt-1.5 space-y-1 text-stone">
+            <p>
+              <a
+                href={`mailto:${site.email}`}
+                class="text-bone underline decoration-bronze/40 underline-offset-4 transition-colors hover:text-bronze-hot hover:decoration-bronze-hot"
+              >
+                {site.email}
+              </a>
+            </p>
+            <p>
+              TikTok{' '}
+              <a
+                href={site.tiktok.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-bone underline decoration-bronze/40 underline-offset-4 transition-colors hover:text-bronze-hot hover:decoration-bronze-hot"
+              >
+                @{site.tiktok.handle}
+              </a>
+              {' · '}Instagram{' '}
+              <a
+                href={site.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-bone underline decoration-bronze/40 underline-offset-4 transition-colors hover:text-bronze-hot hover:decoration-bronze-hot"
+              >
+                @{site.instagram.handle}
+              </a>
+            </p>
+          </dd>
+        </div>
+      </dl>
+    </aside>
+
+    <div class="mt-14 space-y-16">
+      <slot />
+    </div>
+  </article>
+</Base>

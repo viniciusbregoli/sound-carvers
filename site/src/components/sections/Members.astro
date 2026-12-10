@@ -1,106 +1,105 @@
 ---
-// Amber duotone portraits (treatment from 21st.dev kedhareswer/duotone-team-roster) in a simple grid.
-// Photos come from src/assets/photos/members/<id>.jpg (lib/photos.ts); without one the card shows the
-// member's initial in the same duotone. An optional group shot (band/group.jpg) opens the section and any
-// other band shots form a strip under the cards.
+// Band diptych (studio + backstage) followed by the five member profiles with real portraits, bios, origins,
+// Top 5 influences and Instagram links. Photos render cleanly without captions or index numbers underneath.
+import { siInstagram } from 'simple-icons';
 import Photo from '@/components/Photo.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
-import { bandPhoto, memberPhoto } from '@/lib/photos';
+import { livePhotos } from '@/lib/live-photos';
+import { memberPhoto } from '@/lib/photos';
+import { brandIcon } from '@/lib/utils';
 
-interface BandPhoto {
-  id: string;
-  alt: string;
-  focus?: string;
-  caption?: string;
-}
 interface Props {
-  members: { id: string; name: string; role: string; bio: string; photo?: string; focus?: string; placeholder: boolean }[];
-  group?: BandPhoto;
-  gallery: BandPhoto[];
+  members: {
+    id: string;
+    name: string;
+    role: string;
+    origin: string;
+    instagram: string;
+    bio: string;
+    top5: string[];
+    photo?: string;
+    alt: string;
+    focus?: string;
+    placeholder: boolean;
+  }[];
 }
-const { members, group, gallery } = Astro.props;
-const cards = members.map((m) => ({ ...m, image: memberPhoto(m.id, m.photo) }));
-const groupImage = group && bandPhoto(group.id);
-const shots = gallery.flatMap((p) => {
-  const image = bandPhoto(p.id);
-  return image ? [{ ...p, image }] : [];
-});
-const anyPlaceholder = members.some((m) => m.placeholder);
+const { members } = Astro.props;
+const roster = members.map((m) => ({ ...m, image: memberPhoto(m.id, m.photo) }));
+const diptych = [livePhotos.estudio, livePhotos.bastidores];
 ---
 
-<section id="banda" class="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32" aria-labelledby="banda-title">
-  <SectionHeading
-    id="banda-title"
-    index="05"
-    label="A banda"
-    title="Quem toca"
-    lead="A banda tem cinco integrantes, e três deles cantam."
-  >
-    {anyPlaceholder && <p class="mt-4"><span class="placeholder-badge">fotos e bios em breve</span></p>}
-  </SectionHeading>
+<section id="banda" class="mx-auto max-w-[90rem] px-5 py-24 sm:px-10 sm:py-32" aria-labelledby="banda-title">
+  <SectionHeading id="banda-title" index="02" label="A banda" title="Quem toca" />
 
-  {
-    group && groupImage && (
-      <figure class="reveal mt-12">
-        <div class="relative aspect-[16/9] overflow-hidden rounded-lg border border-smoke/70 bg-coal sm:aspect-[21/9]">
-          <Photo src={groupImage} alt={group.alt} focus={group.focus} widths={[800, 1200, 1600, 2000, 2560]} sizes="(min-width: 1280px) 1216px, calc(100vw - 2.5rem)" />
-        </div>
-        {group.caption && <figcaption class="typewriter mt-3 text-sm text-dust">{group.caption}</figcaption>}
-      </figure>
-    )
-  }
-
-  <ul class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-5">
+  <div class="mt-14 grid gap-6 sm:grid-cols-2 sm:gap-8">
     {
-      cards.map((m, i) => (
-        <li class:list={['parallax', i % 2 ? '[--drift:-28px]' : '[--drift:18px]']}>
-          <figure class="reveal group">
-            <div class="relative aspect-[4/5] overflow-hidden rounded-lg border border-smoke/70 bg-amber-deep transition-[rotate,translate] duration-500 ease-[var(--ease-out-quint)] group-hover:-translate-y-1 group-hover:rotate-[1.2deg]">
-              {m.image ? (
-                <>
-                  <Photo
-                    src={m.image}
-                    alt={`${m.name}, ${m.role.toLowerCase()}`}
-                    focus={m.focus}
-                    widths={[320, 480, 640, 800]}
-                    sizes="(min-width: 1280px) 230px, (min-width: 1024px) 18vw, (min-width: 640px) 30vw, 45vw"
-                    class="grayscale contrast-125 transition-[filter] duration-500 group-hover:grayscale-0"
-                  />
-                  <div class="pointer-events-none absolute inset-0 bg-amber mix-blend-multiply transition-opacity duration-500 group-hover:opacity-0" />
-                </>
-              ) : (
-                <div class="absolute inset-0 bg-[radial-gradient(90%_70%_at_30%_20%,var(--color-amber-hot),var(--color-amber-deep)_60%,var(--color-coal))]">
-                  <span class="display absolute -right-2 -bottom-6 text-[10rem] leading-none text-ink/80 transition-[translate] duration-700 ease-[var(--ease-out-quint)] group-hover:-translate-y-4 sm:text-[12rem]" aria-hidden="true">
-                    {m.name[0]}
-                  </span>
-                </div>
-              )}
+      diptych.map((p, i) => (
+        <div class:list={['reveal', i === 1 && 'sm:mt-16']}>
+          <div class="relative aspect-[3/4] overflow-hidden border border-bronze/20 bg-graphite">
+            <Photo
+              src={p.src}
+              alt={p.alt}
+              focus={p.focus}
+              widths={[480, 720, 960, 1280]}
+              sizes="(min-width: 1440px) 700px, (min-width: 640px) 46vw, calc(100vw - 2.5rem)"
+              class="grade"
+            />
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <ul class="mt-20 border-t border-bronze/25">
+    {
+      roster.map((m) => (
+        <li class="reveal grid items-start gap-6 border-b border-bronze/25 py-10 md:grid-cols-[17rem_1fr] md:gap-10 lg:grid-cols-[19rem_1fr] lg:py-12">
+          {m.image && (
+            <div class="relative aspect-[10/9] w-full overflow-hidden border border-bronze/20 bg-graphite">
+              <Photo
+                src={m.image}
+                alt={m.alt}
+                focus={m.focus}
+                widths={[360, 560, 720, 960]}
+                sizes="(min-width: 1024px) 304px, (min-width: 768px) 272px, calc(100vw - 2.5rem)"
+                class="grade"
+              />
             </div>
-            <figcaption class="mt-4">
-              <p class="display text-2xl sm:text-3xl">{m.name}</p>
-              <p class="mt-1 text-sm text-amber">{m.role}</p>
-              {m.bio && <p class="mt-2 text-sm leading-relaxed text-dust">{m.bio}</p>}
-            </figcaption>
-          </figure>
+          )}
+
+          <div class="flex min-w-0 flex-col">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <h3 class="display text-4xl sm:text-5xl lg:text-6xl">{m.name}</h3>
+              <a
+                href={`https://instagram.com/${m.instagram}`}
+                target="_blank"
+                rel="noopener"
+                class="film-label inline-flex items-center gap-2 text-bone/85 transition-colors hover:text-bronze-hot"
+              >
+                <Fragment set:html={brandIcon(siInstagram.path, 'size-3.5 text-bronze')} />
+                @{m.instagram}
+              </a>
+            </div>
+
+            <p class="film-label mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span class="text-bronze">{m.role}</span>
+              <span aria-hidden="true">·</span>
+              <span>{m.origin}</span>
+            </p>
+
+            {m.bio && <p class="mt-5 max-w-2xl text-base leading-relaxed text-bone/85">{m.bio}</p>}
+
+            {m.top5.length > 0 && (
+              <div class="mt-6 flex flex-wrap items-center gap-2">
+                <span class="film-label mr-1 text-bronze">Top 5</span>
+                {m.top5.map((band) => (
+                  <span class="border border-bronze/25 bg-graphite px-2.5 py-1 text-xs text-bone/90">{band}</span>
+                ))}
+              </div>
+            )}
+          </div>
         </li>
       ))
     }
   </ul>
-
-  {
-    shots.length > 0 && (
-      <ul class="mt-16 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3" aria-label="Fotos da banda">
-        {shots.map((p) => (
-          <li class="reveal">
-            <figure>
-              <div class="aspect-[3/2] overflow-hidden rounded-lg border border-smoke/70 bg-coal">
-                <Photo src={p.image} alt={p.alt} focus={p.focus} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 400px, 45vw" class="transition-[scale] duration-700 ease-[var(--ease-out-quint)] hover:scale-105" />
-              </div>
-              {p.caption && <figcaption class="typewriter mt-2 text-xs text-dust">{p.caption}</figcaption>}
-            </figure>
-          </li>
-        ))}
-      </ul>
-    )
-  }
 </section>

@@ -1,10 +1,17 @@
 [
   {
-    "id": "acustico", "name": "Acústico", "lineup": "Duo ou trio", "duration": "2 a 3 horas, em sets de 45 min", "sound": "Levamos som para ambientes pequenos",
-    "idealFor": "Happy hour, bares menores, jantares e aniversários", "highlights": ["Violão, teclado e vozes", "Volume que deixa o pessoal conversar"], "order": 1, "placeholder": true
-  },
-  {
-    "id": "banda-completa", "name": "Banda completa", "lineup": "5 integrantes", "duration": "2 a 3 horas, em sets de 45 a 60 min", "sound": "Com ou sem som próprio, a combinar",
-    "idealFor": "Bares com palco, festas, eventos corporativos e confraternizações", "highlights": ["Guitarras, baixo, teclado, bateria e vozes", "Repertório mais pra cima, pra dançar"], "order": 2, "placeholder": true
+    "id": "banda-completa",
+    "name": "Banda completa",
+    "lineup": "Formação única",
+    "duration": "1 a 2 horas, em 1 ou 2 sets",
+    "sound": "Com ou sem som próprio, a combinar",
+    "idealFor": "Bares, festas particulares, eventos corporativos e confraternizações em Curitiba e Região Metropolitana.",
+    "highlights": [
+      "Rock nacional e internacional ao vivo, dos clássicos aos anos 2000",
+      "Dinâmica e volume ajustados ao espaço e ao perfil do evento",
+      "Pedidos de música sob consulta, combinados antes do show"
+    ],
+    "order": 1,
+    "placeholder": false
   }
 ]

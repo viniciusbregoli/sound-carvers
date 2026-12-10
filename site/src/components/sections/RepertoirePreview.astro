@@ -20,10 +20,10 @@ const featured = songs.filter((s) => s.featured).slice(0, 12);
 const nacional = songs.filter((s) => s.origin === 'nacional').length;
 ---
 
-<section id="repertorio" class="relative border-y border-smoke/60 bg-coal" aria-labelledby="repertorio-title">
-  <div class="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-    <div class="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
-      <div>
+<section id="repertorio" class="relative border-y border-bronze/20 bg-obsidian-2" aria-labelledby="repertorio-title">
+  <div class="mx-auto max-w-[90rem] px-5 py-24 sm:px-10 sm:py-32">
+    <div class="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+      <div class="lg:sticky lg:top-24 lg:self-start">
         <SectionHeading
           id="repertorio-title"
           index="02"
@@ -31,18 +31,18 @@ const nacional = songs.filter((s) => s.origin === 'nacional').length;
           title="O que a gente toca"
           lead="Rock nacional e gringo: Charlie Brown Jr., Los Hermanos, Roupa Nova, Cranberries, Pink Floyd e por aí vai. Dá pra pedir música, é só avisar antes."
         />
-        <dl class="reveal mt-10 grid max-w-md grid-cols-3 gap-px overflow-hidden rounded-md border border-smoke/70 bg-smoke/70">
-          <div class="bg-coal p-4">
-            <dt class="text-xs tracking-wide text-dust uppercase">Músicas</dt>
-            <dd class="display mt-1 text-4xl text-amber">{songs.length}</dd>
+        <dl class="reveal mt-10 grid max-w-md grid-cols-3 border-y border-bronze/25">
+          <div class="py-5 pr-4">
+            <dt class="film-label">Músicas</dt>
+            <dd class="display mt-2 text-5xl text-bronze">{songs.length}</dd>
           </div>
-          <div class="bg-coal p-4">
-            <dt class="text-xs tracking-wide text-dust uppercase">Nacionais</dt>
-            <dd class="display mt-1 text-4xl">{nacional}</dd>
+          <div class="border-l border-bronze/25 py-5 pl-4">
+            <dt class="film-label">Nacionais</dt>
+            <dd class="display mt-2 text-5xl">{nacional}</dd>
           </div>
-          <div class="bg-coal p-4">
-            <dt class="text-xs tracking-wide text-dust uppercase">Gringas</dt>
-            <dd class="display mt-1 text-4xl">{songs.length - nacional}</dd>
+          <div class="border-l border-bronze/25 py-5 pl-4">
+            <dt class="film-label">Gringas</dt>
+            <dd class="display mt-2 text-5xl">{songs.length - nacional}</dd>
           </div>
         </dl>
         <div class="reveal mt-8 flex flex-col gap-3 sm:flex-row">
@@ -54,38 +54,26 @@ const nacional = songs.filter((s) => s.origin === 'nacional').length;
         </div>
       </div>
 
-      <ul class="grid content-start gap-2 sm:grid-cols-2">
-        {
-          featured.map((s) => (
-            <li class="reveal">
-              <div class="group flex items-center gap-4 rounded-md border border-smoke/60 bg-ink/50 p-2.5 pr-4 transition-colors duration-300 hover:border-amber/50 hover:bg-ink">
-                <span class="relative size-14 flex-none">
-                  <span class="vinyl group-hover:translate-x-[45%] group-hover:rotate-[220deg]" aria-hidden="true" />
-                  {s.cover ? (
-                    <img
-                      src={`/covers/${s.cover}`}
-                      alt=""
-                      width="56"
-                      height="56"
-                      loading="lazy"
-                      decoding="async"
-                      class="relative size-14 rounded-sm object-cover shadow-[4px_0_12px_-4px_black] transition-[rotate,translate] duration-500 ease-[var(--ease-out-quint)] group-hover:-translate-x-1 group-hover:-rotate-6"
-                    />
-                  ) : (
-                    <span class="display relative grid size-14 place-items-center rounded-sm bg-ash text-2xl text-amber">{s.title[0]}</span>
-                  )}
-                </span>
-                <div class="min-w-0 transition-[translate] duration-500 ease-[var(--ease-out-quint)] group-hover:translate-x-5">
-                  <p class="truncate font-semibold">{s.title}</p>
-                  <p class="truncate text-sm text-dust">
-                    {s.artist} · {s.year}
-                  </p>
+      <div class="reveal border border-bronze/20 bg-graphite p-6 sm:p-10">
+        <div class="film-label flex justify-between gap-4 border-b border-bronze/25 pb-4">
+          <span>SoundCarvers · Ao vivo</span><span class="text-bronze">Lado A</span>
+        </div>
+        <ol class="mt-2 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-10">
+          {
+            featured.map((s, i) => (
+              <li class="group flex items-baseline gap-4 border-b border-bronze/15 py-3.5">
+                <span class="w-6 flex-none font-mono text-xs text-bronze tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate font-semibold transition-colors group-hover:text-bronze-hot">{s.title}</p>
+                  <p class="film-label mt-0.5 truncate">{s.artist}</p>
                 </div>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
+                <span class="film-label flex-none">{s.year}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="film-label mt-5 text-right">+ {songs.length - featured.length} faixas na lista completa</p>
+      </div>
     </div>
   </div>
 </section>

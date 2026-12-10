@@ -46,9 +46,13 @@ const members = defineCollection({
   schema: z.object({
     name: z.string().min(1),
     role: z.string().min(1),
+    origin: z.string().min(1),
+    instagram: z.string().min(1),
     bio: z.string().default(''),
+    top5: z.array(z.string().min(1)).default([]),
     /** File in src/assets/photos/members/. Defaults to the member id (vini → vini.jpg). */
     photo: z.string().optional(),
+    alt: z.string().min(1),
     focus,
     order: z.number().int(),
     placeholder,
@@ -109,23 +113,9 @@ const testimonials = defineCollection({
   }),
 });
 
-/**
- * Band shots in src/assets/photos/band/<id>.jpg. The id picks the spot:
- * "hero" is the print in the hero collage, "group" the banner above the members, anything else the gallery.
- */
-const bandPhotos = defineCollection({
-  loader: file('src/content/band-photos.json'),
-  schema: z.object({
-    alt: z.string().min(1),
-    focus,
-    caption: z.string().optional(),
-    order: z.number().int().default(0),
-  }),
-});
-
 const venues = defineCollection({
   loader: file('src/content/venues.json'),
   schema: z.object({ name: z.string(), neighbourhood: z.string().optional(), placeholder }),
 });
 
-export const collections = { songs, shows, members, packages, faq, reels, originals, testimonials, venues, bandPhotos };
+export const collections = { songs, shows, members, packages, faq, reels, originals, testimonials, venues };
