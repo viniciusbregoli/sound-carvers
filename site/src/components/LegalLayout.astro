@@ -1,0 +1,140 @@
+---
+import { ArrowLeft } from 'lucide-static';
+import Base from '@/layouts/Base.astro';
+import { icon } from '@/lib/utils';
+import { site } from '@/site';
+
+interface Props {
+  pageTitle: string;
+  description: string;
+  headingPt: string;
+  headingEn: string;
+  leadPt: string;
+  leadEn: string;
+  companionHref: '/termos' | '/privacidade';
+  companionLabel: string;
+}
+
+const { pageTitle, description, headingPt, headingEn, leadPt, leadEn, companionHref, companionLabel } = Astro.props;
+---
+
+<Base title={pageTitle} description={description} hideFab>
+  <article class="mx-auto max-w-3xl px-5 pt-28 pb-20 sm:px-8 sm:pt-32 sm:pb-24">
+    <a
+      href="/"
+      class="inline-flex items-center gap-2 text-sm text-dust transition-colors hover:text-amber"
+    >
+      <Fragment set:html={icon(ArrowLeft, 'size-4')} />
+      <span>Voltar ao início / Back to home</span>
+    </a>
+
+    <header class="mt-8 border-b border-smoke/60 pb-8">
+      <p class="eyebrow">Documentos legais · Legal</p>
+      <h1 class="display mt-4 text-4xl text-bone sm:text-5xl lg:text-6xl">
+        {headingPt}
+      </h1>
+      <p class="mt-2 text-lg font-medium text-dust sm:text-xl" lang="en">
+        {headingEn}
+      </p>
+      <p class="mt-4 text-sm leading-relaxed text-dust">
+        {leadPt}
+      </p>
+      <p class="mt-1.5 text-sm leading-relaxed text-dust/90" lang="en">
+        {leadEn}
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <nav aria-label="Idioma / Language" class="inline-flex flex-wrap items-center gap-2">
+          <a
+            href="#pt"
+            class="inline-flex min-h-10 items-center rounded-md border border-amber/50 bg-amber/10 px-4 text-sm font-semibold text-amber transition-colors hover:bg-amber hover:text-ink"
+          >
+            Português (BR)
+          </a>
+          <a
+            href="#en"
+            lang="en"
+            class="inline-flex min-h-10 items-center rounded-md border border-smoke bg-coal px-4 text-sm font-semibold text-bone transition-colors hover:border-amber hover:text-amber"
+          >
+            English
+          </a>
+        </nav>
+        <a
+          href={companionHref}
+          class="inline-flex min-h-10 items-center rounded-md px-3 text-sm text-dust underline decoration-smoke underline-offset-4 transition-colors hover:text-amber hover:decoration-amber"
+        >
+          {companionLabel}
+        </a>
+      </div>
+    </header>
+
+    <aside
+      aria-label="Identificação / Entity details"
+      class="mt-8 rounded-lg border border-smoke/70 bg-coal/90 p-5 text-sm sm:p-6"
+    >
+      <dl class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <dt class="text-xs font-semibold tracking-[0.14em] text-amber uppercase">Entidade / Entity</dt>
+          <dd class="mt-1 text-bone">{site.name} ({site.city}/{site.state}, Brasil / Brazil)</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold tracking-[0.14em] text-amber uppercase">Vigência / Effective Date</dt>
+          <dd class="mt-1 text-bone">10 de dezembro de 2026 · <span lang="en">December 10, 2026</span></dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold tracking-[0.14em] text-amber uppercase">Site &amp; Ferramenta / Website &amp; Tool</dt>
+          <dd class="mt-1 space-y-0.5 text-dust">
+            <p>
+              <a href={site.url} class="text-bone underline decoration-smoke underline-offset-4 transition-colors hover:text-amber">
+                soundcarvers.com.br
+              </a>
+            </p>
+            <p>
+              SoundCarvers Studio (<a
+                href={site.studioUrl}
+                class="text-bone underline decoration-smoke underline-offset-4 transition-colors hover:text-amber"
+              >studio.soundcarvers.com.br</a>)
+            </p>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold tracking-[0.14em] text-amber uppercase">Contato &amp; Redes / Contact &amp; Accounts</dt>
+          <dd class="mt-1 space-y-0.5 text-dust">
+            <p>
+              <a
+                href={`mailto:${site.email}`}
+                class="text-bone underline decoration-smoke underline-offset-4 transition-colors hover:text-amber"
+              >
+                {site.email}
+              </a>
+            </p>
+            <p>
+              TikTok{' '}
+              <a
+                href={site.tiktok.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-bone underline decoration-smoke underline-offset-4 transition-colors hover:text-amber"
+              >
+                @{site.tiktok.handle}
+              </a>
+              {' · '}Instagram{' '}
+              <a
+                href={site.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-bone underline decoration-smoke underline-offset-4 transition-colors hover:text-amber"
+              >
+                @{site.instagram.handle}
+              </a>
+            </p>
+          </dd>
+        </div>
+      </dl>
+    </aside>
+
+    <div class="mt-12 space-y-16">
+      <slot />
+    </div>
+  </article>
+</Base>

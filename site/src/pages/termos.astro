@@ -1,0 +1,319 @@
+---
+import LegalLayout from '@/components/LegalLayout.astro';
+import { site } from '@/site';
+---
+
+<LegalLayout
+  pageTitle="Termos de Uso / Terms of Use"
+  description="Termos de Uso (PT-BR) e Terms of Use (EN) do site oficial da banda SoundCarvers (soundcarvers.com.br) e da ferramenta interna SoundCarvers Studio (studio.soundcarvers.com.br)."
+  headingPt="Termos de Uso"
+  headingEn="Terms of Use"
+  leadPt="Condições de uso do site oficial da banda SoundCarvers e da ferramenta administrativa interna SoundCarvers Studio."
+  leadEn="Terms governing the official SoundCarvers website and the internal publishing tool SoundCarvers Studio."
+  companionHref="/privacidade"
+  companionLabel="Política de Privacidade / Privacy Policy"
+>
+  <section id="pt" lang="pt-BR" aria-labelledby="pt-heading" class="scroll-mt-6 space-y-8">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-smoke/60 pb-4">
+      <h2 id="pt-heading" class="display text-3xl text-bone sm:text-4xl">Versão em Português (Brasil)</h2>
+      <span class="text-xs text-dust">Vigência: 10 de dezembro de 2026</span>
+    </div>
+
+    <div class="space-y-8 text-base leading-relaxed text-dust">
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">1. Identificação e Escopo</h3>
+        <p>
+          Estes Termos de Uso regulam o acesso e a utilização de dois ambientes operados pela banda
+          <strong class="font-semibold text-bone">SoundCarvers</strong>, com sede em Curitiba/PR, Brasil, titular do site
+          oficial{' '}
+          <a href={site.url} class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            {site.url}
+          </a>{' '}
+          e das contas oficiais nas redes sociais TikTok (
+          <a
+            href={site.tiktok.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            @{site.tiktok.handle}
+          </a>
+          ) e Instagram (
+          <a
+            href={site.instagram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            @{site.instagram.handle}
+          </a>
+          ):
+        </p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>
+            <strong class="font-semibold text-bone">Site público ({site.url}):</strong> página informativa destinada a
+            divulgar o trabalho da banda, repertório, agenda de shows, materiais audiovisuais e canais de contato para
+            contratação de apresentações.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">SoundCarvers Studio ({site.studioUrl}):</strong> ferramenta interna
+            e privada de publicação operada exclusivamente por integrantes e administradores autorizados da SoundCarvers
+            para gerenciar, agendar e publicar vídeos e fotos nas contas oficiais da própria banda. O SoundCarvers Studio
+            <strong class="font-semibold text-bone">não</strong> oferece criação de contas públicas, cadastro de
+            terceiros nem integração para usuários externos.
+          </li>
+        </ul>
+        <p>
+          Ao acessar ou utilizar o site público, você declara que leu e concorda com estes Termos de Uso e com a nossa{' '}
+          <a href="/privacidade" class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            Política de Privacidade
+          </a>
+          .
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">2. Uso Permitido e Restrições</h3>
+        <p>O site público pode ser consultado livremente para fins informativos e de contato profissional com a banda. Não é permitido:</p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>Tentar obter acesso não autorizado ao SoundCarvers Studio ({site.studioUrl}), a credenciais administrativas ou a qualquer infraestrutura técnica associada;</li>
+          <li>Utilizar o site para fins ilícitos, abusivos, automatizados de forma nociva ou que comprometam a disponibilidade e a segurança dos serviços;</li>
+          <li>Apresentar-se falsamente como representante ou integrante da SoundCarvers.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">3. Propriedade Intelectual</h3>
+        <p>
+          Todo o conteúdo original publicado em {site.url} e gerenciado pelo SoundCarvers Studio — incluindo o nome
+          <strong class="font-semibold text-bone">SoundCarvers</strong>, logotipo, identidade visual, textos, fotografias,
+          gravações audiovisuais, arranjos e músicas autorais — é de propriedade da banda SoundCarvers ou utilizado sob
+          autorização de seus respectivos titulares, sendo protegido pela legislação brasileira e tratados internacionais de
+          direitos autorais e propriedade intelectual.
+        </p>
+        <p>
+          É proibida a reprodução, distribuição, modificação ou exploração comercial de marcas, fotos, vídeos ou materiais
+          da SoundCarvers sem autorização prévia e por escrito. Nomes de artistas e títulos de músicas de terceiros
+          citados no repertório de covers pertencem exclusivamente aos seus respectivos detentores de direitos.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">4. Conformidade com Plataformas de Terceiros</h3>
+        <p>
+          Ao gerenciar, agendar e publicar vídeos e fotos por meio do SoundCarvers Studio utilizando APIs oficiais, a
+          SoundCarvers compromete-se a cumprir integralmente as regras aplicáveis das plataformas conectadas, incluindo:
+        </p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>Os <strong class="font-semibold text-bone">Termos de Serviço do TikTok</strong> (TikTok Terms of Service), as <strong class="font-semibold text-bone">Diretrizes da Comunidade do TikTok</strong> (TikTok Community Guidelines) e os termos para desenvolvedores do TikTok;</li>
+          <li>Os <strong class="font-semibold text-bone">Termos de Uso e Padrões da Comunidade da Meta / Instagram</strong> e respectivas políticas de plataforma;</li>
+          <li>As normas aplicáveis ao conteúdo publicado, direitos autorais e integridade de contas oficiais.</li>
+        </ul>
+        <p>
+          Links externos exibidos em {site.url} (como WhatsApp, Instagram e TikTok) direcionam para serviços de terceiros,
+          cujo funcionamento e termos são de responsabilidade exclusiva das respectivas plataformas.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">5. Isenção de Garantias e Limitação de Responsabilidade</h3>
+        <p>
+          O site {site.url} é disponibilizado no estado em que se encontra (&ldquo;como está&rdquo;), com caráter
+          informativo. Datas de apresentações, formatos de show, repertório e disponibilidade podem ser alterados sem
+          aviso prévio; qualquer contratação depende de confirmação expressa com a banda.
+        </p>
+        <p>
+          Na extensão máxima permitida pela legislação brasileira, a SoundCarvers não se responsabiliza por interrupções
+          temporárias de acesso, indisponibilidade de APIs ou serviços de terceiros, nem por danos indiretos decorrentes
+          do uso ou da impossibilidade de uso do site.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">6. Alterações destes Termos</h3>
+        <p>
+          Estes Termos de Uso podem ser atualizados periodicamente para refletir mudanças operacionais, técnicas ou
+          legais. A versão vigente estará sempre disponível em{' '}
+          <a href="/termos" class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            https://soundcarvers.com.br/termos
+          </a>{' '}
+          com a data de vigência atualizada. O uso continuado após a publicação das alterações implica ciência dos novos
+          termos.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">7. Legislação Aplicável e Contato</h3>
+        <p>
+          Estes Termos são regidos pelas leis da República Federativa do Brasil, ficando eleito o foro da comarca de
+          Curitiba/PR para dirimir eventuais controvérsias, ressalvados os direitos previstos em lei.
+        </p>
+        <p>
+          Dúvidas sobre estes Termos de Uso ou sobre o SoundCarvers Studio podem ser enviadas para{' '}
+          <a
+            href={`mailto:${site.email}`}
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            {site.email}
+          </a>
+          .
+        </p>
+        <p class="text-sm text-dust/90">
+          <strong class="font-semibold text-bone">Data de vigência:</strong> 10 de dezembro de 2026.
+        </p>
+      </section>
+    </div>
+  </section>
+
+  <hr class="border-smoke/60" />
+
+  <section id="en" lang="en" aria-labelledby="en-heading" class="scroll-mt-6 space-y-8">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-smoke/60 pb-4">
+      <h2 id="en-heading" class="display text-3xl text-bone sm:text-4xl">English Version</h2>
+      <span class="text-xs text-dust">Effective Date: December 10, 2026</span>
+    </div>
+
+    <div class="space-y-8 text-base leading-relaxed text-dust">
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">1. Entity Identification and Scope</h3>
+        <p>
+          These Terms of Use govern access to and use of the web properties operated by the band{' '}
+          <strong class="font-semibold text-bone">SoundCarvers</strong>, based in Curitiba/PR, Brazil, operator of the
+          official website{' '}
+          <a href={site.url} class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            {site.url}
+          </a>{' '}
+          and the official social media accounts on TikTok (
+          <a
+            href={site.tiktok.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            @{site.tiktok.handle}
+          </a>
+          ) and Instagram (
+          <a
+            href={site.instagram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            @{site.instagram.handle}
+          </a>
+          ):
+        </p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>
+            <strong class="font-semibold text-bone">Public Website ({site.url}):</strong> an informational website
+            presenting the band, repertoire, show schedule, media highlights, and booking contact channels.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">SoundCarvers Studio ({site.studioUrl}):</strong> a strictly internal
+            publishing tool operated exclusively by authorized SoundCarvers band members and administrators to manage,
+            schedule, and publish videos and photos to the band&rsquo;s own official social media accounts. SoundCarvers
+            Studio does <strong class="font-semibold text-bone">not</strong> provide public user accounts, self-service
+            sign-ups, or third-party external onboarding.
+          </li>
+        </ul>
+        <p>
+          By accessing or using the public website, you agree to these Terms of Use and acknowledge our{' '}
+          <a href="/privacidade#en" class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            Privacy Policy
+          </a>
+          .
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">2. Permitted Use and Restrictions</h3>
+        <p>Visitors may browse the public website for informational purposes and show booking inquiries. You agree not to:</p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>Attempt unauthorized access to SoundCarvers Studio ({site.studioUrl}), administrative credentials, or any related infrastructure;</li>
+          <li>Use the website for unlawful, abusive, or disruptive automated activities that impair service security or availability;</li>
+          <li>Impersonate SoundCarvers or misrepresent affiliation with the band.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">3. Intellectual Property</h3>
+        <p>
+          All original content published on {site.url} and managed through SoundCarvers Studio — including the{' '}
+          <strong class="font-semibold text-bone">SoundCarvers</strong> name, shield logo, visual identity, copy,
+          photographs, videos, promotional media, and original musical works — is owned by SoundCarvers or used with
+          permission from the respective rights holders and protected under applicable intellectual property laws.
+        </p>
+        <p>
+          You may not reproduce, redistribute, modify, or commercially exploit SoundCarvers branding, photos, or media
+          without prior written consent. Third-party song titles and artist names listed in the band&rsquo;s cover
+          repertoire remain the property of their respective owners.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">4. Compliance with Third-Party Platform Rules</h3>
+        <p>
+          When publishing videos and photos via official APIs through SoundCarvers Studio, SoundCarvers complies with all
+          applicable third-party platform rules and policies, including:
+        </p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>The <strong class="font-semibold text-bone">TikTok Terms of Service</strong>, <strong class="font-semibold text-bone">TikTok Community Guidelines</strong>, and TikTok Developer Terms;</li>
+          <li>The <strong class="font-semibold text-bone">Meta / Instagram Terms of Use</strong>, Community Standards, and Platform Terms;</li>
+          <li>Applicable content ownership, copyright, and authentic account requirements.</li>
+        </ul>
+        <p>
+          External links on {site.url} (such as WhatsApp, Instagram, and TikTok) lead to third-party services governed
+          solely by those platforms&rsquo; own terms and privacy policies.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">5. Disclaimer and Limitation of Liability</h3>
+        <p>
+          The public website {site.url} is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis for
+          informational purposes. Show dates, repertoire, and performance formats may change without notice; event
+          bookings are only confirmed upon direct agreement with the band.
+        </p>
+        <p>
+          To the fullest extent permitted by applicable law, SoundCarvers disclaims all implied warranties and shall not
+          be liable for temporary downtime, third-party platform or API outages, or indirect or consequential damages
+          arising from the use of, or inability to use, the website.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">6. Updates to These Terms</h3>
+        <p>
+          SoundCarvers may update these Terms of Use from time to time to reflect operational, technical, or legal
+          changes. The current version is always published at{' '}
+          <a href="/termos" class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            https://soundcarvers.com.br/termos
+          </a>{' '}
+          with its effective date. Continued use of the website after updates are posted constitutes acceptance of the
+          revised Terms.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">7. Governing Law and Contact</h3>
+        <p>
+          These Terms of Use are governed by the laws of the Federative Republic of Brazil, with venue in Curitiba/PR,
+          Brazil, without prejudice to mandatory statutory rights.
+        </p>
+        <p>
+          For questions regarding these Terms of Use or SoundCarvers Studio, please contact us at{' '}
+          <a
+            href={`mailto:${site.email}`}
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            {site.email}
+          </a>
+          .
+        </p>
+        <p class="text-sm text-dust/90">
+          <strong class="font-semibold text-bone">Effective Date:</strong> December 10, 2026.
+        </p>
+      </section>
+    </div>
+  </section>
+</LegalLayout>

@@ -10,11 +10,14 @@ interface Props {
   description?: string;
   /** Pages like /links render without the site chrome. */
   bare?: boolean;
+  /** Suppress the floating WhatsApp CTA on reading-focused pages (e.g. legal docs). */
+  hideFab?: boolean;
 }
 
-const { title, description = site.description, bare = false } = Astro.props;
+const { title, description = site.description, bare = false, hideFab = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+const cleanPath = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '') || '/';
+const canonical = new URL(cleanPath, site.url).href;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -26,7 +29,7 @@ const jsonLd = {
   email: site.email,
   telephone: `+${site.whatsapp.number}`,
   location: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: site.state, addressCountry: 'BR' } },
-  sameAs: [site.instagram.url],
+  sameAs: [site.instagram.url, site.tiktok.url],
 };
 ---
 
@@ -62,7 +65,7 @@ const jsonLd = {
       !bare && (
         <>
           <Footer />
-          <WhatsAppFab />
+          {!hideFab && <WhatsAppFab />}
         </>
       )
     }

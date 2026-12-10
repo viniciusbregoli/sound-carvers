@@ -1,0 +1,424 @@
+---
+import LegalLayout from '@/components/LegalLayout.astro';
+import { site } from '@/site';
+---
+
+<LegalLayout
+  pageTitle="Política de Privacidade / Privacy Policy"
+  description="Política de Privacidade (PT-BR) e Privacy Policy (EN) do site oficial da banda SoundCarvers (soundcarvers.com.br) e da ferramenta interna SoundCarvers Studio (studio.soundcarvers.com.br)."
+  headingPt="Política de Privacidade"
+  headingEn="Privacy Policy"
+  leadPt="Como a SoundCarvers trata informações no site público soundcarvers.com.br e na ferramenta interna de publicação SoundCarvers Studio."
+  leadEn="How SoundCarvers handles data on the public website soundcarvers.com.br and the internal publishing tool SoundCarvers Studio."
+  companionHref="/termos"
+  companionLabel="Termos de Uso / Terms of Use"
+>
+  <section id="pt" lang="pt-BR" aria-labelledby="pt-heading" class="scroll-mt-6 space-y-8">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-smoke/60 pb-4">
+      <h2 id="pt-heading" class="display text-3xl text-bone sm:text-4xl">Versão em Português (Brasil)</h2>
+      <span class="text-xs text-dust">Vigência: 10 de dezembro de 2026</span>
+    </div>
+
+    <div class="space-y-8 text-base leading-relaxed text-dust">
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">1. Identificação do Controlador e Escopo</h3>
+        <p>
+          Esta Política de Privacidade descreve como a banda <strong class="font-semibold text-bone">SoundCarvers</strong>{' '}
+          (Curitiba/PR, Brasil; site oficial{' '}
+          <a href={site.url} class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            {site.url}
+          </a>
+          ; contato{' '}
+          <a
+            href={`mailto:${site.email}`}
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            {site.email}
+          </a>
+          ; contas oficiais TikTok{' '}
+          <a
+            href={site.tiktok.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            @{site.tiktok.handle}
+          </a>{' '}
+          e Instagram{' '}
+          <a
+            href={site.instagram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            @{site.instagram.handle}
+          </a>
+          ) trata dados no site público e na ferramenta interna{' '}
+          <strong class="font-semibold text-bone">SoundCarvers Studio</strong> ({site.studioUrl}), operada exclusivamente
+          por integrantes e administradores autorizados da banda para gerenciar, agendar e publicar vídeos e fotos nas
+          contas oficiais da SoundCarvers.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">2. Dados no Site Público ({site.url})</h3>
+        <p>
+          O site {site.url} é uma página estática e informativa, projetada com coleta mínima de dados:
+        </p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>
+            <strong class="font-semibold text-bone">Sem cookies de rastreamento nem anúncios:</strong> o site não utiliza
+            cookies de marketing, pixels de publicidade, scripts de analytics de terceiros nem ferramentas de perfilamento.
+            As fontes tipográficas são hospedadas no próprio servidor.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Formulário de orçamento e links de contato:</strong> o formulário de
+            contratação funciona integralmente no navegador do visitante, sem banco de dados ou backend no site. Ao clicar
+            para enviar, o navegador apenas monta a mensagem para abrir o WhatsApp, abrir o cliente de e-mail
+            (<code class="text-bone">mailto:{site.email}</code>) ou copiar o texto para a área de transferência. Dados
+            enviados voluntariamente pelo visitante via WhatsApp ou e-mail são usados exclusivamente para responder ao
+            pedido de orçamento ou contato profissional.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Logs técnicos de servidor:</strong> registros técnicos padrão de
+            acesso HTTP (como endereço IP, data/hora, caminho acessado e user-agent do navegador) podem ser processados
+            temporariamente pela infraestrutura de hospedagem estritamente para segurança, prevenção a abusos e
+            diagnóstico operacional.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Links externos:</strong> ao clicar em links para WhatsApp, Instagram
+            ou TikTok, o visitante é direcionado a serviços externos regidos pelas políticas de privacidade dessas
+            plataformas.
+          </li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">3. Dados no SoundCarvers Studio ({site.studioUrl})</h3>
+        <p>
+          O <strong class="font-semibold text-bone">SoundCarvers Studio</strong> é uma ferramenta administrativa estritamente
+          interna da banda. <strong class="font-semibold text-bone">Não existem contas públicas nem coleta de dados de usuários finais de terceiros.</strong>
+        </p>
+        <p>A ferramenta processa exclusivamente:</p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>
+            <strong class="font-semibold text-bone">Credenciais e tokens OAuth:</strong> tokens de acesso (e tokens de
+            atualização, quando emitidos) autorizados pelas próprias contas oficiais da SoundCarvers por meio das APIs
+            oficiais do <strong class="font-semibold text-bone">TikTok (TikTok API)</strong> e da{' '}
+            <strong class="font-semibold text-bone">Meta / Instagram (Instagram API)</strong>;
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Metadados básicos de perfil e publicação:</strong> identificador da
+            conta oficial, nome de exibição/@handle, arquivos de vídeo e foto enviados pelos administradores da banda,
+            legendas, agendamentos e status de publicação retornados pelas APIs oficiais.
+          </li>
+        </ul>
+        <p>
+          Esses dados são utilizados <strong class="font-semibold text-bone">unicamente</strong> para fazer upload,
+          agendar e publicar vídeos e fotos nas contas oficiais da SoundCarvers e consultar o perfil básico e o status
+          das publicações. O SoundCarvers Studio não coleta, armazena nem analisa dados pessoais de seguidores,
+          espectadores, comentários ou outros terceiros.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">4. Não Venda e Compartilhamento de Dados</h3>
+        <p>
+          A SoundCarvers <strong class="font-semibold text-bone">nunca vende, aluga ou comercializa</strong> dados
+          pessoais ou dados obtidos via APIs, nem os compartilha com terceiros não autorizados.
+        </p>
+        <p>
+          As mídias e solicitações de publicação do SoundCarvers Studio são transmitidas exclusivamente às APIs oficiais
+          das plataformas conectadas (TikTok e Meta/Instagram) na medida estritamente necessária para executar as
+          publicações autorizadas, além do trânsito técnico indispensável pela infraestrutura de hospedagem.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">5. Retenção e Segurança dos Dados</h3>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>
+            <strong class="font-semibold text-bone">Retenção:</strong> tokens OAuth e metadados operacionais de publicação
+            no SoundCarvers Studio são mantidos apenas enquanto a integração com a conta oficial da banda permanecer ativa
+            ou até que o acesso seja revogado ou a exclusão seja solicitada. Mensagens enviadas por e-mail ou WhatsApp
+            são mantidas apenas pelo período necessário para atendimento e cumprimento de obrigações legais.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Segurança:</strong> o tráfego é protegido por criptografia HTTPS/TLS,
+            e o acesso ao SoundCarvers Studio é restrito por autenticação administrativa com senha, limitado a integrantes
+            e administradores autorizados da SoundCarvers.
+          </li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">6. Revogação de Acesso, Exclusão de Dados e Direitos (LGPD)</h3>
+        <p>
+          Em conformidade com a Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018) e com os requisitos
+          das plataformas conectadas, você pode exercer controle total sobre o acesso e os dados armazenados:
+        </p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>
+            <strong class="font-semibold text-bone">Revogar acesso do aplicativo:</strong> o acesso do SoundCarvers Studio
+            pode ser revogado a qualquer momento diretamente nas configurações de aplicativos conectados da conta no
+            <strong class="font-semibold text-bone">TikTok</strong> (Configurações e privacidade &rarr; Segurança e
+            permissões &rarr; Permissões de aplicativos e serviços) ou nas configurações de aplicativos conectados do{' '}
+            <strong class="font-semibold text-bone">Instagram / Meta</strong>.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Solicitar exclusão imediata de tokens e dados:</strong> envie um
+            e-mail para{' '}
+            <a
+              href={`mailto:${site.email}?subject=Solicita%C3%A7%C3%A3o%20de%20Exclus%C3%A3o%20de%20Dados`}
+              class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+            >
+              {site.email}
+            </a>{' '}
+            solicitando a remoção de tokens OAuth, metadados de publicação ou quaisquer dados de contato. Os tokens e
+            registros aplicáveis são excluídos prontamente e a remoção é confirmada por e-mail.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Direitos do titular (LGPD):</strong> titulares podem solicitar
+            confirmação de tratamento, acesso, correção, anonimização, bloqueio, eliminação, portabilidade ou revogação
+            de consentimento pelo mesmo e-mail de contato ({site.email}).
+          </li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">7. Atualizações e Contato</h3>
+        <p>
+          Esta Política de Privacidade pode ser atualizada sempre que necessário. A versão mais recente estará sempre
+          publicada em{' '}
+          <a href="/privacidade" class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            https://soundcarvers.com.br/privacidade
+          </a>
+          . Consulte também nossos{' '}
+          <a href="/termos" class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            Termos de Uso
+          </a>
+          .
+        </p>
+        <p>
+          Para dúvidas, solicitações de privacidade ou pedidos de exclusão de dados, entre em contato pelo e-mail{' '}
+          <a
+            href={`mailto:${site.email}`}
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            {site.email}
+          </a>
+          .
+        </p>
+        <p class="text-sm text-dust/90">
+          <strong class="font-semibold text-bone">Data de vigência:</strong> 10 de dezembro de 2026.
+        </p>
+      </section>
+    </div>
+  </section>
+
+  <hr class="border-smoke/60" />
+
+  <section id="en" lang="en" aria-labelledby="en-heading" class="scroll-mt-6 space-y-8">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-smoke/60 pb-4">
+      <h2 id="en-heading" class="display text-3xl text-bone sm:text-4xl">English Version</h2>
+      <span class="text-xs text-dust">Effective Date: December 10, 2026</span>
+    </div>
+
+    <div class="space-y-8 text-base leading-relaxed text-dust">
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">1. Controller Identification and Scope</h3>
+        <p>
+          This Privacy Policy explains how the band <strong class="font-semibold text-bone">SoundCarvers</strong>{' '}
+          (Curitiba/PR, Brazil; official website{' '}
+          <a href={site.url} class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            {site.url}
+          </a>
+          ; contact{' '}
+          <a
+            href={`mailto:${site.email}`}
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            {site.email}
+          </a>
+          ; official social media accounts TikTok{' '}
+          <a
+            href={site.tiktok.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            @{site.tiktok.handle}
+          </a>{' '}
+          and Instagram{' '}
+          <a
+            href={site.instagram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            @{site.instagram.handle}
+          </a>
+          ) processes information on its public website and in its internal publishing tool{' '}
+          <strong class="font-semibold text-bone">SoundCarvers Studio</strong> ({site.studioUrl}), operated exclusively
+          by authorized SoundCarvers band members and administrators to manage, schedule, and publish videos and photos
+          to the band&rsquo;s own official social media accounts.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">2. Data Processed on the Public Website ({site.url})</h3>
+        <p>
+          {site.url} is a static informational website built with privacy by default:
+        </p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>
+            <strong class="font-semibold text-bone">No tracking cookies or advertising trackers:</strong> the site does
+            not set advertising or tracking cookies, does not run third-party analytics scripts or marketing pixels, and
+            serves self-hosted web fonts.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Booking form and contact links:</strong> the booking inquiry form
+            runs entirely client-side in your browser with no server backend or database on {site.url}. When you submit
+            it, your browser formats a message to open WhatsApp, open your email app (<code class="text-bone">mailto:{site.email}</code>),
+            or copy the text to your clipboard. Any details you choose to send via WhatsApp or email are used solely to
+            respond to your booking inquiry.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Standard server access logs:</strong> hosting and reverse-proxy
+            infrastructure may temporarily process standard HTTP access logs (such as IP address, timestamp, requested
+            URL, and browser user-agent) strictly for security, abuse prevention, and operational reliability.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">External links:</strong> following links to WhatsApp, Instagram, or
+            TikTok takes you to third-party platforms governed by their own privacy policies.
+          </li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">3. Data Processed by SoundCarvers Studio ({site.studioUrl})</h3>
+        <p>
+          <strong class="font-semibold text-bone">SoundCarvers Studio</strong> is a strictly internal band administration
+          tool. <strong class="font-semibold text-bone">No third-party end-user accounts or personal data are collected.</strong>
+        </p>
+        <p>The tool processes strictly:</p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>
+            <strong class="font-semibold text-bone">OAuth credentials and access tokens:</strong> access tokens (and
+            refresh tokens, where issued) authorized by SoundCarvers&rsquo; own official accounts via official APIs (the{' '}
+            <strong class="font-semibold text-bone">TikTok API</strong> and the{' '}
+            <strong class="font-semibold text-bone">Meta / Instagram API</strong>);
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Basic profile and publishing metadata:</strong> official account
+            identifiers, handle/display name, videos and photos uploaded by authorized band administrators, captions,
+            schedule timestamps, and publishing status returned by the official APIs.
+          </li>
+        </ul>
+        <p>
+          This information is used <strong class="font-semibold text-bone">solely</strong> to upload, schedule, and
+          publish videos and photos to SoundCarvers&rsquo; own official accounts and retrieve basic profile and
+          publishing status. SoundCarvers Studio does not collect, store, or profile followers, viewers, commenters, or
+          any third-party end users.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">4. No Sale or Unauthorized Sharing of Data</h3>
+        <p>
+          SoundCarvers <strong class="font-semibold text-bone">never sells, rents, or trades</strong> personal data or
+          platform API data, and never shares it with unauthorized third parties.
+        </p>
+        <p>
+          Media and publishing requests from SoundCarvers Studio are transmitted solely to the official platform APIs
+          (TikTok and Meta/Instagram) as strictly required to perform authorized publishing operations, alongside basic
+          hosting infrastructure required to operate the service.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">5. Data Retention and Security</h3>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>
+            <strong class="font-semibold text-bone">Retention:</strong> OAuth tokens and operational publishing metadata
+            in SoundCarvers Studio are retained only while the integration with SoundCarvers&rsquo; official account
+            remains active, or until access is revoked or deletion is requested. Emails or WhatsApp messages sent for
+            booking inquiries are retained only as long as necessary to handle the request and meet legal obligations.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Security:</strong> all connections are encrypted in transit via
+            HTTPS/TLS, and SoundCarvers Studio is protected by password-authenticated administrative access restricted
+            exclusively to authorized SoundCarvers band members and administrators.
+          </li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">6. Revoking Access, Data Deletion, and LGPD Rights</h3>
+        <p>
+          In compliance with Brazil&rsquo;s General Data Protection Law (LGPD — Law No. 13,709/2018) and official
+          platform policies, you may revoke permissions or request deletion at any time:
+        </p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>
+            <strong class="font-semibold text-bone">Revoking app access:</strong> authorized account holders can revoke
+            SoundCarvers Studio&rsquo;s permissions at any time via <strong class="font-semibold text-bone">TikTok</strong>{' '}
+            settings (Settings and privacy &rarr; Security and permissions &rarr; Apps and services permissions) or{' '}
+            <strong class="font-semibold text-bone">Instagram / Meta</strong> connected apps settings.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">Requesting immediate deletion:</strong> email{' '}
+            <a
+              href={`mailto:${site.email}?subject=Data%20Deletion%20Request`}
+              class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+            >
+              {site.email}
+            </a>{' '}
+            at any time to request immediate deletion of stored OAuth tokens, publishing metadata, or any contact
+            information. Valid requests are processed promptly and confirmed by email.
+          </li>
+          <li>
+            <strong class="font-semibold text-bone">LGPD data subject rights:</strong> under Brazilian law (LGPD), data
+            subjects may request confirmation of processing, access, correction, anonymization, blocking, deletion, data
+            portability, or withdrawal of consent by contacting{' '}
+            <a
+              href={`mailto:${site.email}`}
+              class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+            >
+              {site.email}
+            </a>
+            .
+          </li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="text-lg font-semibold text-bone">7. Updates and Contact</h3>
+        <p>
+          SoundCarvers may update this Privacy Policy as needed. The current version is always available at{' '}
+          <a href="/privacidade" class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            https://soundcarvers.com.br/privacidade
+          </a>
+          . Please also review our{' '}
+          <a href="/termos#en" class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber">
+            Terms of Use
+          </a>
+          .
+        </p>
+        <p>
+          For privacy questions, LGPD requests, or token/data deletion requests, contact{' '}
+          <a
+            href={`mailto:${site.email}`}
+            class="text-amber underline decoration-amber/40 underline-offset-4 hover:decoration-amber"
+          >
+            {site.email}
+          </a>
+          .
+        </p>
+        <p class="text-sm text-dust/90">
+          <strong class="font-semibold text-bone">Effective Date:</strong> December 10, 2026.
+        </p>
+      </section>
+    </div>
+  </section>
+</LegalLayout>
