@@ -8,6 +8,7 @@ export const site = {
   city: 'Curitiba',
   state: 'PR',
   email: 'banda@soundcarvers.com.br',
+  studioUrl: 'https://studio.soundcarvers.com.br',
   instagram: { handle: 'soundcarvers', url: 'https://instagram.com/soundcarvers' },
   tiktok: { handle: 'soundcarvers', url: 'https://www.tiktok.com/@soundcarvers' },
   whatsapp: { number: '5541936183832', display: '(41) 93618-3832' },

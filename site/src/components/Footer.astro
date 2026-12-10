@@ -64,8 +64,16 @@ const links = [
     SoundCarvers
   </p>
 
-  <div class="film-label mx-auto mt-6 flex max-w-[90rem] flex-col gap-1 px-5 sm:flex-row sm:justify-between sm:px-10">
+  <div class="film-label mx-auto mt-6 flex max-w-[90rem] flex-col gap-2 px-5 sm:flex-row sm:items-center sm:justify-between sm:px-10">
     <p>© {year} SoundCarvers · {site.city}/{site.state}</p>
-    <p>Orçamento: {site.whatsapp.display}</p>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <nav aria-label="Documentos legais" class="flex items-center gap-2.5">
+        <a class="transition-colors hover:text-bronze-hot" href="/termos">Termos</a>
+        <span aria-hidden="true" class="text-bronze-deep">·</span>
+        <a class="transition-colors hover:text-bronze-hot" href="/privacidade">Privacidade</a>
+      </nav>
+      <span aria-hidden="true" class="hidden text-bronze-deep sm:inline">·</span>
+      <p>Orçamento: {site.whatsapp.display}</p>
+    </div>
   </div>
 </footer>
