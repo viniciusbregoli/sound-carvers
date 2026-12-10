@@ -26,7 +26,7 @@ const testimonials = flat(await getCollection('testimonials')).sort(byOrder);
 const { upcoming } = await loadShows();
 const heroShows = upcoming.filter((s) => !s.private).slice(0, 2);
 const marqueeSongs = songs.filter((s) => s.featured).map((s) => ({ title: s.title, sub: s.artist }));
-const marqueeWords = ['Rock nacional', 'Rock gringo', 'Banda completa', '5 integrantes', 'Bar', 'Festa', 'Evento de empresa', 'Curitiba e região'].map(
+const marqueeWords = ['Rock nacional', 'Rock gringo', 'Ao vivo', 'Bar', 'Festa', 'Evento de empresa', 'Curitiba e região'].map(
   (title) => ({ title }),
 );
 ---
