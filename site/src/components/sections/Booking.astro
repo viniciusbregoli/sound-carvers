@@ -1,6 +1,6 @@
 ---
 import { Mail } from 'lucide-static';
-import { siWhatsapp } from 'simple-icons';
+import { siInstagram, siTiktok, siWhatsapp } from 'simple-icons';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Photo from '@/components/Photo.astro';
 import BookingForm from '@/components/BookingForm';
@@ -10,10 +10,10 @@ import { site, whatsappUrl, defaultWhatsappText, mailtoUrl } from '@/site';
 
 const backdrop = livePhotos.trio;
 const facts = [
-  'Show de 2 a 3 horas, dividido em sets',
+  'Show de 1 a 2 horas, em 1 ou 2 sets',
   'Com ou sem som próprio, a combinar conforme o local',
   'Pedido de música: manda a lista antes que a gente vê o que dá',
-  'Curitiba, região metropolitana e interior do Paraná',
+  'Curitiba e Região Metropolitana',
 ];
 ---
 
@@ -35,7 +35,7 @@ const facts = [
     <div>
       <SectionHeading
         id="contrate-title"
-        index="06"
+        index="04"
         label="Contrate"
         title="Contratar a banda"
         lead="Preenche o básico aqui e o pedido vai pronto pro nosso WhatsApp. A gente responde com data e valor."
@@ -52,7 +52,7 @@ const facts = [
       </ul>
       <div class="mt-10 space-y-3 border-t border-bronze/25 pt-8 text-sm">
         <p class="film-label">Prefere falar direto?</p>
-        <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener" class="flex items-center gap-3 font-semibold hover:text-bronze-hot">
+        <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 font-semibold hover:text-bronze-hot">
           <Fragment set:html={brandIcon(siWhatsapp.path, 'size-5 text-bronze')} />
           {site.whatsapp.display}
         </a>
@@ -60,6 +60,28 @@ const facts = [
           <Fragment set:html={icon(Mail, 'size-5 text-bronze')} />
           {site.email}
         </a>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2">
+          <a
+            href={site.instagram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Instagram @${site.instagram.handle}`}
+            class="inline-flex items-center gap-2.5 font-semibold text-bone/90 transition-colors hover:text-bronze-hot"
+          >
+            <Fragment set:html={brandIcon(siInstagram.path, 'size-4 text-bronze')} />
+            Instagram
+          </a>
+          <a
+            href={site.tiktok.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`TikTok @${site.tiktok.handle}`}
+            class="inline-flex items-center gap-2.5 font-semibold text-bone/90 transition-colors hover:text-bronze-hot"
+          >
+            <Fragment set:html={brandIcon(siTiktok.path, 'size-4 text-bronze')} />
+            TikTok
+          </a>
+        </div>
       </div>
     </div>
 

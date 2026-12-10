@@ -3,7 +3,7 @@
 // frames 8, which makes each portrait/landscape pair the same height. Below lg a portrait takes 1 of 2 columns and
 // a landscape both. The sheet order fills every row at both sizes without grid-flow-dense, so DOM order, visual
 // order and Tab order stay the same. Clicking any photo opens a keyboard-navigable native <dialog> lightbox.
-import { siInstagram } from 'simple-icons';
+import { siInstagram, siTiktok } from 'simple-icons';
 import Photo from '@/components/Photo.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import { allLivePhotos, livePhotos, type LivePhoto, type LivePhotoId } from '@/lib/live-photos';
@@ -30,7 +30,7 @@ const frames = sheet.map((photo) => ({ photo, index: allLivePhotos.indexOf(photo
 ---
 
 <section id="ao-vivo" class="mx-auto max-w-[90rem] px-5 py-24 sm:px-10 sm:py-32" aria-labelledby="ao-vivo-title">
-  <SectionHeading id="ao-vivo-title" index="05" label="Ao vivo" title="Direto do palco" />
+  <SectionHeading id="ao-vivo-title" index="03" label="Ao vivo" title="Direto do palco" />
 
   <ul class="mt-14 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-12 lg:gap-8">
     {
@@ -58,16 +58,29 @@ const frames = sheet.map((photo) => ({ photo, index: allLivePhotos.indexOf(photo
       ))
     }
     <li class="reveal col-span-2 flex flex-col justify-end border-t border-bronze/25 pt-6 lg:col-span-8">
-      <p class="film-label">Mais bastidores</p>
-      <a
-        href={site.instagram.url}
-        target="_blank"
-        rel="noopener"
-        class="display mt-3 inline-flex items-center gap-3 text-4xl transition-colors hover:text-bronze-hot sm:text-5xl"
-      >
-        <Fragment set:html={brandIcon(siInstagram.path, 'size-7 text-bronze')} />
-        @{site.instagram.handle}
-      </a>
+      <p class="film-label">Mais bastidores · @{site.instagram.handle}</p>
+      <div class="mt-3 flex flex-wrap items-center gap-x-8 gap-y-3">
+        <a
+          href={site.instagram.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Instagram @${site.instagram.handle}`}
+          class="display inline-flex items-center gap-3 text-4xl transition-colors hover:text-bronze-hot sm:text-5xl"
+        >
+          <Fragment set:html={brandIcon(siInstagram.path, 'size-7 text-bronze')} />
+          Instagram
+        </a>
+        <a
+          href={site.tiktok.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`TikTok @${site.tiktok.handle}`}
+          class="display inline-flex items-center gap-3 text-4xl transition-colors hover:text-bronze-hot sm:text-5xl"
+        >
+          <Fragment set:html={brandIcon(siTiktok.path, 'size-7 text-bronze')} />
+          TikTok
+        </a>
+      </div>
     </li>
   </ul>
 

@@ -1,20 +1,19 @@
 ---
 import { Mail } from 'lucide-static';
-import { siInstagram, siWhatsapp } from 'simple-icons';
+import { siInstagram, siTiktok, siWhatsapp } from 'simple-icons';
 import Logo from '@/components/Logo.astro';
 import { icon, brandIcon } from '@/lib/utils';
 import { site, whatsappUrl, defaultWhatsappText, mailtoUrl } from '@/site';
 
 const year = new Date().getFullYear();
 const contacts = [
-  { href: whatsappUrl(defaultWhatsappText), label: site.whatsapp.display, svg: brandIcon(siWhatsapp.path, 'size-4'), external: true },
-  { href: mailtoUrl('Show da SoundCarvers'), label: site.email, svg: icon(Mail, 'size-4'), external: false },
-  { href: site.instagram.url, label: `@${site.instagram.handle}`, svg: brandIcon(siInstagram.path, 'size-4'), external: true },
+  { href: whatsappUrl(defaultWhatsappText), label: site.whatsapp.display, ariaLabel: `WhatsApp ${site.whatsapp.display}`, svg: brandIcon(siWhatsapp.path, 'size-4'), external: true },
+  { href: mailtoUrl('Show da SoundCarvers'), label: site.email, ariaLabel: `Email ${site.email}`, svg: icon(Mail, 'size-4'), external: false },
+  { href: site.instagram.url, label: `Instagram · @${site.instagram.handle}`, ariaLabel: `Instagram @${site.instagram.handle}`, svg: brandIcon(siInstagram.path, 'size-4'), external: true },
+  { href: site.tiktok.url, label: `TikTok · @${site.tiktok.handle}`, ariaLabel: `TikTok @${site.tiktok.handle}`, svg: brandIcon(siTiktok.path, 'size-4'), external: true },
 ];
 const links = [
-  { href: '/#videos', label: 'Vídeos' },
   { href: '/#formatos', label: 'Formato' },
-  { href: '/#agenda', label: 'Agenda' },
   { href: '/#banda', label: 'A banda' },
   { href: '/#ao-vivo', label: 'Ao vivo' },
   { href: '/#contrate', label: 'Contratar' },
@@ -26,7 +25,7 @@ const links = [
     <div>
       <Logo wordmark={false} markClass="size-12" />
       <p class="mt-5 max-w-xs text-sm leading-relaxed text-stone">
-        Banda de covers de rock de {site.city}. Rock nacional e gringo ao vivo para bares, festas e eventos.
+        Banda de covers de rock de {site.city} e Região Metropolitana. Rock nacional e gringo ao vivo para bares, festas e eventos.
       </p>
     </div>
     <div>
@@ -37,7 +36,8 @@ const links = [
             <li>
               <a
                 href={c.href}
-                {...(c.external ? { target: '_blank', rel: 'noopener' } : {})}
+                aria-label={c.ariaLabel}
+                {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 class="inline-flex items-center gap-2.5 text-bone/90 transition-colors hover:text-bronze-hot"
               >
                 <Fragment set:html={c.svg} />

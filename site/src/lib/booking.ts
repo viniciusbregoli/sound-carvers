@@ -1,7 +1,7 @@
 /** Booking request → the pt-BR message sent over WhatsApp or email. Kept pure so it is easy to test. */
 
 export const EVENT_TYPES = ['Bar ou pub', 'Evento corporativo', 'Aniversário ou festa particular', 'Casamento', 'Outro'] as const;
-export const DURATIONS = ['Até 1 hora', '2 horas', '3 horas ou mais', 'Ainda não sei'] as const;
+export const DURATIONS = ['1 hora', '1h30', '2 horas', 'Ainda não sei'] as const;
 export const SOUND = ['Sim, o local tem som', 'Não tem som', 'Não sei'] as const;
 
 export interface BookingRequest {

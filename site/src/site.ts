@@ -4,11 +4,12 @@ export const site = {
   url: 'https://soundcarvers.com.br',
   tagline: 'Banda de covers de rock em Curitiba',
   description:
-    'SoundCarvers é uma banda de covers de rock de Curitiba. Rock nacional e gringo ao vivo em bares, festas e eventos. Orçamento pelo WhatsApp.',
+    'SoundCarvers é uma banda de covers de rock de Curitiba e Região Metropolitana. Rock nacional e gringo ao vivo em bares, festas e eventos. Orçamento pelo WhatsApp.',
   city: 'Curitiba',
   state: 'PR',
   email: 'banda@soundcarvers.com.br',
   instagram: { handle: 'soundcarvers', url: 'https://instagram.com/soundcarvers' },
+  tiktok: { handle: 'soundcarvers', url: 'https://www.tiktok.com/@soundcarvers' },
   whatsapp: { number: '5541936183832', display: '(41) 93618-3832' },
   replyPromise: 'Respondemos em até 24 horas.',
   /** Hero loop cut from the reels (scripts/encode-media.sh). Leave null until the files exist. */

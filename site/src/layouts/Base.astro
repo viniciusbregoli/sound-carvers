@@ -31,7 +31,8 @@ const jsonLd = {
   email: site.email,
   telephone: `+${site.whatsapp.number}`,
   location: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: site.state, addressCountry: 'BR' } },
-  sameAs: [site.instagram.url],
+  areaServed: 'Curitiba e Região Metropolitana',
+  sameAs: [site.instagram.url, site.tiktok.url],
   image: ogImageUrl,
 };
 ---

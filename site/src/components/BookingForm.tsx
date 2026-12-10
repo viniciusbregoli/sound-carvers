@@ -190,7 +190,7 @@ export default function BookingForm() {
             <Select id={id('sound')} value={req.sound} options={SOUND} placeholder="Escolha…" onChange={(v) => set('sound', v)} />
           </Field>
           <Field id={id('source')} label="Como conheceu a banda?" optional className="sm:col-span-2">
-            <input {...text('source')} placeholder="Instagram, indicação…" />
+            <input {...text('source')} placeholder="Instagram, TikTok, indicação…" />
           </Field>
           <Field id={id('songs')} label="Músicas que não podem faltar" optional className="sm:col-span-2">
             <textarea {...text('songs')} rows={3} />
