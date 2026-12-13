@@ -92,6 +92,15 @@ try {
   await press('Escape');
 
   await members.first().click();
+  await page.locator('#profiles [data-slide]:visible a').focus();
+  await press('ArrowRight');
+  await focused('#profiles .close');
+  await press('ArrowLeft');
+  assert.ok(await page.locator('#profiles [data-slide]').first().isVisible());
+  await page.locator('#profiles [data-step="1"]').focus();
+  await press('ArrowRight');
+  await focused('#profiles [data-step="1"]');
+  await press('ArrowLeft');
   await page.locator('#profiles .stage').evaluate((stage) => {
     const point = (clientX) => new Touch({ identifier: 0, target: stage, clientX, clientY: 120 });
     stage.dispatchEvent(new TouchEvent('touchstart', { touches: [point(260)] }));
@@ -105,6 +114,11 @@ try {
 
   await page.locator('[data-menu-open]').click();
   await focused('#commands button');
+  assert.match(await page.locator('#commands').innerText(), /Shift.*Tab/i);
+  await press('Tab');
+  await focused('#commands [data-hotkey="A"]');
+  await press('Shift+Tab');
+  await focused('#commands button');
   await press('Escape');
   await focused('[data-menu-open]');
   for (const key of ['Control+k', 'Meta+k', '?']) {
@@ -112,6 +126,7 @@ try {
     await focused('#commands button');
     await press('Escape');
   }
+  await press('?');
   await press('c');
   await page.waitForURL('**/#contrate');
   await page.locator('form [type=submit]').click();
@@ -130,8 +145,25 @@ try {
   assert.equal(booking.hostname, 'wa.me');
   assert.match(booking.searchParams.get('text'), /Carla\?.*Curitiba/s);
 
+  await press('Control+k');
   await press('l');
   await page.waitForURL('**/repertorio');
+  await press('i');
+  await press('?');
+  await focused('#commands button');
+  assert.equal(new URL(page.url()).pathname, '/repertorio');
+  await page.uncheck('#quick-keys');
+  await press('Escape');
+  await page.reload();
+  await press('?');
+  await press('/');
+  assert.equal(await page.locator('dialog[open], #song-filter:focus').count(), 0);
+  assert.equal(await page.locator('#song-filter + kbd').isVisible(), false);
+  await press('Meta+k');
+  await focused('#commands button');
+  await page.check('#quick-keys');
+  await press('Escape');
+  assert.ok(await page.locator('#song-filter + kbd').isVisible());
   assert.equal(await page.locator('[data-fab]').count(), 0);
   await page.setViewportSize({ width: 320, height: 640 });
   assert.ok(await page.locator('[data-song] p').evaluateAll((rows) => rows.every((row) => row.scrollWidth <= row.clientWidth)));
