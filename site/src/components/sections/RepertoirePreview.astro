@@ -1,79 +1,28 @@
 ---
-import { ArrowRight } from 'lucide-static';
-import SectionHeading from '@/components/SectionHeading.astro';
+import type { CollectionEntry } from 'astro:content';
+import { ArrowUpRight } from 'lucide-static';
 import { icon } from '@/lib/utils';
 
-interface Song {
-  id: string;
-  title: string;
-  artist: string;
-  origin: 'nacional' | 'internacional';
-  year: number;
-  featured: boolean;
-  cover?: string;
-}
-interface Props {
-  songs: Song[];
-}
+interface Props { songs: CollectionEntry<'songs'>['data'][] }
 const { songs } = Astro.props;
-const featured = songs.filter((s) => s.featured).slice(0, 12);
-const nacional = songs.filter((s) => s.origin === 'nacional').length;
 ---
 
-<section id="repertorio" class="relative border-y border-bronze/20 bg-obsidian-2" aria-labelledby="repertorio-title">
-  <div class="mx-auto max-w-[90rem] px-5 py-24 sm:px-10 sm:py-32">
-    <div class="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-      <div class="lg:sticky lg:top-24 lg:self-start">
-        <SectionHeading
-          id="repertorio-title"
-          index="02"
-          label="Repertório"
-          title="O que a gente toca"
-          lead="Rock nacional e gringo: Charlie Brown Jr., Los Hermanos, Roupa Nova, Cranberries, Pink Floyd e por aí vai. Dá pra pedir música, é só avisar antes."
-        />
-        <dl class="reveal mt-10 grid max-w-md grid-cols-3 border-y border-bronze/25">
-          <div class="py-5 pr-4">
-            <dt class="film-label">Músicas</dt>
-            <dd class="display mt-2 text-5xl text-bronze">{songs.length}</dd>
-          </div>
-          <div class="border-l border-bronze/25 py-5 pl-4">
-            <dt class="film-label">Nacionais</dt>
-            <dd class="display mt-2 text-5xl">{nacional}</dd>
-          </div>
-          <div class="border-l border-bronze/25 py-5 pl-4">
-            <dt class="film-label">Gringas</dt>
-            <dd class="display mt-2 text-5xl">{songs.length - nacional}</dd>
-          </div>
-        </dl>
-        <div class="reveal mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="/repertorio" class="btn btn-primary">
-            Lista completa
-            <Fragment set:html={icon(ArrowRight)} />
-          </a>
-          <a href="#contrate" class="btn btn-ghost">Pedir uma música</a>
-        </div>
-      </div>
-
-      <div class="reveal border border-bronze/20 bg-graphite p-6 sm:p-10">
-        <div class="film-label flex justify-between gap-4 border-b border-bronze/25 pb-4">
-          <span>SoundCarvers · Ao vivo</span><span class="text-bronze">Lado A</span>
-        </div>
-        <ol class="mt-2 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-10">
-          {
-            featured.map((s, i) => (
-              <li class="group flex items-baseline gap-4 border-b border-bronze/15 py-3.5">
-                <span class="w-6 flex-none font-mono text-xs text-bronze tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                <div class="min-w-0 flex-1">
-                  <p class="truncate font-semibold transition-colors group-hover:text-bronze-hot">{s.title}</p>
-                  <p class="film-label mt-0.5 truncate">{s.artist}</p>
-                </div>
-                <span class="film-label flex-none">{s.year}</span>
-              </li>
-            ))
-          }
-        </ol>
-        <p class="film-label mt-5 text-right">+ {songs.length - featured.length} faixas na lista completa</p>
-      </div>
-    </div>
+<section id="repertorio" class="chapter" aria-labelledby="repertorio-title">
+  <div class="mb-8 flex flex-wrap items-baseline justify-between gap-4">
+    <h2 id="repertorio-title" class="section-title">Repertório</h2>
+    <a href="/repertorio" class="inline-flex items-center gap-2 py-3 text-sm hover:text-bronze">
+      Lista completa <Fragment set:html={icon(ArrowUpRight)} />
+    </a>
   </div>
+  <ul class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+    {songs.filter((song) => song.cover).slice(0, 9).map((song) => (
+      <li class="flex items-center gap-4 border-b border-bone/15 py-4">
+        {song.cover && <img src={`/covers/${song.cover}`} alt="" width="64" height="64" loading="lazy" class="size-16 object-cover" />}
+        <div>
+          <p class="text-lg font-semibold tracking-tight">{song.title}</p>
+          <p class="text-sm text-stone">{song.artist}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
 </section>

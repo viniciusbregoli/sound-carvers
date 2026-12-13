@@ -2,33 +2,27 @@
 import { getCollection } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import Hero from '@/components/sections/Hero.astro';
-import KineticMarquee from '@/components/KineticMarquee.astro';
-import Formats from '@/components/sections/Formats.astro';
 import Members from '@/components/sections/Members.astro';
+import Reels from '@/components/sections/Reels.astro';
+import RepertoirePreview from '@/components/sections/RepertoirePreview.astro';
 import LiveGallery from '@/components/sections/LiveGallery.astro';
 import Testimonials from '@/components/sections/Testimonials.astro';
 import Booking from '@/components/sections/Booking.astro';
+import { liveReels } from '@/lib/reels';
 
 const flat = <T extends { id: string; data: object }>(entries: T[]) => entries.map((e) => ({ id: e.id, ...e.data }) as { id: string } & T['data']);
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
-
-const songs = flat(await getCollection('songs'));
-const packages = flat(await getCollection('packages')).sort(byOrder);
-const faq = flat(await getCollection('faq')).sort(byOrder);
-const members = flat(await getCollection('members')).sort(byOrder);
+const reels = await liveReels();
+const songs = flat(await getCollection('songs')).sort((a, b) => Number(b.featured) - Number(a.featured));
+const members = flat(await getCollection('members')).filter((m) => !m.placeholder).sort(byOrder);
 const testimonials = flat(await getCollection('testimonials')).sort(byOrder);
-const marqueeSongs = songs.filter((s) => s.featured).map((s) => ({ title: s.title, sub: s.artist }));
-const marqueeWords = ['Rock nacional', 'Rock gringo', 'Ao vivo', 'Bar', 'Festa', 'Evento de empresa', 'Curitiba e Região Metropolitana'].map(
-  (title) => ({ title }),
-);
 ---
 
-<Base>
-  <Hero />
-  <KineticMarquee items={marqueeSongs} label="Algumas músicas do repertório" speed={80} />
-  <Formats packages={packages} faq={faq} />
-  <KineticMarquee items={marqueeWords} label="O que a gente faz" variant="outline" direction="right" speed={45} />
+<Base hideFab>
+  <Hero reels={reels} />
   <Members members={members} />
+  <Reels reels={reels} />
+  <RepertoirePreview songs={songs} />
   <LiveGallery />
   <Testimonials testimonials={testimonials} />
   <Booking />

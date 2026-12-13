@@ -13,8 +13,6 @@ export const site = {
   tiktok: { handle: 'soundcarvers', url: 'https://www.tiktok.com/@soundcarvers' },
   whatsapp: { number: '5541936183832', display: '(41) 93618-3832' },
   replyPromise: 'Respondemos em até 24 horas.',
-  /** Hero loop cut from the reels (scripts/encode-media.sh). Leave null until the files exist. */
-  heroVideo: null as null | { src: string; poster: string },
 } as const;
 
 export function whatsappUrl(text?: string): string {
