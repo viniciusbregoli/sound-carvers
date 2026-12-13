@@ -7,6 +7,7 @@ import Player from '@/components/Player.astro';
 import { liveReels } from '@/lib/reels';
 import { brandIcon, icon } from '@/lib/utils';
 import { site, whatsappUrl } from '@/site';
+import { bookingPlans } from '@/lib/plans';
 
 const flat = <T extends { id: string; data: object }>(entries: T[]) => entries.map((e) => ({ id: e.id, ...e.data }) as { id: string } & T['data']);
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
@@ -14,6 +15,12 @@ const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
 const reels = await liveReels();
 const videos = new Map(reels.map((r) => [r.id, r]));
 const songs = flat(await getCollection('songs')).sort((a, b) => collator.compare(a.artist, b.artist) || collator.compare(a.title, b.title));
+const plans = await bookingPlans();
+const picker = plans.find((p) => p.songPicks > 0 && p.suggestions === 'consulta');
+const guaranteed = plans.find((p) => p.suggestions === 'garantida');
+const artists = [...new Set(songs.map((s) => s.artist))].sort(collator.compare);
+const genres = [...new Set(songs.map((s) => s.genre))].sort(collator.compare);
+const selectClass = 'h-12 min-w-0 flex-1 border border-bronze/30 bg-graphite px-3 text-bone focus:border-bronze focus:outline-none sm:w-52 sm:flex-none';
 const groups = [
   { key: 'nacional', label: 'Nacional', songs: songs.filter((s) => s.origin === 'nacional') },
   { key: 'internacional', label: 'Internacional', songs: songs.filter((s) => s.origin === 'internacional') },
@@ -37,7 +44,23 @@ const groups = [
           />
           <kbd class="kbd text-stone [body:has(#quick-keys:not(:checked))_&]:hidden" aria-hidden="true">/</kbd>
         </label>
-        <p class="film-label" aria-live="polite">
+        <div class="flex gap-3">
+          <label class="contents">
+            <span class="sr-only">Filtrar por banda</span>
+            <select id="artist-filter" class={selectClass}>
+              <option value="">Todas as bandas</option>
+              {artists.map((a) => <option value={a}>{a}</option>)}
+            </select>
+          </label>
+          <label class="contents">
+            <span class="sr-only">Filtrar por gênero</span>
+            <select id="genre-filter" class={selectClass}>
+              <option value="">Todos os gêneros</option>
+              {genres.map((g) => <option value={g}>{g}</option>)}
+            </select>
+          </label>
+        </div>
+        <p class="film-label sm:ml-auto" aria-live="polite">
           <span id="song-count" class="text-bronze">{songs.length}</span> de {songs.length} músicas
         </p>
       </div>
@@ -56,7 +79,7 @@ const groups = [
           </div>
           <ol class="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-12 xl:grid-cols-3">
             {g.songs.map((s, i) => (
-              <li data-song data-q={`${s.title} ${s.artist}`.toLowerCase()} class="flex items-center gap-4 border-b border-bronze/15 py-3">
+              <li data-song data-q={`${s.title} ${s.artist} ${s.genre}`.toLowerCase()} data-artist={s.artist} data-genre={s.genre} class="flex items-center gap-4 border-b border-bronze/15 py-3">
                 <span class="hidden w-7 flex-none sm:block font-mono text-xs text-bronze tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                 {videos.has(s.id) ? (
                   <a
@@ -76,7 +99,7 @@ const groups = [
                 )}
                 <div class="min-w-0 flex-1">
                   <p class="font-semibold wrap-anywhere">{s.title}</p>
-                  <p class="film-label mt-1 wrap-anywhere">{s.artist}</p>
+                  <p class="film-label mt-1 wrap-anywhere">{s.artist} · {s.genre}</p>
                 </div>
                 <span class="film-label flex-none">{s.year}</span>
               </li>
@@ -89,19 +112,27 @@ const groups = [
     {reels.length > 0 && <Player reels={reels} />}
     <div class="mt-24 flex flex-col items-start gap-6 border-t border-bronze/25 pt-10 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="display text-4xl sm:text-5xl">Pedidos de música</p>
-        <p class="mt-3 text-stone">{site.replyPromise}</p>
+        <p class="display text-4xl sm:text-5xl">Monte o seu show</p>
+        <p class="mt-3 max-w-xl text-stone">
+          {picker && `No plano ${picker.name} você escolhe ${picker.songPicks} músicas daqui e pode sugerir outras, sem garantia. `}
+          {guaranteed && `No ${guaranteed.name}, até ${guaranteed.maxSuggestions} músicas fora do repertório com garantia.`}
+        </p>
       </div>
-      <a href={whatsappUrl('Oi, SoundCarvers! Queria pedir uma música pro show.')} target="_blank" rel="noopener" class="btn btn-primary">
-        <Fragment set:html={brandIcon(siWhatsapp.path)} />
-        Falar no WhatsApp
-      </a>
+      <div class="flex flex-wrap gap-3">
+        <a href="/#contrate" class="btn btn-primary">Ver planos e datas</a>
+        <a href={whatsappUrl('Oi, SoundCarvers! Queria pedir uma música pro show.')} target="_blank" rel="noopener" class="btn btn-ghost">
+          <Fragment set:html={brandIcon(siWhatsapp.path)} />
+          Falar no WhatsApp
+        </a>
+      </div>
     </div>
   </div>
 </Base>
 
 <script>
   const input = document.querySelector<HTMLInputElement>('#song-filter')!;
+  const artist = document.querySelector<HTMLSelectElement>('#artist-filter')!;
+  const genre = document.querySelector<HTMLSelectElement>('#genre-filter')!;
   const count = document.querySelector<HTMLElement>('#song-count')!;
   const empty = document.querySelector<HTMLElement>('#song-empty')!;
   const rows = [...document.querySelectorAll<HTMLElement>('[data-song]')];
@@ -115,7 +146,7 @@ const groups = [
     const q = norm(input.value);
     let shown = 0;
     for (const r of rows) {
-      const hit = !q || keys.get(r)!.includes(q);
+      const hit = (!q || keys.get(r)!.includes(q)) && (!artist.value || r.dataset.artist === artist.value) && (!genre.value || r.dataset.genre === genre.value);
       r.hidden = !hit;
       if (hit) shown++;
     }
@@ -129,6 +160,8 @@ const groups = [
   };
 
   input.addEventListener('input', apply);
+  artist.addEventListener('change', apply);
+  genre.addEventListener('change', apply);
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     const typing = t.matches('input, textarea, select, [contenteditable]');

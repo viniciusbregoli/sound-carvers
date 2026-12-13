@@ -7,15 +7,23 @@ import BookingForm from '@/components/BookingForm';
 import { livePhotos } from '@/lib/live-photos';
 import { icon, brandIcon } from '@/lib/utils';
 import { site, whatsappUrl, defaultWhatsappText, mailtoUrl } from '@/site';
+import { getCollection } from 'astro:content';
+import { bookingPlans, loadPricing } from '@/lib/plans';
 
 const backdrop = livePhotos.dezembro;
+const plans = await bookingPlans();
+const pricing = loadPricing();
+const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
+const songs = (await getCollection('songs'))
+  .map(({ id, data }) => ({ id, title: data.title, artist: data.artist, genre: data.genre }))
+  .sort((a, b) => collator.compare(a.title, b.title));
 ---
 
 <section id="contrate" class="relative isolate overflow-hidden border-t border-bronze/20" aria-labelledby="contrate-title">
   <div class="mx-auto grid w-[90%] max-w-[90rem] grid-cols-1 gap-10 py-14 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] xl:gap-20 lg:py-24">
     <div>
       <h2 id="contrate-title" class="section-title">Contato</h2>
-      <p class="mt-6 max-w-md text-lg leading-relaxed">Pra saber o cachê e as datas livres, manda o dia e o local do show.</p>
+      <p class="mt-6 max-w-md text-lg leading-relaxed">Escolha o plano e uma data livre, veja uma simulação do valor e mande o pedido. O orçamento final a gente fecha com você.</p>
       <div class="mt-7 space-y-4">
         <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 font-semibold hover:text-bronze-hot">
           <Fragment set:html={brandIcon(siWhatsapp.path, 'size-5 text-bronze')} />
@@ -55,7 +63,7 @@ const backdrop = livePhotos.dezembro;
     </div>
 
     <div>
-      <BookingForm client:visible />
+      <BookingForm client:visible plans={plans} pricing={pricing} songs={songs} />
       <noscript>
         <p class="mt-4 text-sm text-stone">
           O formulário precisa de JavaScript. Fale com a gente pelo <a class="text-bronze underline" href={whatsappUrl(defaultWhatsappText)}>WhatsApp</a> ou

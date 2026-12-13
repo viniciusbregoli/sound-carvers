@@ -18,6 +18,8 @@ const songs = defineCollection({
     title: z.string().min(1),
     artist: z.string().min(1),
     origin: z.enum(['nacional', 'internacional']),
+    /** Shown as a filter on /repertorio. */
+    genre: z.string().min(1),
     year: z.number().int().min(1950).max(2100),
     featured: z.boolean().default(false),
     /** File name in public/covers/ */
@@ -68,6 +70,13 @@ const packages = defineCollection({
     sound: z.string(),
     idealFor: z.string(),
     highlights: z.array(z.string()).default([]),
+    /** Songs the client picks from the repertoire (0 = the band builds the setlist). */
+    songPicks: z.number().int().min(0).max(20).default(0),
+    /** Songs outside the repertoire: not offered, considered without guarantee, or guaranteed. */
+    suggestions: z.enum(['none', 'consulta', 'garantida']).default('none'),
+    maxSuggestions: z.number().int().min(0).max(10).default(0),
+    /** Base fee in reais for the plan, used by the budget simulation (see pricing.json). */
+    price: z.number().int().positive(),
     order: z.number().int(),
     placeholder,
   }),
