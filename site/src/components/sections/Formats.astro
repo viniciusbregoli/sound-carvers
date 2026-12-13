@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { Plus } from 'lucide-static';
 import { icon } from '@/lib/utils';
+import { money } from '@/lib/quote';
 
 const shows = (await getCollection('packages')).filter((p) => !p.data.placeholder).sort((a, b) => a.data.order - b.data.order);
 const faq = (await getCollection('faq')).filter((q) => !q.data.placeholder).sort((a, b) => a.data.order - b.data.order);
@@ -13,7 +14,8 @@ const faq = (await getCollection('faq')).filter((q) => !q.data.placeholder).sort
       <summary class="flex list-none items-center justify-between gap-4 py-4 font-semibold">
         {shows.length === 1 ? 'O show' : data.name} <Fragment set:html={icon(Plus, 'size-5 shrink-0 transition-transform group-open:rotate-45')} />
       </summary>
-      <p>{data.name} · {data.duration}</p>
+      <p>{data.lineup} · {data.duration} · a partir de {money(data.price)}</p>
+      <p class="mt-2 text-stone">{data.idealFor}</p>
       <p class="mt-2 text-stone">{data.sound}</p>
       <ul class="my-5 list-disc space-y-2 pl-5 text-stone marker:text-bronze">
         {data.highlights.map((highlight) => <li>{highlight}</li>)}
