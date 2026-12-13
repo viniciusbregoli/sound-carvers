@@ -64,7 +64,10 @@ Chromium and intercepts the WhatsApp link. Set `CHROMIUM_PATH` to use a specific
 
 ```sh
 node scripts/test-site.mjs
+bash scripts/test-deploy.sh
 ```
+
+The deployment test runs both publish scripts against temporary directories with local rsync and no elevated privileges.
 
 To capture full pages at 1440 px and 390 px in the ignored `screenshots/` directory, run this against a local preview.
 
@@ -89,7 +92,10 @@ The site is static and served by `public-caddy` on bregoli (`~/services/public-p
 scripts/deploy.sh                      # same, run directly from site/
 ```
 
-It rsyncs `dist/` into `~/services/public-proxy/data/sites/soundcarvers-site` (sudo, root-owned), which is
+Both deploy scripts keep older files under `/_astro/` so open tabs can still fetch photos after a release.
+These files accumulate until explicitly removed. If a photo must be taken offline, remove its older variants too.
+
+The scripts sync `dist/` into `~/services/public-proxy/data/sites/soundcarvers-site` (sudo, root-owned), which is
 `/data/sites/soundcarvers-site` inside the container. That directory sits in Caddy's existing `/data` volume, so
 publishing needs neither a container restart nor a Caddy reload. The other static sites use dedicated read-only
 mounts instead; adding one would mean recreating the container and briefly dropping every public site.
