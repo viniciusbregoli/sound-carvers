@@ -24,13 +24,13 @@ const commands = [
     <a href="/" class="logo" aria-label="SoundCarvers, página inicial"><Logo /></a>
     <ul>
       {links.map((link) => (
-        <li><a href={link.href} title={`${link.label} (${link.key})`}>{link.label}</a></li>
+        <li><a href={link.href}>{link.label}</a></li>
       ))}
     </ul>
     <div class="social">
       <a href={site.instagram.url} target="_blank" rel="noopener" aria-label="Instagram" set:html={brandIcon(siInstagram.path)} />
       <a href={site.tiktok.url} target="_blank" rel="noopener" aria-label="TikTok" set:html={brandIcon(siTiktok.path)} />
-      <button type="button" data-menu-open aria-haspopup="dialog" aria-controls="commands" aria-label="Menu e atalhos" title="Menu e atalhos (⌘ K ou ?)" set:html={icon(Menu, 'size-6')} />
+      <button type="button" data-menu-open aria-haspopup="dialog" aria-controls="commands" aria-label="Menu e atalhos" title="Menu e atalhos (⌘ K ou Ctrl K)" set:html={icon(Menu, 'size-6')} />
     </div>
   </nav>
 </header>
@@ -46,9 +46,13 @@ const commands = [
     </a>
   ))}
   <p class="mt-5 text-sm leading-loose text-stone">
-    Menu <kbd class="kbd">⌘ K</kbd> <kbd class="kbd">Ctrl K</kbd> <kbd class="kbd">?</kbd><br />
-    Navegar <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> · Fechar <kbd class="kbd">Esc</kbd>
+    Menu <kbd class="kbd">⌘ K</kbd> <kbd class="kbd">Ctrl K</kbd> · Fechar <kbd class="kbd">Esc</kbd><br />
+    Navegar <kbd class="kbd">Tab</kbd> <kbd class="kbd">Shift + Tab</kbd>
   </p>
+  <label class="mt-3 flex cursor-pointer items-center gap-3 py-2 text-sm">
+    <input id="quick-keys" type="checkbox" checked class="size-4 shrink-0 accent-bronze" />
+    <span>Ativar <kbd class="kbd">?</kbd> para o menu e <kbd class="kbd">/</kbd> para a busca</span>
+  </label>
 </dialog>
 
 <style>
@@ -127,20 +131,36 @@ const commands = [
 
   const menu = document.querySelector<HTMLDialogElement>('#commands')!;
   const links = [...menu.querySelectorAll<HTMLAnchorElement>('a[data-hotkey]')];
+  const quickKeys = menu.querySelector<HTMLInputElement>('#quick-keys')!;
+  const preference = 'soundcarvers.quickKeys';
+  try {
+    quickKeys.checked = localStorage.getItem(preference) !== 'off';
+  } catch {
+    // Browsers can block storage while still allowing an in-page preference.
+  }
+  quickKeys.addEventListener('change', () => {
+    try {
+      localStorage.setItem(preference, quickKeys.checked ? 'on' : 'off');
+    } catch {
+      // The checkbox still controls shortcuts for this page.
+    }
+  });
   document.querySelector('[data-menu-open]')!.addEventListener('click', () => menu.showModal());
   menu.querySelector('button')!.addEventListener('click', () => menu.close());
   menu.addEventListener('click', (e) => {
     if (e.target === menu || (e.target as Element).closest('a')) menu.close();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || e.repeat || e.isComposing || (e.target as Element).closest('input, textarea, select, [contenteditable]')) return;
+    if (e.defaultPrevented || e.repeat || e.isComposing || !(e.target instanceof Element)) return;
+    if (e.target !== quickKeys && e.target.closest('input, textarea, select, [contenteditable]')) return;
     if (!menu.open && document.querySelector('dialog[open]')) return;
     const key = e.key.toUpperCase();
-    if ((key === 'K' && (e.metaKey || e.ctrlKey)) || key === '?') {
+    const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
+    if ((key === 'K' && (e.metaKey || e.ctrlKey)) || (plain && key === '?' && quickKeys.checked)) {
       e.preventDefault();
       if (menu.open) menu.close();
       else menu.showModal();
-    } else if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+    } else if (plain && menu.open && menu.contains(e.target)) {
       links.find((link) => link.dataset.hotkey === key)?.click();
     }
   });
