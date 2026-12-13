@@ -26,15 +26,35 @@ Astro validates the JSON files in `src/content/` against `src/content.config.ts`
 
 | File | Usage |
 |---|---|
-| `songs.json` | The full repertoire. The homepage shows up to nine songs with covers from `public/covers/`, prioritizing `featured` entries. |
+| `songs.json` | The full repertoire. The homepage shows up to nine songs with covers from `public/covers/`, prioritizing `featured` entries. `genre` feeds the genre filter on `/repertorio` and the song picker in the booking form. |
 | `reels.json` | One recording per song. Match the song ID, set the date, duration in seconds and display order. |
 | `members.json` | Portrait file, focal point, name, instrument, bio, influences and Instagram handle. |
-| `packages.json`, `faq.json` | Expandable show details under Contato. Items marked `placeholder` stay hidden. |
+| `packages.json` | The plans (Padrão, Premium, Plus), shown under Contato and as the first step of the booking form. `price` is the plan's base fee in reais, `songPicks` how many repertoire songs the client chooses, `suggestions` whether songs outside the repertoire are not offered (`none`), considered without guarantee (`consulta`) or guaranteed (`garantida`), up to `maxSuggestions`. |
+| `pricing.json` | The rest of the budget simulation: extra fee per show length, sound fee and speakers needed per space size, travel fee per region, fee per guaranteed song and the margin on the upper bound. The `areas` and `regions` keys are the form's options. While `placeholder` is `true` the form shows a "Valores de exemplo" badge and the build prints a warning. |
+| `faq.json` | Expandable questions under the plans. Items marked `placeholder` stay hidden. |
 | `testimonials.json` | The section stays hidden while the list is empty. |
 
 Each recording needs `public/media/reels/<id>.mp4` and `src/assets/photos/reels/<id>.jpg`. The build checks
 for both files and a matching song. Use a vertical MP4 with H.264 video and AAC audio. Only poster images load
 before a visitor selects a clip. Closing the player or changing tracks releases the previous video.
+
+## Booking
+
+The form under Contato (`src/components/BookingForm.tsx`) walks the visitor through the plan, a date, the event, the
+songs (plans with `songPicks` or `suggestions`) and the audience, and keeps a budget simulation
+(`src/lib/quote.ts`) up to date as they answer. The estimate is a range: answers left blank widen it. The form says
+plainly that it is a simulation and that the final quote comes after the band talks to the client.
+
+The calendar and the email come from the setlist app (`setlist/server/booking.ts`):
+
+- `GET /api/public/availability` lists the dates that already have a show; the calendar strikes them out. If the
+  request fails the calendar still works and says the band will confirm the date.
+- `POST /api/public/booking` checks the request, stores it and emails it to banda@soundcarvers.com.br. If it fails,
+  the form asks the visitor to send it over WhatsApp with the message already written.
+
+By default the site calls `/api/public/*` on its own origin, which Caddy proxies to the setlist app (see Deploy). Set
+`PUBLIC_BOOKING_API=https://setlist.soundcarvers.com.br` at build time to call the setlist host directly instead;
+that needs `PUBLIC_SITE_ORIGIN` on the setlist app and the host in the site's `connect-src`.
 
 ## Photos
 
@@ -62,7 +82,8 @@ npm run preview    # serve dist/ locally
 ```
 
 After building, run the browser checks against the files in `dist/`. The script uses global Playwright with
-Chromium and intercepts the WhatsApp link. Set `CHROMIUM_PATH` to use a specific Chromium executable.
+Chromium, intercepts the WhatsApp link and fakes the setlist app's `/api/public/*` (a taken date, one failed and
+one successful booking). Set `CHROMIUM_PATH` to use a specific Chromium executable.
 
 ```sh
 node scripts/test-site.mjs
@@ -112,4 +133,14 @@ bregoli's public IP. Edit the Caddyfile in place (it is a single-file bind mount
 `sudo docker exec public-caddy caddy reload --config /etc/caddy/Caddyfile --address 127.0.0.1:2020`.
 
 Local check without DNS: `curl -I http://127.0.0.1:28102/`.
+
+The booking form needs `/api/public/*` on `soundcarvers.com.br` to reach the setlist app. Add this to the
+`(soundcarvers_site)` snippet, before the file server, using the same upstream as the `setlist.soundcarvers.com.br`
+block:
+
+```caddy
+handle /api/public/* {
+	reverse_proxy <setlist upstream>
+}
+```
 
