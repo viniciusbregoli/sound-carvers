@@ -5,6 +5,7 @@ import { createApp } from './app.ts';
 import { openDb, snapshot } from './db.ts';
 import { createFiles } from './files.ts';
 import { createMusic } from './music.ts';
+import { createResendMailer } from './mail.ts';
 
 const dataDir = process.env.DATA_DIR ?? './data';
 const staticDir = process.env.STATIC_DIR ?? './dist';
@@ -24,6 +25,14 @@ const app = createApp(db, {
   music: createMusic(`${dataDir}/covers`),
   files: createFiles(`${dataDir}/files`),
   mcpTokenFile: process.env.MCP_TOKEN_FILE || undefined,
+  mailer: process.env.RESEND_API_KEY_FILE
+    ? createResendMailer({
+        keyFile: process.env.RESEND_API_KEY_FILE,
+        from: process.env.BOOKING_MAIL_FROM ?? 'Site SoundCarvers <site@soundcarvers.com.br>',
+        to: process.env.BOOKING_MAIL_TO ?? 'banda@soundcarvers.com.br',
+      })
+    : undefined,
+  publicOrigin: process.env.PUBLIC_SITE_ORIGIN || undefined,
 });
 
 // Hashed build assets never change; the HTML shell always revalidates.
