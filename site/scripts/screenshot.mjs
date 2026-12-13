@@ -31,6 +31,15 @@ for (const path of paths) {
     page.on('pageerror', (e) => errors.push(e.message));
 
     await page.goto(base + path, { waitUntil: 'networkidle' });
+    const favicon = await page.evaluate(async () => {
+      const link = document.querySelector('link[rel="icon"]');
+      if (!link) return false;
+      const image = new Image();
+      image.src = link.href;
+      await image.decode().catch(() => {});
+      return image.naturalWidth === 64 && image.naturalHeight === 64;
+    });
+    if (!favicon) errors.push('Expected a 64 × 64 favicon');
     await page.evaluate(() => document.fonts.ready);
     // Scroll through once so client:visible islands hydrate and lazy images load.
     await page.evaluate(async () => {
