@@ -85,6 +85,10 @@ try {
   assert.ok(await page.locator('#photos [data-slide]').last().isVisible());
   await page.locator('#photos [data-step="1"]').click();
   assert.ok(await page.locator('#photos [data-slide]').first().isVisible());
+  for (const slide of await page.locator('#photos [data-slide]').all()) {
+    await slide.locator('img').evaluate((img) => img.decode());
+    await press('ArrowRight');
+  }
   await press('Escape');
 
   await members.first().click();
