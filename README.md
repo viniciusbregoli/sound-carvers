@@ -1,4 +1,4 @@
-<img src="site/public/favicon.svg" width="64" height="64" alt="">
+<img src="site/src/assets/favicon.jpg" width="64" height="64" alt="">
 
 # SoundCarvers
 
