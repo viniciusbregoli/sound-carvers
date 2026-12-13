@@ -1,5 +1,5 @@
 [
-  { "id": "zombie", "song": "Zombie", "artist": "The Cranberries", "instagram": "https://instagram.com/soundcarvers", "order": 1 },
-  { "id": "meu-novo-mundo", "song": "Meu Novo Mundo", "artist": "Charlie Brown Jr.", "instagram": "https://instagram.com/soundcarvers", "order": 2 },
-  { "id": "anna-julia", "song": "Anna Júlia", "artist": "Los Hermanos", "instagram": "https://instagram.com/soundcarvers", "order": 3 }
+  { "id": "zombie", "date": "2026-12-11", "duration": 18, "order": 1 },
+  { "id": "tempo-perdido", "date": "2026-12-11", "duration": 15, "order": 2 },
+  { "id": "bichos-escrotos", "date": "2026-12-11", "duration": 16, "order": 3 }
 ]
