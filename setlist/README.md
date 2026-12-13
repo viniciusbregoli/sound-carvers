@@ -89,21 +89,11 @@ The app also speaks [MCP](https://modelcontextprotocol.io) at **`/mcp`** (Stream
 - **Tools:** `list_members`; songs: `list_songs` (filters: text, column, original/cover, key, tuning, has lyrics/chords/tab), `get_song` (with lyrics, chords, tab, parts and confidence), `create_song`, `update_song` (also moves between columns), `delete_song`; setlists: `list_setlists`, `get_setlist`, `create_setlist`, `update_setlist`, `reorder_setlist`, `delete_setlist`; show rentals (listed in `get_setlist`): `add_rental`, `update_rental`, `delete_rental`; rehearsals: `list_rehearsals`, `get_rehearsal`, `create_rehearsal`, `update_rehearsal` (tick songs off, which updates "last rehearsed"), `delete_rehearsal`. Rehearsals are the app's setlists of kind *rehearsal* (the venue is called `place`). Read tools are marked `readOnlyHint`, deletes `destructiveHint`.
 - **Smoke test:** `node scripts/mcp-smoke-test.ts [url]` (defaults to the public URL) checks the 401s, initialize, tools/list, reads, and a create/update/delete round trip on a song titled `MCP SMOKE TEST - delete me`.
 
-### Public booking endpoints (for the site)
+### Free dates for the site
 
-[`server/booking.ts`](server/booking.ts) serves the booking form on soundcarvers.com.br, without a session:
+[`server/availability.ts`](server/availability.ts) serves `GET /api/public/availability` without a session: `{ today, busy }`, the dates of every show from today on (rehearsals don't count), for the booking calendar on soundcarvers.com.br. Only dates leave the app, no venues or names.
 
-- `GET /api/public/availability` returns `{ today, busy }`: the dates of every show from today on (rehearsals don't count). No venue or name leaves the app.
-- `POST /api/public/booking` validates the request, refuses a date that already has a show (`409`), stores it in the `bookings` table and emails it to the band. Five requests per client per hour; a hidden `website` field catches bots. If the email fails the request is still stored and the site gets `502`; without a mailer it gets `503`. Either way the site falls back to WhatsApp.
-
-The site calls these on its own origin through Caddy (see `site/README.md`). Environment:
-
-| Variable | Default | Use |
-|---|---|---|
-| `RESEND_API_KEY_FILE` | unset (no email) | File with a [Resend](https://resend.com) API key, read on every send. Keep it next to the MCP token, mode 600, mounted read-only. |
-| `BOOKING_MAIL_FROM` | `Site SoundCarvers <site@soundcarvers.com.br>` | Sender; its domain must be verified in Resend. |
-| `BOOKING_MAIL_TO` | `banda@soundcarvers.com.br` | Where requests go. The visitor's email, if given, is the Reply-To. |
-| `PUBLIC_SITE_ORIGIN` | unset | Only if the site calls this host directly: the origin allowed by CORS, e.g. `https://soundcarvers.com.br`. |
+The site calls it on its own origin through Caddy (see `site/README.md`). If the site calls this host directly instead, set `PUBLIC_SITE_ORIGIN=https://soundcarvers.com.br` so the response carries the CORS header.
 
 ### Backups and restore
 
