@@ -1,0 +1,138 @@
+---
+import { ArrowLeft, ArrowRight, X } from 'lucide-static';
+import { icon } from '@/lib/utils';
+
+interface Props { id: string; label: string }
+const { id, label } = Astro.props;
+---
+
+<dialog id={id} data-viewer-dialog aria-label={label}>
+  <button type="button" class="round-control close" aria-label="Fechar" title="Fechar (Esc)" autofocus set:html={icon(X)} />
+  <div class="stage">
+    <slot />
+  </div>
+  <div class="controls">
+    <button type="button" data-step="-1" aria-label="Anterior" title="Anterior (←)" set:html={icon(ArrowLeft)} />
+    <span aria-live="polite"></span>
+    <button type="button" data-step="1" aria-label="Próximo" title="Próximo (→)" set:html={icon(ArrowRight)} />
+  </div>
+</dialog>
+
+<style>
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .stage {
+    overflow-y: auto;
+  }
+  .close {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    z-index: 2;
+  }
+  .controls {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    border-top: 1px solid #fff2;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .controls button {
+    width: 3.5rem;
+    height: 3.25rem;
+    display: grid;
+    place-items: center;
+  }
+  .controls button:hover {
+    color: var(--color-bronze);
+  }
+  .controls button:focus-visible {
+    outline-offset: -4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .stage :global([data-slide]:not([hidden])) {
+      animation: fade-in 0.22s ease-out;
+    }
+  }
+</style>
+
+<script>
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-viewer-dialog]')) {
+    const slides = [...dialog.querySelectorAll<HTMLElement>('[data-slide]')];
+    const stage = dialog.querySelector<HTMLElement>('.stage')!;
+    const status = dialog.querySelector<HTMLElement>('[aria-live]')!;
+    let index = 0;
+    let opener: HTMLElement;
+    let video: HTMLVideoElement | null = null;
+
+    function stop() {
+      if (!video) return;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      video = null;
+    }
+
+    function show(position: number) {
+      stop();
+      slides[index].hidden = true;
+      index = (position + slides.length) % slides.length;
+      const slide = slides[index];
+      slide.hidden = false;
+      stage.scrollTop = 0;
+      status.textContent = `${index + 1} / ${slides.length}`;
+      video = slide.querySelector('video');
+      if (video) {
+        video.src = video.dataset.src!;
+        video.play().catch(() => { /* Native controls allow manual playback when autoplay is disabled. */ });
+      }
+    }
+
+    document.querySelectorAll<HTMLElement>(`[data-viewer="${dialog.id}"]`).forEach((trigger) => {
+      trigger.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const position = slides.findIndex((slide) => slide.dataset.slide === trigger.dataset.key);
+        if (position < 0) return;
+        e.preventDefault();
+        opener = trigger;
+        dialog.showModal();
+        show(position);
+      });
+    });
+    dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+    dialog.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+      button.addEventListener('click', () => show(index + Number(button.dataset.step)));
+    });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLVideoElement) return;
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+    if (!stage.querySelector('video')) {
+      let start: Touch | undefined;
+      stage.addEventListener('touchstart', (e) => {
+        start = e.touches.length === 1 ? e.touches[0] : undefined;
+      }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        if (!start) return;
+        const dx = e.changedTouches[0].clientX - start.clientX;
+        const dy = e.changedTouches[0].clientY - start.clientY;
+        start = undefined;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) show(index - Math.sign(dx));
+      });
+    }
+    dialog.addEventListener('close', () => {
+      stop();
+      opener.focus({ preventScroll: true });
+    });
+  }
+</script>
