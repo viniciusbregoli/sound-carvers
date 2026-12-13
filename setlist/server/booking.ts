@@ -40,7 +40,8 @@ class RateLimit {
 
 export type Booking = {
   name: string; whatsapp: string; email: string; eventType: string; date: string | null; flexibleDate: boolean;
-  place: string; venue: string; time: string; duration: string; audience: string; sound: string; source: string;
+  place: string; region: string; venue: string; time: string; duration: string; area: string; sound: string;
+  audience: string; averageAge: string; crowdGenre: string; kids: string; source: string;
   plan: string; picks: string[]; suggestions: string; estimate: string;
 };
 
@@ -68,11 +69,16 @@ function parseBooking(body: Record<string, unknown>, today: string): Booking {
     date,
     flexibleDate,
     place: v.str(body, 'place', 120, { required: true })!,
+    region: v.str(body, 'region', 60) ?? '',
     venue: v.str(body, 'venue', 120) ?? '',
     time: v.time(body, 'time') ?? '',
     duration: v.str(body, 'duration', 20) ?? '',
-    audience: v.str(body, 'audience', 60) ?? '',
+    area: v.str(body, 'area', 60) ?? '',
     sound: v.str(body, 'sound', 40) ?? '',
+    audience: v.str(body, 'audience', 60) ?? '',
+    averageAge: v.str(body, 'averageAge', 40) ?? '',
+    crowdGenre: v.str(body, 'crowdGenre', 60) ?? '',
+    kids: v.str(body, 'kids', 20) ?? '',
     source: v.str(body, 'source', 120) ?? '',
     plan: v.str(body, 'plan', 60, { required: true })!,
     picks: (picks as string[]).map((p) => p.trim()),
@@ -91,11 +97,15 @@ export function bookingEmail(b: Booking) {
     ['Plano', b.plan],
     ['Evento', b.eventType],
     ['Data', when],
-    ['Local', [b.venue, b.place].filter(Boolean).join(', ')],
+    ['Local', [b.venue, b.place, b.region].filter(Boolean).join(', ')],
     ['Horário', b.time],
     ['Duração', b.duration],
+    ['Tamanho do espaço', b.area],
+    ['Caixas de som no local', b.sound],
     ['Público estimado', b.audience],
-    ['Som no local', b.sound],
+    ['Idade média', b.averageAge],
+    ['Gênero preferido', b.crowdGenre],
+    ['Vai ter crianças', b.kids],
     ['Como conheceu a banda', b.source],
     ['Pré-orçamento (simulação do site)', b.estimate],
   ];
