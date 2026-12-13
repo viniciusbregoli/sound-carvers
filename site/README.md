@@ -45,16 +45,15 @@ songs (plans with `songPicks` or `suggestions`) and the audience, and keeps a bu
 (`src/lib/quote.ts`) up to date as they answer. The estimate is a range: answers left blank widen it. The form says
 plainly that it is a simulation and that the final quote comes after the band talks to the client.
 
-The calendar and the email come from the setlist app (`setlist/server/booking.ts`):
+Sending opens WhatsApp with the whole request written out (plan, date, venue, picked songs, suggestions, audience
+and the simulated range); the visitor reviews it there before sending. "Copiar pedido" is the fallback.
 
-- `GET /api/public/availability` lists the dates that already have a show; the calendar strikes them out. If the
-  request fails the calendar still works and says the band will confirm the date.
-- `POST /api/public/booking` checks the request, stores it and emails it to banda@soundcarvers.com.br. If it fails,
-  the form asks the visitor to send it over WhatsApp with the message already written.
-
-By default the site calls `/api/public/*` on its own origin, which Caddy proxies to the setlist app (see Deploy). Set
-`PUBLIC_BOOKING_API=https://setlist.soundcarvers.com.br` at build time to call the setlist host directly instead;
-that needs `PUBLIC_SITE_ORIGIN` on the setlist app and the host in the site's `connect-src`.
+The calendar strikes out dates that already have a show, read from the setlist app's
+`GET /api/public/availability` (`setlist/server/availability.ts`). If that request fails the calendar still works
+and says the band will confirm the date. By default the site calls it on its own origin, which Caddy proxies to the
+setlist app (see Deploy). Set `PUBLIC_SETLIST_API=https://setlist.soundcarvers.com.br` at build time to call the
+setlist host directly instead; that needs `PUBLIC_SITE_ORIGIN` on the setlist app and the host in the site's
+`connect-src`.
 
 ## Photos
 
@@ -82,8 +81,7 @@ npm run preview    # serve dist/ locally
 ```
 
 After building, run the browser checks against the files in `dist/`. The script uses global Playwright with
-Chromium, intercepts the WhatsApp link and fakes the setlist app's `/api/public/*` (a taken date, one failed and
-one successful booking). Set `CHROMIUM_PATH` to use a specific Chromium executable.
+Chromium, intercepts the WhatsApp link and fakes the setlist app's free-dates feed (today is taken). Set `CHROMIUM_PATH` to use a specific Chromium executable.
 
 ```sh
 node scripts/test-site.mjs
@@ -134,7 +132,7 @@ bregoli's public IP. Edit the Caddyfile in place (it is a single-file bind mount
 
 Local check without DNS: `curl -I http://127.0.0.1:28102/`.
 
-The booking form needs `/api/public/*` on `soundcarvers.com.br` to reach the setlist app. Add this to the
+The booking calendar needs `/api/public/*` on `soundcarvers.com.br` to reach the setlist app. Add this to the
 `(soundcarvers_site)` snippet, before the file server, using the same upstream as the `setlist.soundcarvers.com.br`
 block:
 
