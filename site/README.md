@@ -14,9 +14,11 @@ palette live in `src/styles/global.css` and the component styles. The header and
 emblem in `src/assets/favicon.jpg`. The booking form loads React when it comes into view. The visitor can review
 the request in WhatsApp, copy it or use email. Contact details live in `src/site.ts`.
 
-Press `?`, `Cmd+K` or `Ctrl+K` to see the navigation shortcuts. In a viewer, use the arrow keys to change slides
-and Esc to close. The photo gallery and member profiles also accept horizontal swipes. On `/repertorio`, press
-`/` to focus the search field and Esc to clear it.
+Press `?`, `Cmd+K` or `Ctrl+K` to open the menu. Use Tab or Shift+Tab to move between links. Letter shortcuts
+work only inside the menu. On `/repertorio`, press `/` to focus the search field and Esc to clear it. The menu
+has a checkbox to disable `?` and `/`. The browser saves this preference when local storage is available.
+
+In a viewer, use the arrow keys to change slides and Esc to close. The gallery and member profiles also accept horizontal swipes.
 
 ## Content
 
