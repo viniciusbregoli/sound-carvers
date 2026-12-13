@@ -1,99 +1,50 @@
-<img src="public/favicon.svg" width="64" height="64" alt="">
+<img src="src/assets/favicon.jpg" width="64" alt="">
 
 # soundcarvers-site
 
-Public website of SoundCarvers, a rock cover band from Curitiba: **https://soundcarvers.com.br**.
-It sells the band to people who book shows (bars, events). The cover repertoire and videos lead, booking goes
-through WhatsApp, and the band's original songs get a smaller section. Visitor-facing copy is pt-BR.
+[SoundCarvers](https://soundcarvers.com.br) is a rock cover band from Curitiba. The site is in Brazilian Portuguese.
 
-## Stack
+## Brasa
 
-Astro (static output) with Tailwind v4, plus one React island: the booking form, loaded only when it scrolls into
-view. Fonts are self-hosted: Anton for display and Inter for body; film-edge captions use the system monospace.
-The other interactive pieces (header, reels, kinetic marquee, floating WhatsApp button) are small bundled scripts.
-Astro's CSP support hashes inline scripts into a `<meta>` policy, so nothing uses inline `style` attributes.
+The homepage opens with a live photo and the first three clips in show order. The member portraits open individual
+profiles with bios, influences and Instagram links. The full gallery includes the stage photos and backstage shots.
 
-## Visual identity: Monólito Esculpido
+Astro builds static pages with Tailwind v4. Instrument Serif and Inter are self-hosted. The warm photo filters and
+palette live in `src/styles/global.css` and the component styles. The header and the 64 px favicon share the gold
+emblem in `src/assets/favicon.jpg`. The booking form loads React when it comes into view. The visitor can review
+the request in WhatsApp, copy it or use email. Contact details live in `src/site.ts`.
 
-Cinematic and heavy, like an album cover shot on 35mm at a gig. The palette is fixed and lives in `@theme` in
-`src/styles/global.css`:
-
-| Token | Hex | Use |
-|---|---|---|
-| `obsidian`, `obsidian-2` | `#0B0D10`, `#0E1014` | page backgrounds |
-| `graphite`, `graphite-2` | `#171A20`, `#232730` | surfaces and cards |
-| `bone`, `stone` | `#EDE6D8`, `#A39B8F` | primary and secondary text |
-| `bronze`, `bronze-hot`, `bronze-deep` | `#B38A5A`, `#C89E6C`, `#6B533B` | accents, CTAs, hairlines; hover; depth |
-
-The brand mark is the `SC` monogram carved inside a bronze ring (`src/assets/monogram.svg`, rendered by
-`Logo.astro`; `public/favicon.svg` is the same mark on an obsidian disc). Shared classes in `global.css`:
-`.display` (Anton caps), `.eyebrow`, `.film-label` (35mm edge-print captions), `.ticks` (architectural corner
-ticks), `.grade` (common photo grade) and the `.btn` family.
-
-Motion lives in `src/styles/motion.css`:
-- CSS keyframes for the hero entrance (`.enter-settle`, `.enter-carve`, `.enter-rise`, `.enter-fade`, `.enter-draw`
-  with delay classes `.d-N`);
-- scroll-driven timelines for reveals and parallax (`.reveal`, `.reveal-title`, `.parallax`, `.parallax-hero`).
-  These use longhand properties on purpose: the minifier would otherwise fold them into an `animation` shorthand
-  that Chromium rejects;
-- a CSS equalizer (`Equalizer.astro`).
-
-The only JS-driven motion is `KineticMarquee.astro`, whose speed and skew follow scroll velocity.
-Everything is off under `prefers-reduced-motion`.
-
-Several components are re-implemented from 21st.dev sources (credited in each file's header comment): the
-grain, marquee, hover-play reel card, editorial testimonial, contact form, header and large-name footer.
+Press `?`, `Cmd+K` or `Ctrl+K` to see the navigation shortcuts. In a viewer, use the arrow keys to change slides
+and Esc to close. The photo gallery and member profiles also accept horizontal swipes. On `/repertorio`, press
+`/` to focus the search field and Esc to clear it.
 
 ## Content
 
-Everything the band edits lives in `src/content/*.json`, validated by the schemas in `src/content.config.ts`:
+Astro validates the JSON files in `src/content/` against `src/content.config.ts`.
 
-| File | What |
+| File | Usage |
 |---|---|
-| `songs.json` | Cover repertoire. `cover` is a file in `public/covers/`; `featured` puts the song on the home page. |
-| `shows.json` | Agenda. `private: true` shows as "Evento fechado". Past dates drop off at the next build. |
-| `reels.json` | Video cards. Without `video` the card says "Vídeo em breve". |
-| `packages.json`, `faq.json` | Formats and FAQ. |
-| `members.json` | The band. Optional `photo` (file name) and `focus` (see Photos). |
-| `originals.json`, `testimonials.json`, `venues.json` | Original songs, quotes (section hidden while empty), venues played. |
+| `songs.json` | The full repertoire. The homepage shows up to nine songs with covers from `public/covers/`, prioritizing `featured` entries. |
+| `reels.json` | One recording per song. Match the song ID, set the date, duration in seconds and display order. |
+| `members.json` | Portrait file, focal point, name, instrument, bio, influences and Instagram handle. |
+| `packages.json`, `faq.json` | Expandable show details under Contato. Items marked `placeholder` stay hidden. |
+| `testimonials.json` | The section stays hidden while the list is empty. |
 
-Contact details (WhatsApp, email, Instagram) are in `src/site.ts`.
-
-The home page shows the `featured` songs; `/repertorio` (`src/pages/repertorio.astro`) lists the whole of `songs.json`,
-grouped nacional / internacional, with a filter (`/` focuses it, Esc clears it).
-
-Items with `"placeholder": true` are seed data and render with a striped **EXEMPLO** badge. Replace them before launch.
+Each recording needs `public/media/reels/<id>.mp4` and `src/assets/photos/reels/<id>.jpg`. The build checks
+for both files and a matching song. Use a vertical MP4 with H.264 video and AAC audio. Only poster images load
+before a visitor selects a clip. Closing the player or changing tracks releases the previous video.
 
 ## Photos
 
-Photos go in `src/assets/photos/`, not `public/`: Astro resizes them at build time and serves AVIF and WebP
-with the original format as fallback, so commit the full-size original. Only spontaneous photos of the band
-playing are used; no posed shots.
+Put original photos in `src/assets/photos/`. Astro generates AVIF and WebP sizes with a fallback in the source
+format. Register gallery shots in `src/lib/live-photos.ts` with alt text and an optional focal point. The first
+three gallery images are chosen in `LiveGallery.astro`. The hero and link previews use `quarteto`.
 
-The approved live shots are in `src/assets/photos/live/` and listed, with alt text, caption, frame number and
-focal point, in `src/lib/live-photos.ts`. Sections import them by key:
-
-| Frame | Key | Where |
-|---|---|---|
-| 01 | `banda` | A banda (diptych, color) |
-| 02 | `bandaNoir` | A banda (diptych, black and white) |
-| 03 | `vocalBatera` | Hero (inset portrait, large screens) |
-| 04 | `quarteto` | Hero background, OG/link preview image |
-| 05 | `dupla` | Agenda |
-| 06 | `vertical` | Vídeos |
-| 07 | `trio` | Contato / orçamento backdrop |
-| 08 | `palco` | Formatos (banda completa) |
-| 09 | `closeup` | Formatos (acústico) |
-
-All nine also appear in the **Ao vivo** gallery (`LiveGallery.astro`), which opens a keyboard-navigable lightbox
-(arrow keys, Esc). To add a shot, drop the file in `src/assets/photos/live/` and add an entry to `livePhotos`.
-
-Member photos are optional: `src/assets/photos/members/<member-id>.jpg` (4:5 portrait, at least 1000 × 1250),
-where the ids are the `id` values in `members.json` (`vini`, `tassy`, `beca`, `athos`, `julio`). To use another file
-name, set `"photo": "athos-palco.jpg"` on that member.
+Member portraits default to `src/assets/photos/members/<id>.jpg`. Set `photo` in `members.json` to override the file
+name. Tassy's original portrait gets a warm tint in `Members.astro`.
 
 - Use lowercase file names without spaces or accents, e.g. `ensaio-2026.jpg`.
-- Every spot crops with `object-fit: cover`. If the crop cuts off someone's head, set a focal point:
+- Thumbnails crop with `object-fit: cover`. If the crop cuts off someone's head, set a focal point:
   `"50% 30%"` means 50% from the left and 30% from the top (like CSS `object-position`). Keywords also work:
   `"top"`, `"bottom left"`, `"center"`. Values snap to steps of 10%, because the CSP rules out inline styles and the
   classes are generated in advance (`@source inline` in `global.css`). Bad values fail the build with a clear message.
@@ -108,8 +59,14 @@ npm run build      # astro check + static build into dist/
 npm run preview    # serve dist/ locally
 ```
 
-Review screenshots (full page, 1440 px and 390 px, into `screenshots/`, which is gitignored) of a running
-preview server:
+After building, run the browser checks against the files in `dist/`. The script uses global Playwright with
+Chromium and intercepts the WhatsApp link. Set `CHROMIUM_PATH` to use a specific Chromium executable.
+
+```sh
+node scripts/test-site.mjs
+```
+
+To capture full pages at 1440 px and 390 px in the ignored `screenshots/` directory, run this against a local preview.
 
 ```sh
 node scripts/screenshot.mjs http://127.0.0.1:4321 /
