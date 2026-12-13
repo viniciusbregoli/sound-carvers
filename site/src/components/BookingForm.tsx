@@ -1,8 +1,8 @@
 // Booking form (layout re-implemented from 21st.dev meschacirung/contact-form, fields rewritten for bookers).
-// Visitors pick a plan and a free date, see a budget simulation and send the request. The request goes to the
-// setlist app (POST /api/public/booking), which emails the band. WhatsApp, copy and email stay as fallbacks.
+// Visitors pick a plan and a free date, see a budget simulation and send the request over WhatsApp, already
+// written. The free dates come from the setlist app (GET /api/public/availability); "copy" is the fallback.
 import { useEffect, useId, useMemo, useState, type ChangeEvent, type SubmitEvent, type ReactNode } from 'react';
-import { Check, ChevronDown, Copy, Mail, Send } from 'lucide-react';
+import { Check, ChevronDown, Copy } from 'lucide-react';
 import { siWhatsapp } from 'simple-icons';
 import DatePicker from '@/components/DatePicker';
 import SongPicker, { type PickableSong } from '@/components/SongPicker';
@@ -14,7 +14,6 @@ import {
   SPEAKER_COUNTS,
   YES_NO,
   bookingMessage,
-  bookingPayload,
   emptyBooking,
   maskPhone,
   validateBooking,
@@ -22,11 +21,11 @@ import {
   type BookingRequest,
 } from '@/lib/booking';
 import { estimate, money, suggestionList, type Plan, type Pricing } from '@/lib/quote';
-import { mailtoUrl, site, whatsappUrl } from '@/site';
+import { site, whatsappUrl } from '@/site';
 import { cn } from '@/lib/utils';
 
 /** Where the setlist app answers /api/public/*. Empty = same origin (Caddy proxies it). */
-const API = (import.meta.env.PUBLIC_BOOKING_API ?? '').replace(/\/$/, '');
+const API = (import.meta.env.PUBLIC_SETLIST_API ?? '').replace(/\/$/, '');
 
 const inputClass =
   'block w-full border border-bronze/25 bg-obsidian/80 px-3.5 py-3 text-base text-bone placeholder:text-stone/60 transition-colors focus:border-bronze-hot focus:outline-none aria-[invalid=true]:border-red-400';
@@ -99,16 +98,14 @@ function planSummary(p: Plan): string {
 }
 
 type Availability = { state: 'loading' } | { state: 'ready'; busy: Set<string> } | { state: 'error' };
-type Delivery = { state: 'idle' } | { state: 'sending' } | { state: 'sent' } | { state: 'failed'; error: string };
 
 export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; songs: PickableSong[] }) {
   const { plans, pricing, songs } = props;
   const uid = useId();
   const id = (k: string) => `${uid}-${k}`;
   const [req, setReq] = useState<BookingRequest>({ ...emptyBooking, plan: plans[0]?.id ?? '' });
-  const [website, setWebsite] = useState('');
   const [errors, setErrors] = useState<BookingErrors>({});
-  const [delivery, setDelivery] = useState<Delivery>({ state: 'idle' });
+  const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
   const [availability, setAvailability] = useState<Availability>({ state: 'loading' });
 
@@ -130,7 +127,6 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; so
   const set = <K extends keyof BookingRequest>(key: K, value: BookingRequest[K]) => {
     setReq((r) => ({ ...r, [key]: value }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
-    if (delivery.state === 'failed') setDelivery({ state: 'idle' });
   };
   const choosePlan = (next: Plan) => {
     setReq((r) => ({
@@ -186,28 +182,11 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; so
     return !first;
   };
 
-  const submit = async (e: SubmitEvent<HTMLFormElement>) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (delivery.state === 'sending' || !check()) return;
-    setDelivery({ state: 'sending' });
-    try {
-      const res = await fetch(`${API}/api/public/booking`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(bookingPayload(req, ctx, website)),
-        signal: AbortSignal.timeout(15000),
-      });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'Não conseguimos enviar agora.');
-      setDelivery({ state: 'sent' });
-    } catch (err) {
-      const reason = err instanceof Error && err.name !== 'TimeoutError' && err.name !== 'TypeError' ? err.message : 'Não conseguimos enviar agora.';
-      setDelivery({ state: 'failed', error: `${reason} Mande pelo WhatsApp: o pedido já vai escrito.` });
-    }
-  };
-
-  const sendWhatsapp = () => {
-    if (check()) window.open(whatsappUrl(message), '_blank', 'noopener');
+    if (!check()) return;
+    window.open(whatsappUrl(message), '_blank', 'noopener');
+    setSent(true);
   };
 
   const copy = async () => {
@@ -220,36 +199,8 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; so
     }
   };
 
-  if (delivery.state === 'sent') {
-    return (
-      <div className="border border-bronze/40 bg-graphite/95 p-6 sm:p-8" role="status" data-booking-sent>
-        <p className="display text-4xl text-bronze">Pedido enviado</p>
-        <p className="mt-4 text-lg">Recebemos seu pedido de show. {site.replyPromise}</p>
-        <p className="mt-2 text-stone">O valor que você viu é uma simulação. O orçamento final sai depois que a gente confirmar os detalhes com você.</p>
-        <button
-          type="button"
-          className="btn btn-ghost mt-6"
-          onClick={() => {
-            setReq({ ...emptyBooking, plan: plans[0]?.id ?? '' });
-            setDelivery({ state: 'idle' });
-          }}
-        >
-          Fazer outro pedido
-        </button>
-      </div>
-    );
-  }
-
   return (
     <form onSubmit={submit} noValidate className="border border-bronze/20 bg-graphite/95 p-4 backdrop-blur-sm sm:p-7">
-      {/* Honeypot for bots: hidden from people and screen readers. */}
-      <div className="sr-only" aria-hidden="true">
-        <label>
-          Site
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
-        </label>
-      </div>
-
       <fieldset>
         <legend className={legendClass}>
           <span className="text-bronze">01</span> Plano
@@ -330,9 +281,6 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; so
               autoComplete="tel-national"
               placeholder="(41) 99999-9999"
             />
-          </Field>
-          <Field id={id('email')} label="Seu email" optional error={errors.email}>
-            <input {...text('email')} type="email" autoComplete="email" placeholder="voce@exemplo.com" />
           </Field>
           <Field id={id('eventType')} label="Tipo de evento" error={errors.eventType}>
             <Select
@@ -474,27 +422,19 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; so
       )}
 
       <div className="mt-7 flex flex-col gap-3">
-        <button type="submit" className="btn btn-primary h-14 px-2 text-xs sm:text-sm" disabled={delivery.state === 'sending'}>
-          <Send className="size-5" aria-hidden="true" />
-          {delivery.state === 'sending' ? 'Enviando…' : 'Enviar pedido'}
+        <button type="submit" className="btn btn-primary h-14 px-2 text-xs sm:text-sm">
+          <WhatsAppGlyph className="size-5" />
+          Enviar pelo WhatsApp
         </button>
-        <div className="grid grid-cols-1 gap-2 min-[25rem]:grid-cols-3">
-          <button type="button" onClick={sendWhatsapp} className={cn('btn px-2 text-xs sm:text-sm', delivery.state === 'failed' ? 'btn-primary' : 'btn-ghost')}>
-            <WhatsAppGlyph className="size-4" />
-            WhatsApp
-          </button>
-          <button type="button" onClick={copy} className="btn btn-ghost px-2 text-xs sm:text-sm">
-            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
-            {copied ? 'Copiado' : 'Copiar'}
-          </button>
-          <a href={mailtoUrl('Orçamento de show', message)} className="btn btn-ghost px-2 text-xs sm:text-sm">
-            <Mail className="size-4" aria-hidden="true" />
-            Email
-          </a>
-        </div>
+        <button type="button" onClick={copy} className="btn btn-ghost px-2 text-xs sm:text-sm">
+          {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+          {copied ? 'Copiado' : 'Copiar pedido'}
+        </button>
       </div>
-      <p className={cn('mt-4 text-sm', delivery.state === 'failed' ? 'text-red-300' : 'text-stone')} role="status" aria-live="polite" data-delivery>
-        {delivery.state === 'failed' ? delivery.error : `O pedido chega no email da banda. ${site.replyPromise}`}
+      <p className="mt-4 text-sm text-stone" role="status" aria-live="polite">
+        {sent
+          ? 'Abrimos o WhatsApp com seu pedido. Se não abriu, use “Copiar pedido” e cole na conversa com a banda.'
+          : `Você confere a mensagem no WhatsApp antes de enviar. ${site.replyPromise}`}
       </p>
     </form>
   );
