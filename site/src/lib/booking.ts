@@ -1,4 +1,4 @@
-/** Booking request → the pt-BR message sent over WhatsApp or email. Kept pure so it is easy to test. */
+/** Booking request → the pt-BR message sent over WhatsApp. Kept pure so it is easy to test. */
 import { suggestionList, type Plan } from './quote';
 
 export const EVENT_TYPES = ['Bar ou pub', 'Evento corporativo', 'Aniversário ou festa particular', 'Casamento', 'Outro'] as const;
@@ -17,7 +17,6 @@ export interface BookingRequest {
   suggestions: string;
   name: string;
   whatsapp: string;
-  email: string;
   eventType: string;
   date: string;
   flexibleDate: boolean;
@@ -45,7 +44,6 @@ export const emptyBooking: BookingRequest = {
   suggestions: '',
   name: '',
   whatsapp: '',
-  email: '',
   eventType: '',
   date: '',
   flexibleDate: false,
@@ -84,7 +82,6 @@ export function validateBooking(r: BookingRequest, plan?: Plan): BookingErrors {
   if (r.name.trim().length < 2) e.name = 'Diga seu nome.';
   const digits = r.whatsapp.replace(/\D/g, '');
   if (digits.length < 10 || digits.length > 11) e.whatsapp = 'Informe o WhatsApp com DDD.';
-  if (r.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email.trim())) e.email = 'Confira o seu email.';
   if (!r.eventType) e.eventType = 'Escolha o tipo de evento.';
   if (!r.date && !r.flexibleDate) e.date = 'Escolha a data ou marque “data flexível”.';
   if (!r.region) e.region = 'Diga onde vai ser o evento.';
@@ -115,7 +112,6 @@ export function bookingMessage(r: BookingRequest, ctx: BookingContext): string {
   const lines: [string, string][] = [
     ['Nome', r.name.trim()],
     ['WhatsApp', r.whatsapp.trim()],
-    ['Email', r.email.trim()],
     ['Plano', ctx.plan?.name ?? ''],
     ['Evento', r.eventType],
     ['Data', date],
@@ -144,34 +140,4 @@ export function bookingMessage(r: BookingRequest, ctx: BookingContext): string {
     parts.push(`*Sugestões fora do repertório (${kind}):*\n${suggestions.join('\n')}`);
   }
   return `Olá, SoundCarvers! Quero um orçamento de show.\n\n${parts.join('\n\n')}`;
-}
-
-/** The JSON body for POST /api/public/booking (see setlist/server/booking.ts). */
-export function bookingPayload(r: BookingRequest, ctx: BookingContext, website: string) {
-  const suggestions = suggestionList(r.suggestions);
-  return {
-    name: r.name.trim(),
-    whatsapp: r.whatsapp.trim(),
-    email: r.email.trim(),
-    eventType: r.eventType,
-    date: r.date || null,
-    flexibleDate: r.flexibleDate,
-    place: r.place.trim(),
-    region: r.region,
-    venue: r.venue.trim(),
-    time: r.time,
-    duration: r.duration,
-    area: r.area,
-    sound: soundText(r),
-    audience: r.audience.trim(),
-    averageAge: r.averageAge,
-    crowdGenre: r.crowdGenre,
-    kids: r.kids,
-    source: r.source.trim(),
-    plan: ctx.plan?.name ?? '',
-    picks: ctx.pickTitles,
-    suggestions: suggestions.length ? `${ctx.plan?.suggestions === 'garantida' ? 'Garantidas' : 'Sem garantia'}:\n${suggestions.join('\n')}` : '',
-    estimate: ctx.estimate,
-    website,
-  };
 }
