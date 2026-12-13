@@ -66,6 +66,7 @@ const { id, label } = Astro.props;
   for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-viewer-dialog]')) {
     const slides = [...dialog.querySelectorAll<HTMLElement>('[data-slide]')];
     const stage = dialog.querySelector<HTMLElement>('.stage')!;
+    const closeButton = dialog.querySelector<HTMLButtonElement>('.close')!;
     const status = dialog.querySelector<HTMLElement>('[aria-live]')!;
     let index = 0;
     let opener: HTMLElement;
@@ -80,6 +81,7 @@ const { id, label } = Astro.props;
     }
 
     function show(position: number) {
+      if (slides[index].contains(document.activeElement)) closeButton.focus({ preventScroll: true });
       stop();
       slides[index].hidden = true;
       index = (position + slides.length) % slides.length;
@@ -105,7 +107,7 @@ const { id, label } = Astro.props;
         show(position);
       });
     });
-    dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+    closeButton.addEventListener('click', () => dialog.close());
     dialog.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
       button.addEventListener('click', () => show(index + Number(button.dataset.step)));
     });
