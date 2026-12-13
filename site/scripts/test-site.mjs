@@ -14,25 +14,17 @@ try {
   const videos = [];
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('console', (message) => {
-    // The booking test makes the API fail on purpose once.
-    if (message.location().url.endsWith('/api/public/booking')) return;
     if (message.type() === 'error') problems.push(message.text());
   });
 
   // Keep the built CSP active and prevent the booking test from contacting WhatsApp.
   const origin = 'https://soundcarvers.test';
-  // The setlist app's public API, faked: today is taken, bookings answer with `bookingStatus`.
+  // The setlist app's free-dates feed, faked: today is taken.
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
-  const bookings = [];
-  let bookingStatus = 502;
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
     if (url.pathname === '/api/public/availability') return route.fulfill({ json: { today, busy: [today] } });
-    if (url.pathname === '/api/public/booking') {
-      bookings.push(route.request().postDataJSON());
-      return route.fulfill({ status: bookingStatus, json: bookingStatus === 200 ? { ok: true } : { error: 'Não conseguimos enviar agora.' } });
-    }
     const path = url.pathname === '/' ? '/index.html' : url.pathname;
     if (path.endsWith('.mp4')) videos.push(path);
     await route.fulfill({ path: join('dist', extname(path) ? path : path + '.html') });
@@ -176,24 +168,12 @@ try {
   await free.click();
   assert.equal(await free.getAttribute('aria-pressed'), 'true');
 
-  // The API fails: the visitor is pointed to WhatsApp with the request already written.
   await submit();
-  await page.locator('[data-delivery].text-red-300').waitFor();
-  await page.getByRole('button', { name: 'WhatsApp' }).click();
   const booking = new URL(await page.evaluate(() => window.bookingUrl));
   assert.equal(booking.hostname, 'wa.me');
-  assert.match(booking.searchParams.get('text'), /Carla\?.*Premium.*Batel, Curitiba.*Legião Urbana/s);
-
-  bookingStatus = 200;
-  await submit();
-  await page.locator('[data-booking-sent]').waitFor();
-  const sent = bookings.at(-1);
-  assert.equal(sent.plan, 'Premium');
-  assert.equal(sent.region, 'Curitiba');
-  assert.equal(sent.sound, 'Não');
-  assert.equal(sent.picks.length, 2);
-  assert.match(sent.estimate, /^R\$/);
-  assert.equal(sent.website, '');
+  const text = booking.searchParams.get('text');
+  assert.match(text, /Carla\?.*Plano:\* Premium.*Batel, Curitiba.*Pré-orçamento \(simulação\):\* R\$.*Legião Urbana/s);
+  assert.match(await page.locator('form [role=status]').innerText(), /Abrimos o WhatsApp/);
 
   await press('Control+k');
   await press('l');
