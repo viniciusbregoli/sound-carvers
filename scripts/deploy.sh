@@ -64,9 +64,9 @@ deploy_site() {
   }
 
   sudo mkdir -p "$SITE_DEST"
-  # New hashed assets land before index.html changes (--delay-updates), and old files are removed only
-  # after everything else is in place (--delete-after), so visitors mid-load never hit a missing asset.
-  sudo rsync -a --delete-after --delay-updates --chmod=D755,F644 --chown=root:root "$site_dir/dist/" "$SITE_DEST/"
+  # Open tabs can request fingerprinted photos long after the HTML changes.
+  sudo rsync -a --checksum --delete-after --delay-updates --filter='protect /_astro/***' \
+    --chmod=D755,F644 --chown=root:root "$site_dir/dist/" "$SITE_DEST/"
 
   echo "Published $(find "$SITE_DEST" -type f | wc -l) files to $SITE_DEST"
 

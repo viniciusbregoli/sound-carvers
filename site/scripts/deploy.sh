@@ -19,8 +19,8 @@ fi
 [[ -f dist/index.html ]] || { echo "dist/index.html missing; run npm run build" >&2; exit 1; }
 
 sudo mkdir -p "$DEST"
-# New hashed assets land before index.html changes (--delay-updates), and old files are removed only
-# after everything else is in place (--delete-after), so visitors mid-load never hit a missing asset.
-sudo rsync -a --delete-after --delay-updates --chmod=D755,F644 --chown=root:root dist/ "$DEST/"
+# Open tabs can request fingerprinted photos long after the HTML changes.
+sudo rsync -a --checksum --delete-after --delay-updates --filter='protect /_astro/***' \
+  --chmod=D755,F644 --chown=root:root dist/ "$DEST/"
 
 echo "Published $(find "$DEST" -type f | wc -l) files to $DEST"
