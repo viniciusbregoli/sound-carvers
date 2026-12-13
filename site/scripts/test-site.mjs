@@ -14,14 +14,25 @@ try {
   const videos = [];
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('console', (message) => {
+    // The booking test makes the API fail on purpose once.
+    if (message.location().url.endsWith('/api/public/booking')) return;
     if (message.type() === 'error') problems.push(message.text());
   });
 
   // Keep the built CSP active and prevent the booking test from contacting WhatsApp.
   const origin = 'https://soundcarvers.test';
+  // The setlist app's public API, faked: today is taken, bookings answer with `bookingStatus`.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  const bookings = [];
+  let bookingStatus = 502;
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
+    if (url.pathname === '/api/public/availability') return route.fulfill({ json: { today, busy: [today] } });
+    if (url.pathname === '/api/public/booking') {
+      bookings.push(route.request().postDataJSON());
+      return route.fulfill({ status: bookingStatus, json: bookingStatus === 200 ? { ok: true } : { error: 'Não conseguimos enviar agora.' } });
+    }
     const path = url.pathname === '/' ? '/index.html' : url.pathname;
     if (path.endsWith('.mp4')) videos.push(path);
     await route.fulfill({ path: join('dist', extname(path) ? path : path + '.html') });
@@ -37,7 +48,7 @@ try {
   await page.goto(origin);
   await page.locator('form').scrollIntoViewIfNeeded();
   await page.locator('astro-island:not([ssr]) form').waitFor();
-  await page.locator('form summary').click();
+  await page.locator(`[data-day="${today}"][disabled]`).waitFor();
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     const clipped = await page.locator('form, form input, form select, form button, form a').evaluateAll((fields) =>
@@ -129,21 +140,60 @@ try {
   await press('?');
   await press('c');
   await page.waitForURL('**/#contrate');
-  await page.locator('form [type=submit]').click();
+  const submit = () => page.locator('form [type=submit]').click();
+  await submit();
   await focused('[name=name][aria-invalid=true]');
   await page.keyboard.type('Carla?');
   assert.equal(await page.locator('dialog[open]').count(), 0);
   assert.equal(new URL(page.url()).hash, '#contrate');
   await page.fill('[name=whatsapp]', '41999999999');
-  await page.locator('form [type=submit]').click();
+  await submit();
   await focused('select[aria-invalid=true]');
   await page.locator('form select').first().selectOption({ index: 1 });
   await page.check('[name=flexibleDate]');
-  await page.fill('[name=place]', 'Curitiba');
-  await page.locator('form [type=submit]').click();
+  await page.fill('[name=place]', 'Batel');
+  await submit();
+  await focused('select[aria-invalid=true]');
+  await page.locator('select[aria-invalid=true]').selectOption('Curitiba');
+
+  // Premium: pick songs from the repertoire, answer the sound questions and watch the simulation follow.
+  await page.locator('label', { has: page.locator('[name=plan][value=premium]') }).click();
+  await page.locator('[data-song-section] [type=search]').fill('legiao');
+  await page.locator('[name=picks]').first().check();
+  await page.locator('[data-song-section] [type=search]').fill('');
+  await page.locator('[name=picks]:not(:checked)').first().check();
+  assert.equal(await page.locator('[name=picks]:checked').count(), 2);
+  const estimateBefore = await page.locator('[data-estimate]').innerText();
+  const speakers = page.locator('form select').nth(3);
+  await speakers.selectOption('Não');
+  await page.locator('form select').nth(2).selectOption({ index: 1 });
+  assert.match(await page.locator('[data-quote]').innerText(), /Som da banda/);
+  assert.notEqual(await page.locator('[data-estimate]').innerText(), estimateBefore);
+  assert.match(await page.locator('[data-quote]').innerText(), /simulação/i);
+
+  // Choosing a date: the taken day can't be picked, a free one can.
+  const free = page.locator('[data-day]:not([disabled])').first();
+  await free.click();
+  assert.equal(await free.getAttribute('aria-pressed'), 'true');
+
+  // The API fails: the visitor is pointed to WhatsApp with the request already written.
+  await submit();
+  await page.locator('[data-delivery].text-red-300').waitFor();
+  await page.getByRole('button', { name: 'WhatsApp' }).click();
   const booking = new URL(await page.evaluate(() => window.bookingUrl));
   assert.equal(booking.hostname, 'wa.me');
-  assert.match(booking.searchParams.get('text'), /Carla\?.*Curitiba/s);
+  assert.match(booking.searchParams.get('text'), /Carla\?.*Premium.*Batel, Curitiba.*Legião Urbana/s);
+
+  bookingStatus = 200;
+  await submit();
+  await page.locator('[data-booking-sent]').waitFor();
+  const sent = bookings.at(-1);
+  assert.equal(sent.plan, 'Premium');
+  assert.equal(sent.region, 'Curitiba');
+  assert.equal(sent.sound, 'Não');
+  assert.equal(sent.picks.length, 2);
+  assert.match(sent.estimate, /^R\$/);
+  assert.equal(sent.website, '');
 
   await press('Control+k');
   await press('l');
@@ -173,6 +223,12 @@ try {
   assert.equal(await page.locator('[data-song]:visible').count(), 1);
   await press('Escape');
   assert.equal(await page.locator('#song-filter').inputValue(), '');
+  await page.selectOption('#genre-filter', 'Pop rock');
+  assert.equal(await page.locator('[data-song]:visible').count(), 3);
+  await page.selectOption('#artist-filter', 'Los Hermanos');
+  assert.equal(await page.locator('[data-song]:visible').count(), 1);
+  await page.selectOption('#genre-filter', '');
+  await page.selectOption('#artist-filter', '');
   await page.locator('[data-key="tempo-perdido"]').click();
   await page.waitForFunction(() => document.querySelector('video[src]').currentTime > 0);
   assert.equal(await page.locator('video[src]').getAttribute('src'), '/media/reels/tempo-perdido.mp4');
@@ -189,7 +245,7 @@ try {
     assert.equal(await page.locator('main').count(), 1);
   }
   assert.deepEqual(problems, []);
-  console.log('Passed layout, playback, profiles, gallery, shortcuts, booking and repertoire checks.');
+  console.log('Passed layout, playback, profiles, gallery, shortcuts, booking, calendar, budget and repertoire checks.');
 } finally {
   await browser.close();
 }
