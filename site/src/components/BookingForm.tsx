@@ -1,7 +1,7 @@
 // Booking form (layout re-implemented from 21st.dev meschacirung/contact-form, fields rewritten for bookers).
 // There is no backend: submitting opens WhatsApp with the request already written,
 // with "copy" and email as fallbacks.
-import { useId, useRef, useState, type ChangeEvent, type SubmitEvent, type ReactNode } from 'react';
+import { useId, useState, type ChangeEvent, type SubmitEvent, type ReactNode } from 'react';
 import { Check, ChevronDown, Copy, Mail } from 'lucide-react';
 import { siWhatsapp } from 'simple-icons';
 import {
@@ -82,7 +82,6 @@ export default function BookingForm() {
   const [errors, setErrors] = useState<BookingErrors>({});
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
 
   const set = <K extends keyof BookingRequest>(key: K, value: BookingRequest[K]) => {
     setReq((r) => ({ ...r, [key]: value }));
@@ -107,7 +106,7 @@ export default function BookingForm() {
     setErrors(found);
     const first = Object.keys(found)[0] as keyof BookingRequest | undefined;
     if (first) {
-      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      document.getElementById(id(first))?.focus();
       return;
     }
     window.open(whatsappUrl(message), '_blank', 'noopener');
@@ -125,7 +124,7 @@ export default function BookingForm() {
   };
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="border border-bronze/20 bg-graphite/95 p-6 backdrop-blur-sm sm:p-8">
+    <form onSubmit={submit} noValidate className="border border-bronze/20 bg-graphite/95 p-4 backdrop-blur-sm sm:p-7">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id={id('name')} label="Seu nome" error={errors.name}>
           <input {...text('name')} autoComplete="name" />
@@ -173,7 +172,7 @@ export default function BookingForm() {
 
       <details className="group mt-6 border-t border-bronze/20 pt-5 [&_summary::-webkit-details-marker]:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[0.6875rem] font-medium tracking-[0.16em] uppercase">
-          Mais detalhes (ajudam no orçamento)
+          Detalhes do show
           <ChevronDown className="size-4 text-bronze transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -198,17 +197,17 @@ export default function BookingForm() {
         </div>
       </details>
 
-      <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <button type="submit" className="btn btn-primary h-14 px-6 text-base">
+      <div className="mt-7 flex flex-col gap-3">
+        <button type="submit" className="btn btn-primary h-14 px-2 text-xs sm:text-sm">
           <WhatsAppGlyph className="size-5" />
           Enviar pelo WhatsApp
         </button>
         <div className="flex gap-2">
-          <button type="button" onClick={copy} className="btn btn-ghost flex-1 sm:flex-none">
+          <button type="button" onClick={copy} className="btn btn-ghost flex-1 px-2 text-xs sm:text-sm">
             {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
             {copied ? 'Copiado' : 'Copiar pedido'}
           </button>
-          <a href={mailtoUrl('Orçamento de show', message)} className="btn btn-ghost flex-1 sm:flex-none">
+          <a href={mailtoUrl('Orçamento de show', message)} className="btn btn-ghost flex-1 px-2 text-xs sm:text-sm">
             <Mail className="size-4" aria-hidden="true" />
             Email
           </a>
@@ -217,7 +216,7 @@ export default function BookingForm() {
       <p className="mt-4 text-sm text-stone" role="status" aria-live="polite">
         {sent
           ? 'Abrimos o WhatsApp com seu pedido. Se não abriu, use “Copiar pedido” ou mande por email.'
-          : 'O WhatsApp abre com o pedido já escrito; é só enviar. Respondemos em até 24 horas.'}
+          : 'Você confere a mensagem no WhatsApp antes de enviar. Respondemos em até 24 horas.'}
       </p>
     </form>
   );

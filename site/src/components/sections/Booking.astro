@@ -1,57 +1,22 @@
 ---
 import { Mail } from 'lucide-static';
 import { siInstagram, siTiktok, siWhatsapp } from 'simple-icons';
-import SectionHeading from '@/components/SectionHeading.astro';
+import Formats from './Formats.astro';
 import Photo from '@/components/Photo.astro';
 import BookingForm from '@/components/BookingForm';
 import { livePhotos } from '@/lib/live-photos';
 import { icon, brandIcon } from '@/lib/utils';
 import { site, whatsappUrl, defaultWhatsappText, mailtoUrl } from '@/site';
 
-const backdrop = livePhotos.trio;
-const facts = [
-  'Show de 1 a 2 horas, em 1 ou 2 sets',
-  'Com ou sem som próprio, a combinar conforme o local',
-  'Pedido de música: manda a lista antes que a gente vê o que dá',
-  'Curitiba e Região Metropolitana',
-];
+const backdrop = livePhotos.dezembro;
 ---
 
 <section id="contrate" class="relative isolate overflow-hidden border-t border-bronze/20" aria-labelledby="contrate-title">
-  <div class="absolute inset-0 -z-10 bg-obsidian" aria-hidden="true">
-    <Photo
-      src={backdrop.src}
-      alt=""
-      focus={backdrop.focus}
-      widths={[640, 960, 1280, 1600, 1920]}
-      sizes="100vw"
-      class="grade"
-    />
-    <!-- Obsidian falls in from the left and the edges so the copy and form stay readable while the trio shows on the right. -->
-    <div class="absolute inset-0 bg-gradient-to-b from-obsidian via-obsidian/55 to-obsidian"></div>
-    <div class="absolute inset-0 bg-gradient-to-r from-obsidian/95 via-obsidian/70 to-obsidian/25"></div>
-  </div>
-  <div class="mx-auto grid max-w-[90rem] gap-12 px-5 py-24 sm:px-10 sm:py-32 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+  <div class="mx-auto grid w-[90%] max-w-[90rem] grid-cols-1 gap-10 py-14 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] xl:gap-20 lg:py-24">
     <div>
-      <SectionHeading
-        id="contrate-title"
-        index="04"
-        label="Contrate"
-        title="Contratar a banda"
-        lead="Preenche o básico aqui e o pedido vai pronto pro nosso WhatsApp. A gente responde com data e valor."
-      />
-      <ul class="mt-8 space-y-3">
-        {
-          facts.map((r) => (
-            <li class="reveal flex items-start gap-3">
-              <span class="mt-2.5 h-px w-4 flex-none bg-bronze" aria-hidden="true" />
-              <span class="text-bone/90">{r}</span>
-            </li>
-          ))
-        }
-      </ul>
-      <div class="mt-10 space-y-3 border-t border-bronze/25 pt-8 text-sm">
-        <p class="film-label">Prefere falar direto?</p>
+      <h2 id="contrate-title" class="section-title">Contato</h2>
+      <p class="mt-6 max-w-md text-lg leading-relaxed">Pra saber o cachê e as datas livres, manda o dia e o local do show.</p>
+      <div class="mt-7 space-y-4">
         <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 font-semibold hover:text-bronze-hot">
           <Fragment set:html={brandIcon(siWhatsapp.path, 'size-5 text-bronze')} />
           {site.whatsapp.display}
@@ -83,9 +48,13 @@ const facts = [
           </a>
         </div>
       </div>
+      <Formats />
+      <div class="mt-10 aspect-video overflow-hidden">
+        <Photo src={backdrop.src} alt={backdrop.alt} widths={[480, 720, 960, 1280]} sizes="(max-width: 1023px) 90vw, 42vw" class="grade" />
+      </div>
     </div>
 
-    <div class="reveal">
+    <div>
       <BookingForm client:visible />
       <noscript>
         <p class="mt-4 text-sm text-stone">
