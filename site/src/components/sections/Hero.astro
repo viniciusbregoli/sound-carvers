@@ -1,83 +1,160 @@
 ---
-// Full-bleed live shot with the name carved in on top, like an album cover. Architectural corner ticks frame the
-// viewport. The photo settles from a slow push-in on load and the title is carved out from below
-// (styles/motion.css: .enter-*, delay classes .d-N).
+import { ArrowDown } from 'lucide-static';
+import Clip from '@/components/Clip.astro';
 import Photo from '@/components/Photo.astro';
 import { livePhotos } from '@/lib/live-photos';
-import { brandIcon } from '@/lib/utils';
-import { site, whatsappUrl, defaultWhatsappText } from '@/site';
-import { siWhatsapp } from 'simple-icons';
+import { icon } from '@/lib/utils';
+import type { Reel } from '@/lib/reels';
+import { site } from '@/site';
 
+interface Props { reels: Reel[] }
+const { reels } = Astro.props;
+const featured = reels.slice(0, 3);
+const sameShow = featured.every((r) => r.date === featured[0].date);
 const main = livePhotos.quarteto;
 ---
 
-<section data-hero class="relative isolate flex min-h-[100svh] flex-col overflow-hidden" aria-labelledby="hero-title">
-  <div class="absolute inset-0 -z-10 bg-obsidian">
-    <div class="enter-settle size-full">
-      <Photo
-        src={main.src}
-        alt={main.alt}
-        focus={main.focus}
-        widths={[640, 960, 1280, 1600]}
-        sizes="100vw"
-        loading="eager"
-        fetchpriority="high"
-        class="grade"
-      />
-    </div>
-    <!-- Obsidian falls over the photo from the bottom (and from the left on wide screens) so the type always reads. -->
-    <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/60 to-obsidian/25"></div>
-    <div class="absolute inset-0 hidden bg-gradient-to-r from-obsidian/80 via-obsidian/20 to-transparent lg:block"></div>
+<section data-hero aria-labelledby="hero-title">
+  <div class="hall">
+    <Photo
+      src={main.src}
+      alt={main.alt}
+      widths={[640, 960, 1280, 1600]}
+      sizes="(max-width: 700px) 120svh, 100vw"
+      class="enter-settle"
+      loading="eager"
+      fetchpriority="high"
+    />
   </div>
-
-  <div class="ticks enter-fade d-6 pointer-events-none absolute inset-3 top-[4.5rem] sm:inset-5 sm:top-20" aria-hidden="true"></div>
-
-  <div class="mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-5 pt-28 pb-8 sm:px-10 sm:pb-10 lg:pt-32">
-    <div class="mt-auto">
-      <p class="eyebrow enter-fade d-2">Banda de covers de rock · {site.city}/{site.state}</p>
-      <h1 id="hero-title" class="display mt-5 text-[clamp(4.25rem,17vw,14.5rem)] leading-[0.82] tracking-[-0.005em]">
-        <span class="sr-only">SoundCarvers, banda de covers de rock em Curitiba</span>
-        <span aria-hidden="true" class="enter-carve d-3 block">Sound</span>
-        <span aria-hidden="true" class="enter-carve d-4 block text-bone/90">Carvers</span>
-      </h1>
-      <span class="enter-draw d-5 mt-6 block h-px w-full max-w-xl bg-gradient-to-r from-bronze to-transparent" aria-hidden="true"></span>
-      <p class="enter-rise d-6 mt-6 max-w-xl text-lg leading-relaxed text-bone/85 sm:text-xl">
-        Rock nacional e gringo ao vivo para bares, festas e eventos em Curitiba e Região Metropolitana.
-      </p>
-      <div class="enter-rise d-7 mt-8 flex flex-col gap-3 sm:flex-row">
-        <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-          <Fragment set:html={brandIcon(siWhatsapp.path)} />
-          Pedir orçamento
-        </a>
-        <a href="#ao-vivo" class="btn btn-ghost">Ver a banda ao vivo</a>
-      </div>
+  <h1 id="hero-title" class="enter-rise" aria-label={`${site.name}, ${site.tagline}`}>Sound<i>Carvers</i></h1>
+  <div class="stagebar enter-fade d-2">
+    <div class="show-date">
+      <span>Ao vivo</span>
+      {sameShow && featured[0] && <time datetime={featured[0].date}>{featured[0].dateLabel}</time>}
     </div>
-
-    <dl class="enter-fade d-9 mt-12 grid gap-6 border-t border-bronze/25 pt-6 text-sm sm:grid-cols-3">
-      <div>
-        <dt class="film-label">Onde tocamos</dt>
-        <dd class="mt-2 text-bone/90">
-          Curitiba e Região Metropolitana
-          <span class="block text-stone">Bares, festas e eventos</span>
-        </dd>
-      </div>
-      <div>
-        <dt class="film-label">Show</dt>
-        <dd class="mt-2 text-bone/90">
-          1 a 2 horas ao vivo
-          <span class="block text-stone">Banda completa, com ou sem som</span>
-        </dd>
-      </div>
-      <div>
-        <dt class="film-label">Orçamento</dt>
-        <dd class="mt-2 text-bone/90">
-          WhatsApp{' '}
-          <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener noreferrer" class="font-mono text-bronze-hot tabular-nums hover:underline">
-            {site.whatsapp.display}
-          </a>
-          <span class="block text-stone">{site.replyPromise}</span>
-        </dd>
-      </div>
-    </dl>
+    {featured.map((reel) => <Clip reel={reel} compact />)}
+    <a href="#banda" class="round-control" aria-label="A banda" set:html={icon(ArrowDown)} />
   </div>
 </section>
+
+<style>
+  section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: clamp(55vw, 100svh, 77vw);
+    background: #0e0806;
+  }
+  .hall,
+  .hall::after,
+  section::before {
+    position: absolute;
+    inset: 0;
+  }
+  .hall {
+    z-index: -2;
+    top: 8%;
+    overflow: hidden;
+  }
+  .hall :global(img) {
+    object-position: 50% 53%;
+    filter: contrast(1.06) saturate(1.23) brightness(1.13);
+  }
+  .hall::after {
+    content: '';
+    background:
+      linear-gradient(#110707, #1d0d07a6 29%, transparent 52%, #17040111 67%, #0b0705e6 89%, #0b0705),
+      radial-gradient(ellipse at 50% 54%, transparent 32%, #1509056b 85%);
+  }
+  section::before {
+    content: '';
+    z-index: -1;
+    mix-blend-mode: screen;
+    background:
+      radial-gradient(ellipse 45% 76% at -5% 65%, #ff781eba, #fa380657 31%, transparent 73%),
+      radial-gradient(ellipse 30% 78% at 101% 22%, #ff59127d, #ca170736 35%, transparent 80%);
+  }
+  h1 {
+    position: absolute;
+    top: 10%;
+    width: 100%;
+    text-align: center;
+    font: 400 18.9vw/1 var(--font-display);
+    letter-spacing: -0.035em;
+    text-shadow: 0 2px 25px #351c1366;
+  }
+  i {
+    color: var(--color-bronze-hot);
+    letter-spacing: -0.043em;
+    padding-left: 0.035em;
+  }
+  .stagebar {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #ffe6c44d;
+    padding: 2.15vw 0 2.5vw;
+  }
+  .show-date {
+    font: italic 400 clamp(1.4rem, 2.4vw, 3.75rem)/1 var(--font-display);
+    color: var(--color-bronze);
+  }
+  time {
+    display: block;
+    margin-top: 0.5em;
+    font: 500 clamp(0.65rem, 0.76vw, 1rem)/1.4 var(--font-sans);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-stone);
+  }
+  @media (min-aspect-ratio: 5/3) {
+    .hall :global(img) {
+      object-position: center 27%;
+    }
+  }
+  @media (min-width: 701px) and (max-width: 760px) {
+    .round-control {
+      display: none;
+    }
+    .show-date {
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 700px) {
+    section {
+      height: max(100svh, 40rem);
+    }
+    .hall {
+      top: 16%;
+      bottom: 9%;
+    }
+    .hall :global(img) {
+      object-position: 59% center;
+    }
+    .hall::after {
+      background: linear-gradient(#0e0806, transparent 48%, #17040110 64%, #0e0806 98%);
+    }
+    h1 {
+      top: max(5rem, 12%);
+      font-size: min(33vw, 16.4svh);
+      line-height: 0.81;
+    }
+    i {
+      display: block;
+    }
+    .stagebar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: 2.6vw;
+      padding-block: 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+    }
+    .show-date,
+    .round-control {
+      display: none;
+    }
+  }
+</style>

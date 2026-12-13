@@ -1,79 +1,17 @@
 ---
-import { Mail } from 'lucide-static';
-import { siInstagram, siTiktok, siWhatsapp } from 'simple-icons';
-import Logo from '@/components/Logo.astro';
-import { icon, brandIcon } from '@/lib/utils';
-import { site, whatsappUrl, defaultWhatsappText, mailtoUrl } from '@/site';
-
-const year = new Date().getFullYear();
-const contacts = [
-  { href: whatsappUrl(defaultWhatsappText), label: site.whatsapp.display, ariaLabel: `WhatsApp ${site.whatsapp.display}`, svg: brandIcon(siWhatsapp.path, 'size-4'), external: true },
-  { href: mailtoUrl('Show da SoundCarvers'), label: site.email, ariaLabel: `Email ${site.email}`, svg: icon(Mail, 'size-4'), external: false },
-  { href: site.instagram.url, label: `Instagram · @${site.instagram.handle}`, ariaLabel: `Instagram @${site.instagram.handle}`, svg: brandIcon(siInstagram.path, 'size-4'), external: true },
-  { href: site.tiktok.url, label: `TikTok · @${site.tiktok.handle}`, ariaLabel: `TikTok @${site.tiktok.handle}`, svg: brandIcon(siTiktok.path, 'size-4'), external: true },
-];
-const links = [
-  { href: '/#formatos', label: 'Formato' },
-  { href: '/#banda', label: 'A banda' },
-  { href: '/#ao-vivo', label: 'Ao vivo' },
-  { href: '/#contrate', label: 'Contratar' },
-];
+import { ArrowUp } from 'lucide-static';
+import { icon } from '@/lib/utils';
+import { site } from '@/site';
 ---
 
-<footer class="relative overflow-hidden border-t border-bronze/20 bg-obsidian-2 pb-28 sm:pb-10">
-  <div class="mx-auto grid max-w-[90rem] gap-10 px-5 pt-14 sm:px-10 md:grid-cols-[1.4fr_1fr_1fr]">
-    <div>
-      <Logo wordmark={false} markClass="size-12" />
-      <p class="mt-5 max-w-xs text-sm leading-relaxed text-stone">
-        Banda de covers de rock de {site.city} e Região Metropolitana. Rock nacional e gringo ao vivo para bares, festas e eventos.
-      </p>
-    </div>
-    <div>
-      <h2 class="eyebrow">Contato</h2>
-      <ul class="mt-4 space-y-3 text-sm">
-        {
-          contacts.map((c) => (
-            <li>
-              <a
-                href={c.href}
-                aria-label={c.ariaLabel}
-                {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                class="inline-flex items-center gap-2.5 text-bone/90 transition-colors hover:text-bronze-hot"
-              >
-                <Fragment set:html={c.svg} />
-                {c.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-    <nav aria-label="Rodapé">
-      <h2 class="eyebrow">Navegue</h2>
-      <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm text-bone/90">
-        {links.map((l) => <li><a class="transition-colors hover:text-bronze-hot" href={l.href}>{l.label}</a></li>)}
-      </ul>
+<footer class="border-t border-bone/15 bg-obsidian-2">
+  <div class="mx-auto flex w-[90%] max-w-[90rem] flex-wrap items-center justify-between gap-6 py-8 text-sm text-stone">
+    <p>© {new Date().getFullYear()} {site.name} · {site.city}/{site.state}</p>
+    <nav aria-label="Rodapé" class="flex flex-wrap items-center gap-5">
+      <a class="hover:text-bronze" href="/#contrate">Contato</a>
+      <a class="hover:text-bronze" href="/termos">Termos</a>
+      <a class="hover:text-bronze" href="/privacidade">Privacidade</a>
+      <a href="#conteudo" class="round-control" aria-label="Voltar ao topo" set:html={icon(ArrowUp)} />
     </nav>
-  </div>
-
-  <!-- Outlined so the wordmark reads as an engraving: bronze hairline, no fill. -->
-  <p
-    class="display pointer-events-none mt-12 text-center text-[18.5vw] leading-[0.8] text-transparent select-none [-webkit-text-stroke:1px_var(--color-bronze-deep)] xl:text-[15rem]"
-    aria-hidden="true"
-  >
-    SoundCarvers
-  </p>
-
-  <div class="film-label mx-auto mt-6 flex max-w-[90rem] flex-col gap-2 px-5 sm:flex-row sm:items-center sm:justify-between sm:px-10">
-    <p>© {year} SoundCarvers · {site.city}/{site.state}</p>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <nav aria-label="Documentos legais" class="flex items-center gap-2.5">
-        <a class="transition-colors hover:text-bronze-hot" href="/termos">Termos</a>
-        <span aria-hidden="true" class="text-bronze-deep">·</span>
-        <a class="transition-colors hover:text-bronze-hot" href="/privacidade">Privacidade</a>
-      </nav>
-      <span aria-hidden="true" class="hidden text-bronze-deep sm:inline">·</span>
-      <p>Orçamento: {site.whatsapp.display}</p>
-    </div>
   </div>
 </footer>

@@ -1,94 +1,123 @@
 ---
-// Sticky header that turns solid on scroll, with a full-screen mobile menu
-// (re-implemented from 21st.dev efferd/header-2).
 import { Menu, X } from 'lucide-static';
-import { siWhatsapp } from 'simple-icons';
+import { siInstagram, siTiktok } from 'simple-icons';
 import Logo from '@/components/Logo.astro';
 import { icon, brandIcon } from '@/lib/utils';
-import { whatsappUrl, defaultWhatsappText } from '@/site';
+import { site } from '@/site';
 
 const links = [
-  { href: '/#formatos', label: 'Formato' },
-  { href: '/#banda', label: 'A banda' },
-  { href: '/#ao-vivo', label: 'Ao vivo' },
+  { href: '/#banda', label: 'A banda', key: 'A' },
+  { href: '/#ao-vivo', label: 'Ao vivo', key: 'V' },
+  { href: '/#repertorio', label: 'Repertório', key: 'R' },
+  { href: '/#contrate', label: 'Contato', key: 'C' },
+];
+const commands = [
+  ...links,
+  { href: '/#fotos', label: 'Fotos', key: 'F' },
+  { href: '/repertorio', label: 'Lista completa', key: 'L' },
+  { href: '/', label: 'Início', key: 'I' },
 ];
 ---
 
-<header
-  data-header
-  class="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-gradient-to-b from-obsidian/70 to-transparent transition-colors duration-300 data-[scrolled]:border-bronze/20 data-[scrolled]:bg-obsidian/90 data-[scrolled]:backdrop-blur-md"
->
-  <nav class="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-6 px-5 sm:px-10" aria-label="Principal">
-    <a href="/" class="-m-1 p-1" aria-label="SoundCarvers, página inicial"><Logo /></a>
-
-    <ul class="hidden items-center gap-0.5 lg:flex">
-      {
-        links.map((l) => (
-          <li>
-            <a href={l.href} class="px-3 py-2 font-mono text-[0.6875rem] tracking-[0.2em] text-stone uppercase transition-colors hover:text-bronze-hot">
-              {l.label}
-            </a>
-          </li>
-        ))
-      }
+<header data-header>
+  <nav aria-label="Principal">
+    <a href="/" class="logo" aria-label="SoundCarvers, página inicial"><Logo /></a>
+    <ul>
+      {links.map((link) => (
+        <li><a href={link.href} title={`${link.label} (${link.key})`}>{link.label}</a></li>
+      ))}
     </ul>
-
-    <div class="flex items-center gap-2">
-      <a href="/#contrate" class="btn btn-primary hidden min-h-10 px-4 text-xs sm:inline-flex">Contratar a banda</a>
-      <a
-        href={whatsappUrl(defaultWhatsappText)}
-        target="_blank"
-        rel="noopener"
-        class="grid size-10 place-items-center text-bone transition-colors hover:text-bronze-hot sm:hidden"
-        aria-label="Chamar no WhatsApp"
-        set:html={brandIcon(siWhatsapp.path, 'size-5')}
-      />
-      <button
-        type="button"
-        data-menu-open
-        class="grid size-10 place-items-center text-bone transition-colors hover:text-bronze-hot lg:hidden"
-        aria-expanded="false"
-        aria-controls="menu-mobile"
-        aria-label="Abrir menu"
-        set:html={icon(Menu, 'size-6')}
-      />
+    <div class="social">
+      <a href={site.instagram.url} target="_blank" rel="noopener" aria-label="Instagram" set:html={brandIcon(siInstagram.path)} />
+      <a href={site.tiktok.url} target="_blank" rel="noopener" aria-label="TikTok" set:html={brandIcon(siTiktok.path)} />
+      <button type="button" data-menu-open aria-haspopup="dialog" aria-controls="commands" aria-label="Menu e atalhos" title="Menu e atalhos (⌘ K ou ?)" set:html={icon(Menu, 'size-6')} />
     </div>
   </nav>
-
-  <div
-    id="menu-mobile"
-    data-menu
-    hidden
-    class="fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-obsidian px-5 pt-3 pb-8 sm:px-10 lg:hidden"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Menu"
-  >
-    <div class="flex h-13 items-center justify-between">
-      <Logo />
-      <button
-        type="button"
-        data-menu-close
-        class="grid size-10 place-items-center hover:text-bronze-hot"
-        aria-label="Fechar menu"
-        set:html={icon(X, 'size-6')}
-      />
-    </div>
-    <ul class="mt-8 flex flex-col">
-      {
-        links.map((l, i) => (
-          <li class="border-b border-bronze/20">
-            <a href={l.href} data-menu-link class="display flex items-baseline justify-between py-4 text-5xl transition-colors hover:text-bronze-hot">
-              {l.label}
-              <span class="film-label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <a href="/#contrate" data-menu-link class="btn btn-primary mt-auto w-full text-base">Contratar a banda</a>
-  </div>
 </header>
+
+<dialog id="commands" aria-labelledby="menu-title" class="w-[26rem] p-6 sm:p-8">
+  <div class="mb-5 flex items-center justify-between">
+    <h2 id="menu-title" class="display text-4xl text-bronze italic">Atalhos</h2>
+    <button type="button" class="round-control" aria-label="Fechar menu" autofocus set:html={icon(X)} />
+  </div>
+  {commands.map((link) => (
+    <a href={link.href} data-hotkey={link.key} class="flex items-center justify-between border-t border-bone/20 py-3 hover:text-bronze">
+      {link.label}<kbd class="kbd">{link.key}</kbd>
+    </a>
+  ))}
+  <p class="mt-5 text-sm leading-loose text-stone">
+    Menu <kbd class="kbd">⌘ K</kbd> <kbd class="kbd">Ctrl K</kbd> <kbd class="kbd">?</kbd><br />
+    Navegar <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> · Fechar <kbd class="kbd">Esc</kbd>
+  </p>
+</dialog>
+
+<style>
+  header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    transition: background-color 0.2s;
+  }
+  nav {
+    margin: auto;
+    width: 90%;
+    height: clamp(4.75rem, 6.9vw, 8rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: height 0.2s;
+  }
+  .logo {
+    width: clamp(3rem, 4.4vw, 5rem);
+    aspect-ratio: 1;
+    transition: width 0.2s;
+  }
+  header[data-scrolled] {
+    background: color-mix(in srgb, var(--color-obsidian) 95%, transparent);
+    border-bottom: 1px solid #fff1;
+    backdrop-filter: blur(10px);
+  }
+  [data-scrolled] nav {
+    height: 4rem;
+  }
+  [data-scrolled] .logo {
+    width: 2.75rem;
+  }
+  ul {
+    display: flex;
+    gap: 3.2vw;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(0.6875rem, 0.86vw, 1rem);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  li a {
+    display: block;
+    padding-block: 0.875rem;
+    white-space: nowrap;
+  }
+  .social {
+    display: flex;
+    gap: clamp(0px, 0.5vw, 1rem);
+  }
+  .social > * {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  nav :is(a, button):hover {
+    color: var(--color-bronze);
+  }
+  @media (max-width: 760px) {
+    ul {
+      display: none;
+    }
+  }
+</style>
 
 <script>
   const header = document.querySelector<HTMLElement>('[data-header]')!;
@@ -96,20 +125,23 @@ const links = [
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
-  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
-  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]')!;
-
-  const setOpen = (open: boolean) => {
-    menu.hidden = !open;
-    openBtn.setAttribute('aria-expanded', String(open));
-    document.documentElement.classList.toggle('overflow-hidden', open);
-    (open ? closeBtn : openBtn).focus();
-  };
-  openBtn.addEventListener('click', () => setOpen(true));
-  closeBtn.addEventListener('click', () => setOpen(false));
-  menu.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  const menu = document.querySelector<HTMLDialogElement>('#commands')!;
+  const links = [...menu.querySelectorAll<HTMLAnchorElement>('a[data-hotkey]')];
+  document.querySelector('[data-menu-open]')!.addEventListener('click', () => menu.showModal());
+  menu.querySelector('button')!.addEventListener('click', () => menu.close());
+  menu.addEventListener('click', (e) => {
+    if (e.target === menu || (e.target as Element).closest('a')) menu.close();
+  });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !menu.hidden) setOpen(false);
+    if (e.defaultPrevented || e.repeat || e.isComposing || (e.target as Element).closest('input, textarea, select, [contenteditable]')) return;
+    if (!menu.open && document.querySelector('dialog[open]')) return;
+    const key = e.key.toUpperCase();
+    if ((key === 'K' && (e.metaKey || e.ctrlKey)) || key === '?') {
+      e.preventDefault();
+      if (menu.open) menu.close();
+      else menu.showModal();
+    } else if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+      links.find((link) => link.dataset.hotkey === key)?.click();
+    }
   });
 </script>

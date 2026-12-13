@@ -1,30 +1,27 @@
 @import 'tailwindcss';
-@import '@fontsource/anton/400.css';
+@import '@fontsource/instrument-serif/latin-400.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
 @import '@fontsource-variable/inter';
 @import './motion.css';
 
 /* Photo focal points (lib/photos.ts focusClass) on a 10% grid; generated here because the CSP forbids inline styles. */
 @source inline('object-[{0..100..10}%_{0..100..10}%]');
 
-/*
- * Monólito Esculpido. Obsidian backgrounds, graphite surfaces, bone-stone text, sculpted bronze as the single accent
- * (actions, active states, hairlines). Values are the approved brand hexes; keep new colors inside this palette.
- */
 @theme {
-  --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Film-edge captions and frame numbers. A system stack on purpose: no extra font download for 10px labels. */
   --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
 
-  --color-obsidian: #0b0d10;
-  --color-obsidian-2: #0e1014;
-  --color-graphite: #171a20;
-  --color-graphite-2: #232730;
-  --color-bone: #ede6d8;
-  --color-stone: #a39b8f;
-  --color-bronze: #b38a5a;
-  --color-bronze-hot: #c89e6c;
-  --color-bronze-deep: #6b533b;
+  --color-obsidian: #120e0d;
+  --color-obsidian-2: #190f0c;
+  --color-graphite: #211916;
+  --color-graphite-2: #3d2920;
+  --color-bone: #fff1d9;
+  --color-stone: #c7b6a4;
+  --color-bronze: #ffbd72;
+  --color-bronze-hot: #ffd9a1;
+  --color-bronze-deep: #81502e;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -95,9 +92,8 @@
   .display {
     font-family: var(--font-display);
     font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0.005em;
-    line-height: 0.9;
+    letter-spacing: -0.025em;
+    line-height: 1;
     text-wrap: balance;
   }
 
@@ -147,10 +143,8 @@
     background-repeat: no-repeat;
   }
 
-  /* Shared grade for live photos: a touch more contrast and less saturation, so shots from different nights sit
-     together on the obsidian page. */
   .grade {
-    filter: contrast(1.06) saturate(0.88) brightness(0.96);
+    filter: contrast(1.05) saturate(1.16);
   }
 
   .btn {
@@ -268,5 +262,57 @@
       flex-wrap: wrap;
       flex: 1 1 auto;
     }
+  }
+}
+
+@layer base {
+  button, summary {
+    cursor: pointer;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  dialog {
+    margin: auto;
+    max-width: 92vw;
+    max-height: 92svh;
+    background: var(--color-obsidian);
+    color: var(--color-bone);
+    border: 1px solid color-mix(in srgb, var(--color-bone) 18%, transparent);
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: rgb(10 6 4 / 86%);
+  }
+}
+
+@layer components {
+  .chapter {
+    width: min(90%, 90rem);
+    margin-inline: auto;
+    padding-block: clamp(3rem, 6vw, 7rem);
+    border-top: 1px solid rgb(255 241 217 / 16%);
+  }
+  .section-title {
+    font: italic 400 clamp(3.75rem, 7.7vw, 8rem)/1 var(--font-display);
+    letter-spacing: -0.04em;
+    color: var(--color-bronze);
+  }
+  .chapter > .section-title {
+    margin-bottom: clamp(1.5rem, 3.5vw, 4rem);
+  }
+  .round-control {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(255 241 217 / 40%);
+    border-radius: 50%;
+    background: rgb(18 14 13 / 65%);
+    transition: color 180ms, background-color 180ms;
+  }
+  .round-control:is(:hover,:focus-visible) {
+    background: var(--color-bone);
+    color: var(--color-obsidian);
   }
 }
