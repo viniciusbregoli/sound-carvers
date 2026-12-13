@@ -35,7 +35,7 @@ const groups = [
             placeholder="Música ou artista"
             class="h-12 min-w-0 flex-1 bg-transparent text-bone placeholder:text-stone focus:outline-none"
           />
-          <kbd class="kbd text-stone" aria-hidden="true">/</kbd>
+          <kbd class="kbd text-stone [body:has(#quick-keys:not(:checked))_&]:hidden" aria-hidden="true">/</kbd>
         </label>
         <p class="film-label" aria-live="polite">
           <span id="song-count" class="text-bronze">{songs.length}</span> de {songs.length} músicas
@@ -133,7 +133,7 @@ const groups = [
     const t = e.target as HTMLElement;
     const typing = t.matches('input, textarea, select, [contenteditable]');
     const dialogOpen = document.querySelector('dialog[open]') !== null;
-    if (e.key === '/' && !typing && !dialogOpen && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (e.key === '/' && !typing && !dialogOpen && !e.metaKey && !e.ctrlKey && !e.altKey && document.querySelector('#quick-keys:checked')) {
       e.preventDefault();
       input.focus();
     } else if (e.key === 'Escape' && document.activeElement === input) {
