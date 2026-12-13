@@ -1,0 +1,31 @@
+---
+import Viewer from './Viewer.astro';
+import type { Reel } from '@/lib/reels';
+
+interface Props { reels: Reel[] }
+const { reels } = Astro.props;
+---
+
+<Viewer id="player" label="Vídeos ao vivo">
+  {reels.map((r) => (
+    <figure data-slide={r.id} hidden>
+      <video data-src={r.video} preload="none" controls playsinline aria-label={`${r.song} ao vivo`}></video>
+      <figcaption class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+        <span>{r.song} · {r.artist}</span>
+        <a class="shrink-0 text-xs text-bronze underline" href={r.video}>Abrir MP4</a>
+      </figcaption>
+    </figure>
+  ))}
+</Viewer>
+
+<style>
+  video {
+    width: min(91vw, 42svh, calc((92svh - 8rem) * 9 / 16));
+    aspect-ratio: 9 / 16;
+    margin: auto;
+    background: black;
+  }
+  figure {
+    min-width: min(91vw, 20rem);
+  }
+</style>

@@ -1,105 +1,150 @@
 ---
-// Band diptych (studio + backstage) followed by the five member profiles with real portraits, bios, origins,
-// Top 5 influences and Instagram links. Photos render cleanly without captions or index numbers underneath.
-import { siInstagram } from 'simple-icons';
+import type { CollectionEntry } from 'astro:content';
+import { ArrowUpRight, Plus } from 'lucide-static';
 import Photo from '@/components/Photo.astro';
-import SectionHeading from '@/components/SectionHeading.astro';
-import { livePhotos } from '@/lib/live-photos';
+import Viewer from '@/components/Viewer.astro';
 import { memberPhoto } from '@/lib/photos';
-import { brandIcon } from '@/lib/utils';
+import { icon } from '@/lib/utils';
 
-interface Props {
-  members: {
-    id: string;
-    name: string;
-    role: string;
-    origin: string;
-    instagram: string;
-    bio: string;
-    top5: string[];
-    photo?: string;
-    alt: string;
-    focus?: string;
-    placeholder: boolean;
-  }[];
-}
-const { members } = Astro.props;
-const roster = members.map((m) => ({ ...m, image: memberPhoto(m.id, m.photo) }));
-const diptych = [livePhotos.estudio, livePhotos.bastidores];
+interface Props { members: (CollectionEntry<'members'>['data'] & { id: string })[] }
+const roster = Astro.props.members.map((m) => ({ ...m, image: memberPhoto(m.id, m.photo) }));
 ---
 
-<section id="banda" class="mx-auto max-w-[90rem] px-5 py-24 sm:px-10 sm:py-32" aria-labelledby="banda-title">
-  <SectionHeading id="banda-title" index="02" label="A banda" title="Quem toca" />
-
-  <div class="mt-14 grid gap-6 sm:grid-cols-2 sm:gap-8">
-    {
-      diptych.map((p, i) => (
-        <div class:list={['reveal', i === 1 && 'sm:mt-16']}>
-          <div class="relative aspect-[3/4] overflow-hidden border border-bronze/20 bg-graphite">
-            <Photo
-              src={p.src}
-              alt={p.alt}
-              focus={p.focus}
-              widths={[480, 720, 960, 1280]}
-              sizes="(min-width: 1440px) 700px, (min-width: 640px) 46vw, calc(100vw - 2.5rem)"
-              class="grade"
-            />
-          </div>
-        </div>
-      ))
-    }
-  </div>
-
-  <ul class="mt-20 border-t border-bronze/25">
-    {
-      roster.map((m) => (
-        <li class="reveal grid items-start gap-6 border-b border-bronze/25 py-10 md:grid-cols-[17rem_1fr] md:gap-10 lg:grid-cols-[19rem_1fr] lg:py-12">
-          {m.image && (
-            <div class="relative aspect-[10/9] w-full overflow-hidden border border-bronze/20 bg-graphite">
-              <Photo
-                src={m.image}
-                alt={m.alt}
-                focus={m.focus}
-                widths={[360, 560, 720, 960]}
-                sizes="(min-width: 1024px) 304px, (min-width: 768px) 272px, calc(100vw - 2.5rem)"
-                class="grade"
-              />
-            </div>
-          )}
-
-          <div class="flex min-w-0 flex-col">
-            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-              <h3 class="display text-4xl sm:text-5xl lg:text-6xl">{m.name}</h3>
-              <a
-                href={`https://instagram.com/${m.instagram}`}
-                target="_blank"
-                rel="noopener"
-                class="film-label inline-flex items-center gap-2 text-bone/85 transition-colors hover:text-bronze-hot"
-              >
-                <Fragment set:html={brandIcon(siInstagram.path, 'size-3.5 text-bronze')} />
-                @{m.instagram}
-              </a>
-            </div>
-
-            <p class="film-label mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span class="text-bronze">{m.role}</span>
-              <span aria-hidden="true">·</span>
-              <span>{m.origin}</span>
-            </p>
-
-            {m.bio && <p class="mt-5 max-w-2xl text-base leading-relaxed text-bone/85">{m.bio}</p>}
-
-            {m.top5.length > 0 && (
-              <div class="mt-6 flex flex-wrap items-center gap-2">
-                <span class="film-label mr-1 text-bronze">Top 5</span>
-                {m.top5.map((band) => (
-                  <span class="border border-bronze/25 bg-graphite px-2.5 py-1 text-xs text-bone/90">{band}</span>
-                ))}
-              </div>
-            )}
-          </div>
-        </li>
-      ))
-    }
+<section id="banda" class="chapter" aria-labelledby="banda-title">
+  <h2 id="banda-title" class="section-title">A banda</h2>
+  <ul class="portraits">
+    {roster.map((m) => (
+      <li>
+        <button type="button" data-viewer="profiles" data-key={m.id} aria-haspopup="dialog" aria-label={`${m.name}, ${m.role}`}>
+          <span class:list={['print', { toned: m.photo?.includes('noir') }]}>
+            {m.image && <Photo src={m.image} alt={m.alt} focus={m.focus} widths={[320, 480, 720]} sizes="(max-width: 700px) 45vw, 18vw" class="grade" />}
+            <span class="round-control plus" set:html={icon(Plus, 'size-4')} />
+          </span>
+          <span class="name">{m.name.split(' ')[0]}</span>
+          <span class="text-sm text-stone">{m.role}</span>
+        </button>
+      </li>
+    ))}
   </ul>
+  <Viewer id="profiles" label="Integrantes da SoundCarvers">
+    {roster.map((m) => (
+      <article data-slide={m.id} hidden>
+        <div class:list={['print', { toned: m.photo?.includes('noir') }]}>
+          {m.image && <Photo src={m.image} alt={m.alt} focus={m.focus} widths={[480, 720, 960]} sizes="(max-width: 700px) 92vw, 440px" class="grade" />}
+        </div>
+        <div class="notes">
+          <p class="film-label text-bronze">{m.role} · {m.origin}</p>
+          <h3 class="display my-4 text-5xl sm:text-6xl">{m.name}</h3>
+          <a class="inline-flex items-center gap-2 text-sm text-bronze hover:underline" href={`https://instagram.com/${m.instagram}`} target="_blank" rel="noopener">
+            @{m.instagram}<Fragment set:html={icon(ArrowUpRight, 'size-4')} />
+          </a>
+          {m.bio && <p class="my-5 leading-relaxed">{m.bio}</p>}
+          {m.top5.length > 0 && <p><span class="mb-1 block text-sm text-bronze">Top 5</span>{m.top5.join(' · ')}</p>}
+        </div>
+      </article>
+    ))}
+  </Viewer>
 </section>
+
+<style>
+  .portraits {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1vw;
+  }
+  button {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+  .print {
+    position: relative;
+    display: block;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--color-graphite);
+  }
+  button .print {
+    aspect-ratio: 0.68;
+  }
+  .print::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, #ec812b9c, #9c293765 50%, #2233486b);
+    mix-blend-mode: soft-light;
+  }
+  .toned {
+    background: linear-gradient(155deg, #ab7560, #d7a56d);
+  }
+  .toned :global(img) {
+    mix-blend-mode: luminosity;
+    filter: brightness(1.35) contrast(0.85);
+  }
+  .toned::after {
+    background: linear-gradient(160deg, #eda26a, #ae3e23);
+    mix-blend-mode: overlay;
+    opacity: 0.46;
+  }
+  .plus {
+    position: absolute;
+    right: 7%;
+    top: 5%;
+    z-index: 1;
+    width: clamp(2rem, 2.6vw, 3rem);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .name {
+    display: block;
+    margin: 0.36em 0 0.1em;
+    font: 400 clamp(1.8rem, 3vw, 3.5rem)/1.1 var(--font-display);
+  }
+  button :global(img) {
+    transform-origin: 50% 22%;
+    transition: transform 0.45s;
+  }
+  button:is(:hover, :focus-visible) :global(img) {
+    transform: scale(1.055);
+  }
+  button:is(:hover, :focus-visible) .plus {
+    background: var(--color-bronze);
+    color: var(--color-obsidian);
+  }
+  article:not([hidden]) {
+    display: grid;
+    grid-template-columns: 46% 1fr;
+    width: min(940px, 91vw);
+  }
+  article .print :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+  .notes {
+    padding: 4rem 2.5rem 2rem;
+  }
+  @media (max-width: 700px) {
+    .portraits {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem 0.85rem;
+    }
+    li:last-child:nth-child(odd) {
+      grid-column: 1/-1;
+    }
+    li:last-child:nth-child(odd) .print {
+      aspect-ratio: 1.55;
+    }
+    li:last-child:nth-child(odd) :global(img) {
+      object-position: center 12%;
+    }
+    article:not([hidden]) {
+      display: block;
+    }
+    article .print {
+      aspect-ratio: 1.27;
+    }
+    .notes {
+      padding: 1.4rem;
+    }
+  }
+</style>

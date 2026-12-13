@@ -1,0 +1,142 @@
+---
+import { Play } from 'lucide-static';
+import { icon } from '@/lib/utils';
+import type { Reel } from '@/lib/reels';
+import Photo from './Photo.astro';
+
+interface Props {
+  reel: Reel;
+  compact?: boolean;
+}
+const { reel, compact = false } = Astro.props;
+---
+
+<a
+  href={reel.video}
+  data-viewer="player"
+  data-key={reel.id}
+  class:list={['clip group', { compact }]}
+  aria-haspopup="dialog"
+  aria-label={`Assistir a ${reel.song}, ${reel.artist}, ${reel.time}`}
+>
+  <span class="still">
+    <Photo
+      src={reel.poster}
+      alt=""
+      widths={compact ? [160, 320] : [320, 540, 800]}
+      sizes={compact ? '(max-width: 700px) 28vw, 9vw' : '(max-width: 700px) 72vw, 30vw'}
+      loading={compact ? 'eager' : 'lazy'}
+      focus="50% 20%"
+      class="grade transition-transform duration-500 group-hover:scale-105"
+    />
+    <span class="play" set:html={icon(Play, 'size-5 fill-current')} />
+    {!compact && <span class="duration">{reel.time}</span>}
+  </span>
+  <span>
+    <span class="song">{reel.song}</span>
+    <span class="artist">{reel.artist}</span>
+  </span>
+</a>
+
+<style>
+  .clip {
+    display: grid;
+    gap: 1rem;
+    text-align: left;
+    align-content: start;
+  }
+  .still {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4/5;
+    background: var(--color-graphite);
+  }
+  .still::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(130deg, #b04c2236, transparent 55%, #21060396);
+  }
+  .play,
+  .duration {
+    position: absolute;
+    z-index: 1;
+    bottom: 5%;
+  }
+  .play {
+    left: 6%;
+    display: grid;
+    place-items: center;
+    width: clamp(3rem, 4.5vw, 5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #130907b5;
+    border: 1px solid #ffe6c499;
+  }
+  .duration {
+    right: 6%;
+    font-variant-numeric: tabular-nums;
+    padding: 0.2em 0.55em;
+    font-size: 0.85rem;
+    background: #100705c9;
+  }
+  .song {
+    display: block;
+    font: 400 clamp(2rem, 3.2vw, 4rem)/1 var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  .artist {
+    display: block;
+    font-size: clamp(0.875rem, 1vw, 1.25rem);
+    color: var(--color-stone);
+    margin-top: 0.45em;
+  }
+  .compact {
+    display: flex;
+    align-items: center;
+    gap: 1.3vw;
+  }
+  .compact .song {
+    font-size: clamp(1.375rem, 2.4vw, 3.75rem);
+  }
+  .compact .artist {
+    font-size: clamp(0.75rem, 0.9vw, 1.25rem);
+  }
+  .compact .still {
+    width: clamp(4rem, 8.4vw, 11rem);
+    aspect-ratio: 1.54;
+    outline: 1px solid #ebc3a54d;
+  }
+  .compact .play {
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+    border: none;
+    border-radius: 0;
+    background: #270c0670;
+  }
+  .clip:is(:hover, :focus-visible) .song {
+    color: var(--color-bronze-hot);
+  }
+  .clip:is(:hover, :focus-visible) .play {
+    color: var(--color-obsidian);
+    background: var(--color-bronze-hot);
+  }
+  @media (max-width: 700px) {
+    .compact {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .compact .still {
+      width: 100%;
+    }
+    .compact .artist {
+      display: none;
+    }
+    .compact .song {
+      font-size: clamp(1.2rem, 5.3vw, 1.65rem);
+      text-wrap: balance;
+    }
+  }
+</style>
