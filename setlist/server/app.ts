@@ -8,8 +8,7 @@ import { bestMatch, coverType, isArtUrl, isCoverFile, songKey, type Match, type 
 import { cleanCifra } from './cifra.ts';
 import { EmptyUpload, MAX_BYTES, NotMedia, TooLarge, uploadType, type FileKind, type Files } from './files.ts';
 import { mountMcp } from './mcp.ts';
-import { mountBooking } from './booking.ts';
-import type { Mailer } from './mail.ts';
+import { mountAvailability } from './availability.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -27,9 +26,7 @@ export type Config = {
   enrichOnAdd?: boolean;
   /** File holding the Bearer token for the MCP endpoint at /mcp; without it there is no /mcp. */
   mcpTokenFile?: string;
-  /** Emails booking requests from the public site to the band; without it they are only stored. */
-  mailer?: Mailer;
-  /** The public site's origin (https://soundcarvers.com.br), allowed to call /api/public/* cross-origin. */
+  /** The public site's origin (https://soundcarvers.com.br), allowed to read /api/public/* cross-origin. */
   publicOrigin?: string;
 };
 
@@ -158,27 +155,12 @@ export function createApp(db: Db, config: Config) {
     );
   });
 
-  // The public site may call /api/public/* from its own origin (CORS). Those routes never use cookies.
-  const publicSite = (c: Context) => !!config.publicOrigin && c.req.path.startsWith('/api/public/') && c.req.header('origin') === config.publicOrigin;
-  app.use('/api/public/*', async (c, next) => {
-    if (!publicSite(c)) return next();
-    c.header('Access-Control-Allow-Origin', config.publicOrigin!);
-    c.header('Vary', 'Origin');
-    if (c.req.method === 'OPTIONS') {
-      c.header('Access-Control-Allow-Methods', 'GET, POST');
-      c.header('Access-Control-Allow-Headers', 'content-type');
-      c.header('Access-Control-Max-Age', '86400');
-      return c.body(null, 204);
-    }
-    await next();
-  });
-
   // CSRF: mutations must be same-origin JSON. SameSite=Lax cookies cover the rest.
   app.use('/api/*', async (c, next) => {
     if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
       const origin = c.req.header('origin');
       const host = c.req.header('x-forwarded-host') ?? c.req.header('host');
-      if (origin && new URL(origin).host !== host && !publicSite(c)) return c.json({ error: 'Requisição de outro site recusada' }, 403);
+      if (origin && new URL(origin).host !== host) return c.json({ error: 'Requisição de outro site recusada' }, 403);
       // Uploads carry the file's own type (audio/*, image/*). Browsers can't send those cross-site without a CORS
       // preflight we never answer, and every browser sends Origin on POST, so require it there.
       const upload = c.req.method === 'POST' && /^\/api\/songs\/[^/]+\/files$/.test(c.req.path);
@@ -248,7 +230,7 @@ export function createApp(db: Db, config: Config) {
     return c.json({ ok: true });
   });
 
-  mountBooking(app, db, { mailer: config.mailer, clientIp });
+  mountAvailability(app, db, { publicOrigin: config.publicOrigin });
 
   // Everything below needs the band password.
   app.use('/api/*', async (c, next) => {
