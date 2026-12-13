@@ -3,7 +3,7 @@ import { file } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { parseFocus } from './lib/focus';
 
-/** Marks seed data that must be replaced before launch; such items render with an "exemplo" badge. */
+/** Public sections skip seed data. */
 const placeholder = z.boolean().default(false);
 
 /** Photo focal point, like CSS object-position: "50% 30%" (x y) or a keyword ("top", "bottom left"). */
@@ -81,12 +81,8 @@ const faq = defineCollection({
 const reels = defineCollection({
   loader: file('src/content/reels.json'),
   schema: z.object({
-    song: z.string(),
-    artist: z.string(),
-    /** Encoded files in public/media/reels/ (scripts/encode-media.sh). Absent = "em breve" card. */
-    video: z.string().optional(),
-    poster: z.string().optional(),
-    instagram: z.url().optional(),
+    date: z.iso.date(),
+    duration: z.number().int().positive(),
     order: z.number().int(),
   }),
 });

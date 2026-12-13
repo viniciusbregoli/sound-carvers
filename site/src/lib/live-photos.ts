@@ -1,6 +1,5 @@
 import type { ImageMetadata } from 'astro';
 import banda from '@/assets/photos/live/01_show05_banda_monolito.jpg';
-import bandaNoir from '@/assets/photos/live/02_show05_banda_noir35mm.jpg';
 import vocalBatera from '@/assets/photos/live/03_show05_vocal_batera_monolito.jpg';
 import quarteto from '@/assets/photos/live/04_show27_quarteto_monolito.jpg';
 import dupla from '@/assets/photos/live/05_show27_dupla_brasa.jpg';
@@ -8,7 +7,7 @@ import vertical from '@/assets/photos/live/06_show27_vertical_brasa.jpg';
 import trio from '@/assets/photos/live/07_show27_trio_monolito.jpg';
 import palco from '@/assets/photos/live/08_show27_palco_aberto_monolito.jpg';
 import closeup from '@/assets/photos/live/09_show27_closeup_brasa.jpg';
-import estudio from '@/assets/photos/band/06_banda_estudio_noir35mm.jpg';
+import dezembro from '@/assets/photos/live/10_show11_dezembro.jpg';
 import bastidores from '@/assets/photos/band/07_banda_bastidores_monolito.jpg';
 
 export interface LivePhoto {
@@ -22,7 +21,7 @@ export interface LivePhoto {
 }
 
 /**
- * Approved band and live photos (Monólito Esculpido / Noir 35mm).
+ * Band and live photos.
  * Each section imports the shots it needs by key; photos render without captions or index numbers underneath.
  */
 export const livePhotos = {
@@ -32,13 +31,6 @@ export const livePhotos = {
     order: 1,
     focus: '50% 60%',
     alt: 'A SoundCarvers inteira tocando num salão, com um globo espelhado jogando luz no teto',
-  },
-  bandaNoir: {
-    id: 'bandaNoir',
-    src: bandaNoir,
-    order: 2,
-    focus: '50% 60%',
-    alt: 'A banda tocando sob o globo de luz, em preto e branco de alto contraste',
   },
   vocalBatera: {
     id: 'vocalBatera',
@@ -89,12 +81,11 @@ export const livePhotos = {
     focus: '30% 40%',
     alt: 'Close do vocalista no violão, com guitarrista e baterista atrás',
   },
-  estudio: {
-    id: 'estudio',
-    src: estudio,
+  dezembro: {
+    id: 'dezembro',
+    src: dezembro,
     order: 10,
-    focus: '50% 30%',
-    alt: 'Os cinco integrantes da SoundCarvers reunidos em estúdio com seus instrumentos, em preto e branco',
+    alt: 'Os cinco integrantes da SoundCarvers abraçados no fim do show de 11 de dezembro',
   },
   bastidores: {
     id: 'bastidores',
