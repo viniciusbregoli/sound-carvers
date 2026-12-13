@@ -48,7 +48,7 @@ function setup(opts: { mailer?: 'ok' | 'fail' | 'none' } = {}) {
 
 const request = (extra: Record<string, unknown> = {}) => ({
   name: 'Carla Souza', whatsapp: '(41) 99999-9999', email: 'carla@example.com', eventType: 'Casamento', date: inDays(30),
-  place: 'Curitiba, Batel', plan: 'Premium', picks: ['Zombie – The Cranberries', 'Tempo Perdido – Legião Urbana'],
+  place: 'Batel', region: 'Curitiba', area: 'Médio (50 a 150 pessoas)', sound: 'Sim, 2', averageAge: '26 a 35 anos', kids: 'Não', plan: 'Premium', picks: ['Zombie – The Cranberries', 'Tempo Perdido – Legião Urbana'],
   suggestions: 'Evidências', estimate: 'R$ 2.000 a R$ 2.600', ...extra,
 });
 
@@ -76,6 +76,9 @@ test('booking is stored and emailed to the band', async () => {
   assert.equal(sent.length, 1);
   assert.match(sent[0].subject, /Casamento.*Premium/);
   assert.match(sent[0].text, /Carla Souza/);
+  assert.match(sent[0].text, /Local: Batel, Curitiba/);
+  assert.match(sent[0].text, /Caixas de som no local: Sim, 2/);
+  assert.match(sent[0].text, /Idade média: 26 a 35 anos/);
   assert.match(sent[0].text, /1\. Zombie – The Cranberries\n2\. Tempo Perdido/);
   assert.match(sent[0].text, /Sugestões fora do repertório:\nEvidências/);
   assert.match(sent[0].text, /https:\/\/wa\.me\/5541999999999/);
