@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { extname, join } from 'node:path';
+import pricing from '../src/content/pricing.json' with { type: 'json' };
 
 const globalRoot = execSync('npm root -g', { encoding: 'utf8' }).trim();
 const { chromium } = createRequire(join(globalRoot, 'noop.js'))('playwright');
@@ -19,17 +20,20 @@ try {
 
   // Keep the built CSP active and prevent the booking test from contacting WhatsApp.
   const origin = 'https://soundcarvers.test';
-  // The setlist app's free-dates feed, faked: today is taken.
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  const today = '2031-01-28';
+  let availability = { today, busy: [today, '2031-01-30', '2031-02-01', '2031-02-09'] };
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
-    if (url.pathname === '/api/public/availability') return route.fulfill({ json: { today, busy: [today] } });
+    if (url.pathname === '/api/public/availability') return route.fulfill({ json: availability });
     const path = url.pathname === '/' ? '/index.html' : url.pathname;
     if (path.endsWith('.mp4')) videos.push(path);
     await route.fulfill({ path: join('dist', extname(path) ? path : path + '.html') });
   });
   await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text) => { window.copiedRequest = text; } },
+    });
     window.open = (url) => {
       window.bookingUrl = url;
     };
@@ -41,8 +45,17 @@ try {
   await page.locator('form').scrollIntoViewIfNeeded();
   await page.locator('astro-island:not([ssr]) form').waitFor();
   await page.locator(`[data-day="${today}"][disabled]`).waitFor();
+  if (pricing.placeholder) {
+    assert.doesNotMatch(await page.locator('#contrate').textContent(), /R\$|simulação|valores de exemplo/i);
+    assert.equal(await page.locator('[data-quote]').count(), 0);
+    assert.doesNotMatch(await page.locator('astro-island:has(form)').getAttribute('props'), /guaranteedSong|includedDuration/);
+  }
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.locator('[role=radiogroup] label span').evaluateAll((labels) =>
+      labels.every((label) => label.scrollWidth <= label.clientWidth),
+    ), 'Plan text spills out at ' + width);
     const clipped = await page.locator('form, form input, form select, form button, form a').evaluateAll((fields) =>
       fields
         .filter((el) => {
@@ -155,25 +168,82 @@ try {
   await page.locator('[data-song-section] [type=search]').fill('');
   await page.locator('[name=picks]:not(:checked)').first().check();
   assert.equal(await page.locator('[name=picks]:checked').count(), 2);
-  const estimateBefore = await page.locator('[data-estimate]').innerText();
+  const estimateBefore = pricing.placeholder ? null : await page.locator('[data-estimate]').innerText();
   const speakers = page.locator('form select').nth(3);
   await speakers.selectOption('Não');
   await page.locator('form select').nth(2).selectOption({ index: 1 });
-  assert.match(await page.locator('[data-quote]').innerText(), /Som da banda/);
-  assert.notEqual(await page.locator('[data-estimate]').innerText(), estimateBefore);
-  assert.match(await page.locator('[data-quote]').innerText(), /simulação/i);
+  if (!pricing.placeholder) {
+    assert.match(await page.locator('[data-quote]').innerText(), /Som da banda/);
+    assert.notEqual(await page.locator('[data-estimate]').innerText(), estimateBefore);
+    assert.match(await page.locator('[data-quote]').innerText(), /simulação/i);
+  }
 
-  // Choosing a date: the taken day can't be picked, a free one can.
-  const free = page.locator('[data-day]:not([disabled])').first();
-  await free.click();
-  assert.equal(await free.getAttribute('aria-pressed'), 'true');
+  await page.uncheck('[name=flexibleDate]');
+  await submit();
+  await focused('[data-day="2031-01-29"]');
+  const nextMonth = page.locator('[aria-label="Próximo mês"]');
+  await nextMonth.focus();
+  await press('Tab');
+  await focused('[data-day="2031-01-29"]');
+  await press('ArrowRight');
+  await focused('[data-day="2031-01-31"]');
+  await press('ArrowRight');
+  await focused('[data-day="2031-02-02"]');
+  await press('ArrowDown');
+  await focused('[data-day="2031-02-16"]');
+  await press('ArrowUp');
+  await press('ArrowLeft');
+  await focused('[data-day="2031-01-31"]');
+  await nextMonth.click();
+  await press('Tab');
+  await focused('[data-day="2031-02-02"]');
+  await press('Enter');
+  assert.equal(await page.locator('[data-day="2031-02-02"]').getAttribute('aria-pressed'), 'true');
 
   await submit();
   const booking = new URL(await page.evaluate(() => window.bookingUrl));
   assert.equal(booking.hostname, 'wa.me');
   const text = booking.searchParams.get('text');
-  assert.match(text, /Carla\?.*Plano:\* Premium.*Batel, Curitiba.*Pré-orçamento \(simulação\):\* R\$.*Legião Urbana/s);
+  assert.match(text, /Carla\?.*Plano:\* Premium.*02\/02\/2031.*Batel, Curitiba.*Legião Urbana/s);
+  if (pricing.placeholder) assert.doesNotMatch(text, /R\$|simulação/i);
+  else assert.match(text, /Pré-orçamento \(simulação\):\* R\$/);
   assert.match(await page.locator('form [role=status]').innerText(), /Abrimos o WhatsApp/);
+  await page.locator('form button', { hasText: 'Copiar pedido' }).click();
+  assert.equal(await page.evaluate(() => window.copiedRequest), text);
+
+  availability = { today: '2031-01-31', busy: ['2031-01-31'] };
+  await page.reload();
+  await page.locator('form').scrollIntoViewIfNeeded();
+  await nextMonth.waitFor();
+  assert.match(await page.locator('form').innerText(), /Não há datas livres neste mês/);
+  assert.equal(await page.locator('[data-day][tabindex="0"]').count(), 0);
+  await nextMonth.focus();
+  await press('Enter');
+  await press('Tab');
+  await focused('[data-day="2031-02-01"]');
+
+  // A malformed feed must not be mistaken for an empty calendar.
+  availability = { today };
+  await page.reload();
+  await page.locator('form').scrollIntoViewIfNeeded();
+  const preferred = page.locator('[name=date]');
+  await preferred.waitFor();
+  assert.equal(await page.locator('[data-day]').count(), 0);
+  assert.match(await page.locator('form').innerText(), /Agenda indisponível/);
+  await page.fill('[name=name]', 'Carla');
+  await page.fill('[name=whatsapp]', '41999999999');
+  await page.locator('form select').first().selectOption({ index: 1 });
+  await page.locator('form select').nth(1).selectOption('Curitiba');
+  await page.fill('[name=place]', 'Batel');
+  await preferred.fill('2020-01-01');
+  await page.locator('form button', { hasText: 'Copiar pedido' }).click();
+  assert.equal(await page.evaluate(() => window.copiedRequest), undefined);
+  await submit();
+  await focused('[name=date][aria-invalid=true]');
+  await preferred.fill('2099-05-10');
+  await submit();
+  const fallback = new URL(await page.evaluate(() => window.bookingUrl));
+  assert.match(fallback.searchParams.get('text'), /Data a confirmar:\* 10\/05\/2099/);
 
   await press('Control+k');
   await press('l');
