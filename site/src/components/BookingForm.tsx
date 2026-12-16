@@ -64,13 +64,14 @@ function Help(props: { id: string; hint?: string; error?: string }) {
   ) : null;
 }
 
-function Select(props: { id: string; value: string; options: readonly string[]; placeholder: string; invalid?: boolean; onChange: (v: string) => void }) {
+function Select(props: { id: string; value: string; options: readonly string[]; placeholder: string; required?: boolean; invalid?: boolean; onChange: (v: string) => void }) {
   return (
     <div className="relative">
       <select
         id={props.id}
         name={props.id}
         value={props.value}
+        aria-required={props.required || undefined}
         aria-invalid={props.invalid || undefined}
         aria-describedby={props.invalid ? `${props.id}-error` : undefined}
         onChange={(e) => props.onChange(e.target.value)}
@@ -115,6 +116,7 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | n
 
   const today = availability.state === 'ready' ? availability.today : todayIso();
   const plan = plans.find((p) => p.id === req.plan);
+  const outsideCapital = !!req.region && req.region !== regions[0];
 
   useEffect(() => {
     let live = true;
@@ -181,6 +183,7 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | n
   const check = () => {
     const found = validateBooking(req, plan);
     if (req.date && req.date < today) found.date = 'Escolha uma data a partir de hoje.';
+    if (outsideCapital && found.place) found.place = 'Diga a cidade e o bairro.';
     setErrors(found);
     const first = (Object.keys(found) as (keyof BookingRequest)[]).find((k) => found[k]);
     if (first) {
@@ -292,11 +295,12 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | n
         </legend>
         <div className="clear-both grid gap-5 sm:grid-cols-2">
           <Field id={id('name')} label="Seu nome" error={errors.name}>
-            <input {...text('name')} autoComplete="name" />
+            <input {...text('name')} aria-required="true" autoComplete="name" />
           </Field>
           <Field id={id('whatsapp')} label="Seu WhatsApp" error={errors.whatsapp}>
             <input
               {...text('whatsapp')}
+              aria-required="true"
               onChange={(e) => set('whatsapp', maskPhone(e.target.value))}
               type="tel"
               inputMode="tel"
@@ -310,15 +314,16 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | n
               value={req.eventType}
               options={EVENT_TYPES}
               placeholder="Escolha…"
+              required
               invalid={!!errors.eventType}
               onChange={(v) => set('eventType', v)}
             />
           </Field>
           <Field id={id('region')} label="Onde vai ser" error={errors.region}>
-            <Select id={id('region')} value={req.region} options={regions} placeholder="Escolha…" invalid={!!errors.region} onChange={(v) => set('region', v)} />
+            <Select id={id('region')} value={req.region} options={regions} placeholder="Escolha…" required invalid={!!errors.region} onChange={(v) => set('region', v)} />
           </Field>
-          <Field id={id('place')} label="Bairro ou endereço" error={errors.place}>
-            <input {...text('place')} placeholder="Batel, Rua…" autoComplete="street-address" />
+          <Field id={id('place')} label={outsideCapital ? 'Cidade e bairro' : 'Bairro ou endereço'} error={errors.place}>
+            <input {...text('place')} aria-required="true" placeholder={outsideCapital ? 'São José dos Pinhais, Centro' : 'Batel, Rua…'} autoComplete="street-address" />
           </Field>
           <Field id={id('venue')} label="Nome do local" optional>
             <input {...text('venue')} placeholder="Bar, salão, empresa…" />

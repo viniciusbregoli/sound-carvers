@@ -61,12 +61,13 @@ export function suggestionList(text: string): string[] {
     .filter(Boolean);
 }
 
-const SPEAKERS: Record<string, number> = { '1': 1, '2': 2, '3 ou 4': 3, '5 ou mais': 5 };
+/** Speaker counts each SPEAKER_COUNTS answer stands for, as [fewest, most]. */
+const SPEAKERS: Record<string, [number, number]> = { '1': [1, 1], '2': [2, 2], '3 ou 4': [3, 4], '5 ou mais': [5, Infinity] };
 const range = (min: number, max: number) => (min === max ? `+ ${money(min)}` : min ? `+ ${money(min)} a ${money(max)}` : `até + ${money(max)}`);
 
 /**
  * What the band adds for sound: nothing when the venue's speakers cover the space, half the space's sound fee to
- * reinforce too few speakers, the whole fee when there are none. Unknown answers widen the range.
+ * reinforce too few speakers, the whole fee when there are none. Unknown answers, and grouped ones that straddle the requirement, widen the range.
  */
 function soundRange(pricing: Pricing, input: QuoteInput): { min: number; max: number; label: string } {
   const known = pricing.areas[input.area];
@@ -77,7 +78,10 @@ function soundRange(pricing: Pricing, input: QuoteInput): { min: number; max: nu
   if (input.speakers === 'Sim') {
     const count = SPEAKERS[input.speakerCount];
     if (count !== undefined && known) {
-      return count >= known.speakers ? { min: 0, max: 0, label: '' } : { min: half(known.sound), max: half(known.sound), label: 'Reforço de som' };
+      const [fewest, most] = count;
+      if (fewest >= known.speakers) return { min: 0, max: 0, label: '' };
+      if (most >= known.speakers) return { min: 0, max: half(known.sound), label: 'Reforço de som, se precisar' };
+      return { min: half(known.sound), max: half(known.sound), label: 'Reforço de som' };
     }
     return { min: 0, max: half(full.max), label: 'Reforço de som, se precisar' };
   }
