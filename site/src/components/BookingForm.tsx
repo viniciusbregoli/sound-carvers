@@ -1,6 +1,4 @@
 // Booking form (layout re-implemented from 21st.dev meschacirung/contact-form, fields rewritten for bookers).
-// Visitors pick a plan and a free date, see a budget simulation and send the request over WhatsApp, already
-// written. The free dates come from the setlist app (GET /api/public/availability); "copy" is the fallback.
 import { useEffect, useId, useMemo, useState, type ChangeEvent, type SubmitEvent, type ReactNode } from 'react';
 import { Check, ChevronDown, Copy } from 'lucide-react';
 import { siWhatsapp } from 'simple-icons';
@@ -22,13 +20,13 @@ import {
 } from '@/lib/booking';
 import { estimate, money, suggestionList, type Plan, type Pricing } from '@/lib/quote';
 import { site, whatsappUrl } from '@/site';
-import { cn } from '@/lib/utils';
+import { cn, todayIso } from '@/lib/utils';
 
 /** Where the setlist app answers /api/public/*. Empty = same origin (Caddy proxies it). */
 const API = (import.meta.env.PUBLIC_SETLIST_API ?? '').replace(/\/$/, '');
 
 const inputClass =
-  'block w-full border border-bronze/25 bg-obsidian/80 px-3.5 py-3 text-base text-bone placeholder:text-stone/60 transition-colors focus:border-bronze-hot focus:outline-none aria-[invalid=true]:border-red-400';
+  'block w-full min-w-0 border border-bronze/25 bg-obsidian/80 px-3.5 py-3 text-base text-bone placeholder:text-stone/60 transition-colors focus:border-bronze-hot aria-[invalid=true]:border-red-400';
 const legendClass = 'mb-4 flex items-baseline gap-3 font-mono text-[0.6875rem] font-medium tracking-[0.16em] text-bone uppercase';
 
 function WhatsAppGlyph({ className }: { className?: string }) {
@@ -91,13 +89,19 @@ function Select(props: { id: string; value: string; options: readonly string[]; 
 }
 
 function planSummary(p: Plan): string {
-  const picks = p.songPicks ? `Você escolhe ${p.songPicks} músicas do repertório` : 'A banda monta o setlist';
+  const picks = p.songPicks ? `Escolha até ${p.songPicks} músicas do repertório` : 'A banda monta o setlist';
   if (p.suggestions === 'garantida') return `${picks} e até ${p.maxSuggestions} fora dele, com garantia`;
-  if (p.suggestions === 'consulta') return `${picks} e sugere outras, sem garantia`;
+  if (p.suggestions === 'consulta') return `${picks} e sugira outras, sem garantia`;
   return picks;
 }
 
-type Availability = { state: 'loading' } | { state: 'ready'; busy: Set<string> } | { state: 'error' };
+type Availability = { state: 'loading' } | { state: 'ready'; today: string; busy: Set<string> } | { state: 'error' };
+
+function isDay(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value);
+}
 
 export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | null; areas: string[]; regions: string[]; songs: PickableSong[] }) {
   const { plans, pricing, areas, regions, songs } = props;
@@ -109,15 +113,17 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | n
   const [copied, setCopied] = useState(false);
   const [availability, setAvailability] = useState<Availability>({ state: 'loading' });
 
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const today = availability.state === 'ready' ? availability.today : todayIso();
   const plan = plans.find((p) => p.id === req.plan);
-  const busy = availability.state === 'ready' ? availability.busy : new Set<string>();
 
   useEffect(() => {
     let live = true;
     fetch(`${API}/api/public/availability`, { signal: AbortSignal.timeout(8000) })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((data: { busy: string[] }) => live && setAvailability({ state: 'ready', busy: new Set(data.busy) }))
+      .then((data) => {
+        if (!isDay(data?.today) || !Array.isArray(data.busy) || !data.busy.every(isDay)) throw new Error('Invalid availability');
+        if (live) setAvailability({ state: 'ready', today: data.today, busy: new Set(data.busy) });
+      })
       .catch(() => live && setAvailability({ state: 'error' }));
     return () => {
       live = false;
@@ -164,19 +170,23 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | n
   const ctx = useMemo(
     () => ({
       plan,
+      dateUnverified: availability.state === 'error',
       pickTitles: req.picks.map((pick) => songs.find((s) => s.id === pick)).filter((s) => !!s).map((s) => `${s.title} – ${s.artist}`),
       estimate: estimateText,
     }),
-    [plan, req.picks, songs, estimateText],
+    [plan, req.picks, songs, estimateText, availability.state],
   );
   const message = bookingMessage(req, ctx);
 
   const check = () => {
     const found = validateBooking(req, plan);
-    if (req.date && !req.flexibleDate && busy.has(req.date)) found.date = 'Essa data já está ocupada. Escolha outra ou marque “data flexível”.';
+    if (req.date && req.date < today) found.date = 'Escolha uma data a partir de hoje.';
     setErrors(found);
     const first = (Object.keys(found) as (keyof BookingRequest)[]).find((k) => found[k]);
-    if (first) document.getElementById(id(first))?.focus();
+    if (first) {
+      const field = document.getElementById(id(first));
+      (field?.querySelector<HTMLButtonElement>('[data-day][tabindex="0"]') ?? field)?.focus();
+    }
     return !first;
   };
 
@@ -188,6 +198,7 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | n
   };
 
   const copy = async () => {
+    if (!check()) return;
     try {
       await navigator.clipboard.writeText(message);
       setCopied(true);
@@ -213,7 +224,7 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | n
               )}
             >
               <input type="radio" name="plan" value={p.id} checked={req.plan === p.id} onChange={() => choosePlan(p)} className="sr-only" />
-              <span className="display flex items-center justify-between gap-1 text-3xl">
+              <span className="display flex items-center justify-between gap-1 text-3xl lg:max-xl:text-2xl">
                 {p.name}
                 <span className={cn('grid size-5 shrink-0 place-items-center rounded-full border border-bronze/50', req.plan === p.id && 'bg-bronze text-obsidian')}>
                   {req.plan === p.id && <Check className="size-3.5" aria-hidden="true" />}
@@ -231,23 +242,34 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | n
         <legend className={cn(legendClass, 'float-left w-full')}>
           <span className="text-bronze">02</span> <span id={id('date-label')}>Data do evento</span>
         </legend>
-        <div id={id('date')} tabIndex={-1} className="clear-both">
-          <DatePicker
-            labelId={id('date-label')}
-            value={req.date}
-            today={today}
-            busy={busy}
-            invalid={!!errors.date}
-            describedBy={`${id('date')}-status`}
-            onChange={(iso) => set('date', iso)}
-          />
+        <div className="clear-both">
+          {availability.state === 'ready' ? (
+            <div id={id('date')} tabIndex={-1}>
+              <DatePicker
+                labelId={id('date-label')}
+                value={req.date}
+                today={today}
+                busy={availability.busy}
+                invalid={!!errors.date}
+                describedBy={errors.date ? `${id('date')}-error` : id('date-status')}
+                onChange={(iso) => set('date', iso)}
+              />
+            </div>
+          ) : availability.state === 'error' ? (
+            <input
+              {...text('date')}
+              type="date"
+              min={today}
+              aria-labelledby={id('date-label')}
+              aria-describedby={errors.date ? `${id('date')}-error` : id('date-status')}
+            />
+          ) : null}
         </div>
         <Help id={id('date')} error={errors.date} />
-        <p id={`${id('date')}-status`} className="mt-2 text-xs text-stone" aria-live="polite">
+        <p id={id('date-status')} className="mt-2 text-sm text-stone empty:hidden" aria-live="polite">
           {availability.state === 'loading' && 'Conferindo a agenda…'}
-          {availability.state === 'ready' && 'Datas riscadas já estão ocupadas.'}
-          {availability.state === 'error' && 'Não conseguimos conferir a agenda agora. A gente confirma a data na resposta.'}
-          {req.date && ` Escolhida: ${req.date.split('-').reverse().join('/')}.`}
+          {availability.state === 'error' && 'Agenda indisponível. Informe a data que você prefere e a banda confirma pelo WhatsApp.'}
+          {availability.state === 'ready' && req.date && <span className="text-bronze">Data escolhida: {req.date.split('-').reverse().join('/')}</span>}
         </p>
         <label className="mt-3 flex items-center gap-2 text-sm text-stone">
           <input
