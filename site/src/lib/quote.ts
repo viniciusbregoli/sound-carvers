@@ -11,7 +11,7 @@ export interface Plan {
   songPicks: number;
   suggestions: SuggestionMode;
   maxSuggestions: number;
-  price: number;
+  price: number | null;
 }
 
 /** src/content/pricing.json */
@@ -84,7 +84,8 @@ function soundRange(pricing: Pricing, input: QuoteInput): { min: number; max: nu
   return { min: 0, max: full.max, label: 'Som a definir' };
 }
 
-export function estimate(plan: Plan, pricing: Pricing, input: QuoteInput): Quote {
+export function estimate(plan: Plan, pricing: Pricing, input: QuoteInput): Quote | undefined {
+  if (plan.price === null || pricing.placeholder) return;
   let min = plan.price;
   let max = plan.price;
   const lines: Quote['lines'] = [{ label: `Plano ${plan.name} (${pricing.includedDuration})`, value: money(plan.price) }];

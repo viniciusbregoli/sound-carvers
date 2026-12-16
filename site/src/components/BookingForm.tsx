@@ -99,8 +99,8 @@ function planSummary(p: Plan): string {
 
 type Availability = { state: 'loading' } | { state: 'ready'; busy: Set<string> } | { state: 'error' };
 
-export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; songs: PickableSong[] }) {
-  const { plans, pricing, songs } = props;
+export default function BookingForm(props: { plans: Plan[]; pricing: Pricing | null; areas: string[]; regions: string[]; songs: PickableSong[] }) {
+  const { plans, pricing, areas, regions, songs } = props;
   const uid = useId();
   const id = (k: string) => `${uid}-${k}`;
   const [req, setReq] = useState<BookingRequest>({ ...emptyBooking, plan: plans[0]?.id ?? '' });
@@ -148,7 +148,7 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; so
   });
 
   const suggestions = suggestionList(req.suggestions);
-  const quote = plan
+  const quote = plan && pricing
     ? estimate(plan, pricing, {
         duration: req.duration,
         speakers: req.speakers,
@@ -158,8 +158,6 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; so
         suggestions: suggestions.length,
       })
     : undefined;
-  const areas = [...Object.keys(pricing.areas), 'Não sei'];
-  const regions = Object.keys(pricing.regions);
   const songSection = !!plan && (plan.songPicks > 0 || plan.suggestions !== 'none');
   const step = (n: number) => String(n + (songSection || n < 4 ? 0 : -1)).padStart(2, '0');
   const estimateText = quote ? (quote.min === quote.max ? money(quote.min) : `${money(quote.min)} a ${money(quote.max)}`) : '';
@@ -210,17 +208,19 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; so
             <label
               key={p.id}
               className={cn(
-                'flex cursor-pointer flex-col gap-1 border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bronze-hot',
+                'flex cursor-pointer flex-col gap-2 border p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bronze-hot',
                 req.plan === p.id ? 'border-bronze bg-bronze/10' : 'border-bronze/25 hover:border-bronze/60',
               )}
             >
               <input type="radio" name="plan" value={p.id} checked={req.plan === p.id} onChange={() => choosePlan(p)} className="sr-only" />
-              <span className="flex items-center justify-between gap-2 font-semibold">
+              <span className="display flex items-center justify-between gap-1 text-3xl">
                 {p.name}
-                {req.plan === p.id && <Check className="size-4 text-bronze" aria-hidden="true" />}
+                <span className={cn('grid size-5 shrink-0 place-items-center rounded-full border border-bronze/50', req.plan === p.id && 'bg-bronze text-obsidian')}>
+                  {req.plan === p.id && <Check className="size-3.5" aria-hidden="true" />}
+                </span>
               </span>
-              <span className="text-sm text-bronze">a partir de {money(p.price)}</span>
-              <span className="text-xs leading-relaxed text-stone">{planSummary(p)}</span>
+              {p.price !== null && <span className="text-sm text-bronze">a partir de {money(p.price)}</span>}
+              <span className="text-sm leading-snug text-stone">{planSummary(p)}</span>
             </label>
           ))}
         </div>
@@ -402,7 +402,6 @@ export default function BookingForm(props: { plans: Plan[]; pricing: Pricing; so
             <h3 id={id('quote')} className="font-mono text-[0.6875rem] font-medium tracking-[0.16em] uppercase">
               Pré-orçamento · simulação
             </h3>
-            {pricing.placeholder && <span className="placeholder-badge">Valores de exemplo</span>}
           </div>
           <p className="display mt-3 text-4xl text-bronze sm:text-5xl" aria-live="polite" data-estimate>
             {estimateText}
