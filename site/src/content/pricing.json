@@ -1,6 +1,6 @@
 {
   "placeholder": true,
-  "note": "Valores de exemplo. A banda troca pelos reais antes de publicar; com placeholder true o site mostra o aviso \"valores de exemplo\". As chaves de areas e regions viram as opções do formulário.",
+  "note": "Com placeholder true, o site oculta os preços e a simulação. Confira também os valores em packages.json antes de publicar. As chaves de areas e regions viram opções do formulário.",
   "includedDuration": "1 hora",
   "durations": { "1 hora": 0, "1h30": 400, "2 horas": 800 },
   "areas": {

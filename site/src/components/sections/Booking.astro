@@ -12,7 +12,7 @@ import { bookingPlans, loadPricing } from '@/lib/plans';
 
 const backdrop = livePhotos.dezembro;
 const plans = await bookingPlans();
-const pricing = loadPricing();
+const { pricing, areas, regions } = loadPricing();
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
 const songs = (await getCollection('songs'))
   .map(({ id, data }) => ({ id, title: data.title, artist: data.artist, genre: data.genre }))
@@ -23,7 +23,9 @@ const songs = (await getCollection('songs'))
   <div class="mx-auto grid w-[90%] max-w-[90rem] grid-cols-1 gap-10 py-14 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] xl:gap-20 lg:py-24">
     <div>
       <h2 id="contrate-title" class="section-title">Contato</h2>
-      <p class="mt-6 max-w-md text-lg leading-relaxed">Escolha o plano e uma data livre, veja uma simulação do valor e mande o pedido pelo WhatsApp. O orçamento final a gente fecha com você.</p>
+      <p class="mt-6 max-w-md text-lg leading-relaxed">
+        Escolha um plano e conte como vai ser o evento. A gente confirma a data e o valor pelo WhatsApp.
+      </p>
       <div class="mt-7 space-y-4">
         <a href={whatsappUrl(defaultWhatsappText)} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 font-semibold hover:text-bronze-hot">
           <Fragment set:html={brandIcon(siWhatsapp.path, 'size-5 text-bronze')} />
@@ -56,14 +58,14 @@ const songs = (await getCollection('songs'))
           </a>
         </div>
       </div>
-      <Formats />
+      <Formats showPrices={!!pricing} />
       <div class="mt-10 aspect-video overflow-hidden">
         <Photo src={backdrop.src} alt={backdrop.alt} widths={[480, 720, 960, 1280]} sizes="(max-width: 1023px) 90vw, 42vw" class="grade" />
       </div>
     </div>
 
     <div>
-      <BookingForm client:visible plans={plans} pricing={pricing} songs={songs} />
+      <BookingForm client:visible plans={plans} pricing={pricing} areas={areas} regions={regions} songs={songs} />
       <noscript>
         <p class="mt-4 text-sm text-stone">
           O formulário precisa de JavaScript. Fale com a gente pelo <a class="text-bronze underline" href={whatsappUrl(defaultWhatsappText)}>WhatsApp</a> ou

@@ -14,7 +14,7 @@ export async function bookingPlans(): Promise<Plan[]> {
       songPicks: data.songPicks,
       suggestions: data.suggestions,
       maxSuggestions: data.maxSuggestions,
-      price: data.price,
+      price: pricingJson.placeholder ? null : data.price,
     }));
 }
 
@@ -31,8 +31,12 @@ const pricingSchema = z.object({
 });
 
 /** src/content/pricing.json, checked at build time so a typo fails the build instead of the form. */
-export function loadPricing(): Pricing {
+export function loadPricing(): { areas: string[]; regions: string[]; pricing: Pricing | null } {
   const pricing = pricingSchema.parse(pricingJson);
-  if (pricing.placeholder) console.warn('[pricing] pricing.json still has placeholder values; the site shows "Valores de exemplo".');
-  return pricing;
+  // Astro serializes island props into the page. Keep example fees out of the HTML too.
+  return {
+    areas: [...Object.keys(pricing.areas), 'Não sei'],
+    regions: Object.keys(pricing.regions),
+    pricing: pricing.placeholder ? null : pricing,
+  };
 }
