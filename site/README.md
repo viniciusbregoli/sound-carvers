@@ -30,7 +30,7 @@ Astro validates the JSON files in `src/content/` against `src/content.config.ts`
 | `reels.json` | One recording per song. Match the song ID, set the date, duration in seconds and display order. |
 | `members.json` | Portrait file, focal point, name, instrument, bio, influences and Instagram handle. |
 | `packages.json` | The plans (Padrão, Premium, Plus), shown under Contato and as the first step of the booking form. `price` is the plan's base fee in reais, `songPicks` how many repertoire songs the client chooses, `suggestions` whether songs outside the repertoire are not offered (`none`), considered without guarantee (`consulta`) or guaranteed (`garantida`), up to `maxSuggestions`. |
-| `pricing.json` | The rest of the budget simulation: extra fee per show length, sound fee and speakers needed per space size, travel fee per region, fee per guaranteed song and the margin on the upper bound. The `areas` and `regions` keys are the form's options. While `placeholder` is `true` the form shows a "Valores de exemplo" badge and the build prints a warning. |
+| `pricing.json` | Fees for duration, sound, travel and guaranteed songs, plus the margin on the upper bound. The `areas` and `regions` keys supply the form options even when prices are hidden. |
 | `faq.json` | Expandable questions under the plans. Items marked `placeholder` stay hidden. |
 | `testimonials.json` | The section stays hidden while the list is empty. |
 
@@ -40,18 +40,18 @@ before a visitor selects a clip. Closing the player or changing tracks releases 
 
 ## Booking
 
-The form under Contato (`src/components/BookingForm.tsx`) walks the visitor through the plan, a date, the event, the
-songs (plans with `songPicks` or `suggestions`) and the audience, and keeps a budget simulation
-(`src/lib/quote.ts`) up to date as they answer. The estimate is a range: answers left blank widen it. The form says
-plainly that it is a simulation and that the final quote comes after the band talks to the client.
+The form under Contato (`src/components/BookingForm.tsx`) collects the plan, date, event details, song requests and audience.
+The visitor reviews the request in WhatsApp before sending it. "Copiar pedido" copies the same text.
 
-Sending opens WhatsApp with the whole request written out (plan, date, venue, picked songs, suggestions, audience
-and the simulated range); the visitor reviews it there before sending. "Copiar pedido" is the fallback.
+While `pricing.json` has `placeholder: true`, the site omits fees from the HTML, form and message.
+Confirm the base prices in `packages.json` and all fees in `pricing.json` before setting `placeholder` to `false`
+and rebuilding. This enables starting prices and a live estimate (`src/lib/quote.ts`). Unanswered questions
+widen the range. The band confirms the final quote.
 
-The calendar strikes out dates that already have a show, read from the setlist app's
-`GET /api/public/availability` (`setlist/server/availability.ts`). If that request fails the calendar still works
-and says the band will confirm the date. By default the site calls it on its own origin, which Caddy proxies to the
-setlist app (see Deploy). Set `PUBLIC_SETLIST_API=https://setlist.soundcarvers.com.br` at build time to call the
+The calendar strikes out show dates from `GET /api/public/availability` (`setlist/server/availability.ts`).
+Tab enters the available dates, arrow keys skip booked days and Enter selects a date. If the feed fails or
+returns invalid data, a date field replaces the calendar. The request marks that date as "Data a confirmar".
+The site uses a same-origin Caddy route (see Deploy). Set `PUBLIC_SETLIST_API=https://setlist.soundcarvers.com.br` at build time to call the
 setlist host directly instead; that needs `PUBLIC_SITE_ORIGIN` on the setlist app and the host in the site's
 `connect-src`.
 
@@ -132,13 +132,19 @@ bregoli's public IP. Edit the Caddyfile in place (it is a single-file bind mount
 
 Local check without DNS: `curl -I http://127.0.0.1:28102/`.
 
-The booking calendar needs `/api/public/*` on `soundcarvers.com.br` to reach the setlist app. Add this to the
-`(soundcarvers_site)` snippet, before the file server, using the same upstream as the `setlist.soundcarvers.com.br`
-block:
+The `(soundcarvers_site)` snippet forwards only the calendar GET request to the setlist app.
+After deploying the setlist API, check that `curl -fsS http://127.0.0.1:28102/api/public/availability`
+returns JSON with `today` and `busy`. To roll back the route, remove this block, validate and reload Caddy.
 
 ```caddy
-handle /api/public/* {
-	reverse_proxy <setlist upstream>
+@availability {
+	method GET
+	path /api/public/availability
+}
+reverse_proxy @availability 127.0.0.1:8099 {
+	rewrite /api/public/availability
+	header_up -Cookie
+	header_up -Authorization
 }
 ```
 
