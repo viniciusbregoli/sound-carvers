@@ -101,6 +101,7 @@ function formatDate(iso: string): string {
 /** Names the message needs that the request only holds as ids. */
 export interface BookingContext {
   plan?: Plan;
+  dateUnverified: boolean;
   /** "Title – Artist" for each picked song, in pick order. */
   pickTitles: string[];
   /** Budget simulation, e.g. "R$ 2.000 a R$ 2.900". */
@@ -114,7 +115,7 @@ export function bookingMessage(r: BookingRequest, ctx: BookingContext): string {
     ['WhatsApp', r.whatsapp.trim()],
     ['Plano', ctx.plan?.name ?? ''],
     ['Evento', r.eventType],
-    ['Data', date],
+    [ctx.dateUnverified && r.date ? 'Data a confirmar' : 'Data', date],
     ['Local', [r.venue.trim(), r.place.trim(), r.region].filter(Boolean).join(', ')],
     ['Horário', r.time],
     ['Duração', r.duration],
